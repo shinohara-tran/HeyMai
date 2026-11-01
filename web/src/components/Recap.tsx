@@ -2,10 +2,11 @@
    Kèm ảnh tổng kết để lưu / chia sẻ, mặc định giấu số tiền (chỉ để phần trăm và số ngày). */
 import { Download, Share2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { UNKNOWN } from "../categories";
 import { pct, pctValue, vnd, vndShort } from "../format";
 import { dayBloom, planStatus } from "../planMath";
 import { useStore } from "../store";
-import type { MonthSummary } from "../types";
+import type { MonthSummary, RecurringSeries } from "../types";
 import { catName } from "./Tx";
 import { MaiSays, Mascot } from "./ui";
 
@@ -49,6 +50,41 @@ function useRecap(month: string): RecapData | null {
     }
     return { month: m, prev: i > 0 ? months[i - 1] : null, top, bloom, over, tracked, flexBudget, flexSpent, overCats };
   }, [data, months, plan, checkinDays, today, month]);
+}
+
+/* ------------------------------------------------------------------ Mai kể chuyện */
+
+/** Tối đa 3 câu Mai để ý thấy trong tháng (chưa kể "hay tiêu vào thứ mấy": một tháng chỉ 4–5 ngày mỗi thứ, toàn nhiễu). Chỉ dùng số có thật trong dữ liệu, không câu nào thì trả mảng rỗng. */
+export function maiStories(m: MonthSummary, prev: MonthSummary | null, recurring: RecurringSeries[] | undefined,
+  names: (code: string) => string): string[] {
+  const out: string[] = [];
+  if (prev && !prev.partial && !m.partial) {
+    // danh mục đổi nhiều nhất so với tháng trước: lệch từ 100k và từ 20%
+    let best: { code: string; diff: number; ratio: number } | null = null;
+    for (const code of new Set([...Object.keys(m.by_category), ...Object.keys(prev.by_category)])) {
+      const was = prev.by_category[code] ?? 0, diff = (m.by_category[code] ?? 0) - was;
+      if (UNKNOWN.has(code) || was <= 0 || Math.abs(diff) < 100_000 || Math.abs(diff) / was < 0.2) continue;
+      if (!best || Math.abs(diff) > Math.abs(best.diff)) best = { code, diff, ratio: Math.abs(diff) / was };
+    }
+    if (best) {
+      const name = names(best.code), d = vndShort(Math.abs(best.diff));
+      if (best.diff < 0 && best.ratio === 1) out.push(`Tháng này không có khoản ${name} nào (tháng trước ${d}).`);
+      else if (best.diff > 0 && best.ratio >= 1) out.push(`${name} gấp ${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(best.ratio + 1)} lần tháng trước (+${d}).`);
+      else out.push(`${name} ${best.diff > 0 ? "tăng" : "giảm"} ${pctValue(best.ratio, 0)} so với tháng trước (${best.diff > 0 ? "+" : "−"}${d}).`);
+    }
+  }
+  for (const s of recurring ?? []) {
+    const c = s.changes.find((x) => x.date.slice(0, 7) === m.month);
+    if (!c || s.direction !== "debit") continue;
+    const year = Math.abs(c.new - c.old) * Math.round(365 / s.period_days);
+    out.push(c.up
+      ? `${s.name} tăng từ ${vndShort(c.old)} lên ${vndShort(c.new)}, cả năm tốn thêm ${vndShort(year)}.`
+      : `${s.name} giảm từ ${vndShort(c.old)} xuống ${vndShort(c.new)}, cả năm đỡ được ${vndShort(year)}.`);
+    break;
+  }
+  if (m.spending > 0 && m.unknown_amount / m.spending >= 0.2)
+    out.push(`Còn ${pct(m.unknown_amount, m.spending)} tiền chi chưa rõ đi đâu. Dạy Mai vài người nhận là tháng sau rõ hơn nhiều.`);
+  return out.slice(0, 3);
 }
 
 /* ------------------------------------------------------------------ ảnh tổng kết */
@@ -107,6 +143,7 @@ export function MonthRecap({ month }: { month: string }) {
   const m = r.month;
   const comparable = r.prev && !r.prev.partial && !m.partial && r.prev.spending > 0;
   const under = r.flexBudget !== null && r.flexSpent !== null && r.flexSpent <= r.flexBudget;
+  const stories = maiStories(m, r.prev, data.recurring, names);
 
   let say: string;
   if (r.flexBudget === null) say = `Tháng ${Number(m.month.slice(5))} ${you} chi ${vnd(m.spending)}. Lập kế hoạch để tháng sau ${me} đếm cả số ngày tiêu trong mức nha.`;
@@ -132,6 +169,12 @@ export function MonthRecap({ month }: { month: string }) {
   return (
     <div className="recap">
       <MaiSays mood={under ? "like" : "huong-dan"} size={76}>{say}</MaiSays>
+      {stories.length > 0 && (
+        <div>
+          <h3 className="mini-h">Mai để ý thấy</h3>
+          {stories.map((s) => <p key={s} className="hint-line">{s}</p>)}
+        </div>
+      )}
       <dl className="kv">
         <dt>Tổng chi tiêu</dt><dd className="num">{vnd(m.spending)}</dd>
         {comparable && <><dt>So với tháng trước</dt><dd className="num">{m.spending <= r.prev!.spending ? "giảm" : "tăng"} {pctValue(Math.abs(m.spending - r.prev!.spending) / r.prev!.spending)}</dd></>}

@@ -7,6 +7,7 @@ import { monthCells } from "../src/components/Pickers";
 import { selfWord } from "../src/store";
 import { savingsStatus } from "../src/savings";
 import { repeatParties } from "../src/components/AskParty";
+import { maiStories } from "../src/components/Recap";
 const assert = (c: boolean, m: string) => { if (!c) { console.error("FAIL", m); process.exitCode = 1; } else console.log("ok", m); };
 const b = defaultBudgets(5_700_000, ["an_uong", "nhu_yeu_pham", "di_chuyen", "mua_sam", "giai_tri", "suc_khoe", "rieng_meo"]);
 assert(Object.values(b).reduce((a, x) => a + x, 0) === 5_700_000, "chia vừa hết " + JSON.stringify(b));
@@ -42,6 +43,26 @@ assert(Object.values(defaultBudgets(1_234_567, ["an_uong", "di_chuyen"])).reduce
     t("5", "@-AN", "guess"), t("6", "@-MOT LAN", "guess"), t("7", "HIGHLANDS", "unknown"), t("8", "@-LINH", null), t("9", "@+ME", "unknown"), t("10", "@+ME", "unknown")]);
   assert(asks.map((a) => a.keyword).join() === "@-LINH,@-AN,@+ME" && asks[0].count === 3 && asks[2].direction === "credit",
     "Mai hỏi nhanh: người nhận lặp lại, chưa dạy, nhiều nhất trước " + asks.map((a) => a.keyword).join());
+}
+{ // Mai kể chuyện: danh mục đổi nhiều nhất, đổi giá trong tháng, phần chưa rõ; tháng chưa đủ thì không so
+  const daily = Array(30).fill(100_000);
+  const spending = daily.reduce((a, x) => a + x, 0);
+  const mon = (month: string, by: Record<string, number>, extra: object = {}) =>
+    ({ month, partial: false, spending, daily, by_category: by, unknown_amount: 0, ...extra }) as any;
+  const prev = mon("2026-08", { an_uong: 1_000_000, di_chuyen: 500_000 });
+  const cur = mon("2026-09", { an_uong: 1_400_000, di_chuyen: 550_000, chua_ro_chi: 900_000 }, { unknown_amount: 1_000_000 });
+  const rec = [{ name: "Netflix", direction: "debit", period_days: 30, changes: [{ date: "2026-09-03", old: 220_000, new: 260_000, up: true }] }] as any;
+  const s = maiStories(cur, prev, rec, (c) => ({ an_uong: "Ăn uống" } as any)[c] ?? c);
+  assert(s.length === 3 && s[0].startsWith("Ăn uống tăng 40%") && s[0].includes("+400k"), "Mai kể: danh mục đổi nhiều nhất, bỏ mục chưa rõ " + s[0]);
+  assert(s[1] === "Netflix tăng từ 220k lên 260k, cả năm tốn thêm 480k.", "Mai kể: đổi giá quy ra cả năm " + s[1]);
+  assert(s[2].startsWith("Còn 33% tiền chi chưa rõ"), "Mai kể: nhắc phần chưa rõ từ 20% " + s[2]);
+  const gone = maiStories(mon("2026-09", { an_uong: 1_000_000 }), prev, [], (c) => c);
+  assert(gone[0] === "Tháng này không có khoản di_chuyen nào (tháng trước 500k).", "Mai kể: giảm về 0 " + gone[0]);
+  const x3 = maiStories(mon("2026-09", { an_uong: 3_000_000, di_chuyen: 500_000 }), prev, [], (c) => c);
+  assert(x3[0] === "an_uong gấp 3 lần tháng trước (+2tr).", "Mai kể: tăng mạnh nói gấp mấy lần " + x3[0]);
+  const few = maiStories(mon("2026-09", { an_uong: 1_050_000, di_chuyen: 520_000 }, { daily: Array(30).fill(10_000), spending: 300_000, unknown_amount: 90_000 }), prev, [], (c) => c);
+  assert(few.length === 1 && few[0].startsWith("Còn 30% tiền chi chưa rõ"), "Mai kể: lệch nhỏ thì im, chỉ nhắc phần chưa rõ " + JSON.stringify(few));
+  assert(maiStories({ ...cur, partial: true }, prev, [], (c) => c).every((x) => !x.includes("so với tháng trước")), "Mai kể: tháng chưa đủ thì không so");
 }
 const tax = [
   { code: "an_uong", name: "Ăn uống", group: "chi_tieu", essential: "khong" },
