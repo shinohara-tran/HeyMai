@@ -2,7 +2,7 @@ import { ChevronRight, FileUp, Plus, Sparkles, TrendingDown, TrendingUp } from "
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
 import { DailyBars } from "../components/Charts";
-import { BudgetRows, CHECKIN_HOUR, CheckinCard, OverOptions } from "../components/Checkin";
+import { CHECKIN_HOUR, CheckinCard, OverOptions } from "../components/Checkin";
 import { UpcomingCard } from "../components/Recurring";
 import { Garden, RepairCard, StreakCard } from "../components/Streak";
 import { QuickActions, TodayPockets } from "../components/Today";
@@ -35,17 +35,18 @@ function OverCard({ style }: { style?: CSSProperties }) {
 }
 
 function HomePlan() {
-  const { data, status: st, plan, today, todayKey, lastCheckin, you, name, navigate, openQuickAdd, bloom } = useStore();
+  const { data, status: st, plan, today, todayKey, lastCheckin, you, name, navigate, openQuickAdd, bloom, streak } = useStore();
   const [open, setOpen] = useState<Transaction | null>(null);
-  const [adjust, setAdjust] = useState<string | null>(null);
   const [checkinNow, setCheckinNow] = useState(false);
   const [garden, setGarden] = useState(false);
 
-  const todayTx = useMemo(() => (data?.transactions ?? []).filter((t) => t.time.startsWith(todayKey)).reverse(), [data, todayKey]);
+  // Trang chủ chỉ giữ 3 khoản mới nhất (hôm nay trước), còn lại ở trang Giao dịch
+  const todayTx = useMemo(() => (data?.transactions ?? []).filter((t) => t.time.startsWith(todayKey)).reverse().slice(0, 3), [data, todayKey]);
   const recent = useMemo(() => {
     const m = monthKeyOf(today);
-    return (data?.transactions ?? []).filter((t) => t.time.startsWith(m) && t.time.slice(0, 10) <= todayKey && !t.time.startsWith(todayKey)).slice(-4).reverse();
-  }, [data, today, todayKey]);
+    const n = 3 - todayTx.length;
+    return n > 0 ? (data?.transactions ?? []).filter((t) => t.time.startsWith(m) && t.time.slice(0, 10) <= todayKey && !t.time.startsWith(todayKey)).slice(-n).reverse() : [];
+  }, [data, today, todayKey, todayTx]);
 
   if (!data || !st || !plan) return null;
   const over = st.remainingToday < 0;
@@ -55,6 +56,7 @@ function HomePlan() {
     setCheckinNow(true);
     setTimeout(() => document.getElementById("chot-so")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
   };
+  const streakCard = <StreakCard onCheckinNow={checkinNowClick} />;
 
   return (
     <div className="page home-b">
@@ -72,11 +74,9 @@ function HomePlan() {
 
       <div className="home-main">
         <SampleBanner />
-        <RepairCard style={o(2)} />
-        <AskParty style={o(2)} />
-        {over ? <OverCard style={o(3)} /> : <TodayPockets style={o(3)} />}
+        {!over && <div className="desktop-only"><TodayPockets /></div>}
 
-        <section className="card" aria-labelledby="today-h" style={o(6)}>
+        <section className="card" aria-labelledby="today-h" style={o(3)}>
           <div className="card-head">
             <h2 id="today-h">Hôm nay · {todayTx.length} khoản</h2>
             <button className="link-btn small" onClick={() => navigate("giao-dich")}>Xem tất cả <ChevronRight size={16} aria-hidden="true" /></button>
@@ -96,31 +96,20 @@ function HomePlan() {
             </>
           )}
         </section>
-
-        <section className="card" aria-labelledby="tui-h" style={o(7)}>
-          <div className="card-head">
-            <h2 id="tui-h">Túi tiền tháng {today.getMonth() + 1}</h2>
-            <button className="link-btn small" onClick={() => navigate("ke-hoach")}>Sửa <ChevronRight size={16} aria-hidden="true" /></button>
-          </div>
-          <p className="text-2" style={{ margin: "0 0 10px", fontSize: 14 }}>
-            {st.leftMonth >= 0
-              ? <>Còn <b className="num">{vnd(st.leftMonth)}</b> cho {st.daysLeft} ngày. Khoản cố định đã tách riêng.</>
-              : <>Đã tiêu lố <b className="num">{vnd(-st.leftMonth)}</b> so với kế hoạch tháng.</>}
-          </p>
-          <BudgetRows limit={6} onAdjust={setAdjust} />
-        </section>
       </div>
 
-      <div className="home-side">
-        {showCheckin && <div id="chot-so" style={o(4)}><CheckinCard force={checkinNow} /></div>}
-        <UpcomingCard style={o(5)} />
-        <StreakCard style={o(8)} onCheckinNow={checkinNowClick} />
+      {/* Việc tiếp theo, theo thứ tự nên làm. Điện thoại chỉ hiện thẻ đầu tiên (thẻ không có việc thì không vẽ gì), máy tính hiện hết. */}
+      <div className="home-side home-next" style={o(2)}>
+        {showCheckin && <div id="chot-so"><CheckinCard force={checkinNow} /></div>}
+        {over && <OverCard />}
+        <RepairCard />
+        <AskParty />
+        {!streak?.doneToday && streakCard}
+        <UpcomingCard />
+        {streak?.doneToday && streakCard}
       </div>
 
       <TxDetail t={open} onClose={() => setOpen(null)} />
-      <Sheet open={adjust !== null} onClose={() => setAdjust(null)} title="Điều chỉnh túi tiền">
-        {adjust && <OverOptions category={adjust} onDone={() => setAdjust(null)} />}
-      </Sheet>
       <Sheet open={garden} onClose={() => setGarden(false)} title="Vườn mai">
         <Garden />
       </Sheet>

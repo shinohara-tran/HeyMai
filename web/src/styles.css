@@ -1175,6 +1175,8 @@ button.ms-tile:hover { transform: translateY(-1px); }
 .home-main, .home-side { display: contents; }
 @media (max-width: 1023px) {
   .home-b > *, .home-main > *, .home-side > * { order: var(--o, 0); }
+  /* Điện thoại: mỗi lúc một việc tiếp theo, trang Hôm nay gọn trong khoảng một màn hình */
+  .home-next > * + * { display: none; }
 }
 .over-card .over-box { gap: var(--s3); }
 
@@ -1252,7 +1254,7 @@ button.ms-tile:hover { transform: translateY(-1px); }
 @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* Thẻ trên trang Hôm nay hiện lần lượt (thứ tự theo --o) */
-.home-main > *, .home-side > * { animation: rise 0.36s var(--ease-in-ui) backwards; animation-delay: calc(min(var(--o, 0), 8) * 40ms); }
+.home-main > *, .home-side > * { animation: rise 0.28s var(--ease-in-ui) backwards; animation-delay: calc(min(var(--o, 0), 4) * 30ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 
 /* Hộp thoại: nền tối hiện dần; đóng thì trượt xuống (chạy bằng JS trong Sheet, rồi mới close()) */
@@ -1271,6 +1273,9 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
 /* Nút: nhún xuống khi chạm (phản hồi ~100ms) */
 .nav-fab button, .qa-tile { transition: transform 0.1s var(--ease-std); }
 .nav-fab button:active, .qa-tile:active { transform: scale(0.94); }
+/* Nút và hàng bấm được: co nhẹ thay vì nhích 1px (trên điện thoại nhích 1px gần như không thấy) */
+.btn:active:not(:disabled), .icon-btn:active, .nudge:active, .cat-choice:active, .option:active:not(:disabled),
+.door:active, .switcher:active { transform: scale(0.97); }
 
 /* Thông báo: Mai trong thông báo nảy một cái */
 .toast img { animation: mascot-hop 0.5s var(--ease-pop) 0.1s backwards; }
