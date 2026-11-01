@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<rect x="0" y="0" width="1024" height="1024" rx="230" fill="#6D4BE5"/>
+<path
+     d="M 235 700 L 235 365 Q 235 318 282 318 L 368 318 L 512 462 L 656 318 L 742 318 Q 789 318 789 365 L 789 700 L 664 700 L 664 486 L 548 600 L 476 600 L 360 486 L 360 700 Z"
+     fill="#FFF7E7"
+     stroke="#FFF7E7"
+     stroke-linejoin="round"
+     stroke-width="8" />
+  <g
+     transform="translate(700,282)">
+    <ellipse
+       cx="0"
+       cy="-36.96"
+       rx="22.44"
+       ry="36.96"
+       transform="rotate(-90)"
+       fill="#FFD13F"
+       stroke="#D99A00"
+       stroke-width="4.62" />
+    <ellipse
+       cx="0"
+       cy="-36.96"
+       rx="22.44"
+       ry="36.96"
+       transform="rotate(-18)"
+       fill="#FFD13F"
+       stroke="#D99A00"
+       stroke-width="4.62" />
+    <ellipse
+       cx="0"
+       cy="-36.96"
+       rx="22.44"
+       ry="36.96"
+       transform="rotate(54)"
+       fill="#FFD13F"
+       stroke="#D99A00"
+       stroke-width="4.62" />
+    <ellipse
+       cx="0"
+       cy="-36.96"
+       rx="22.44"
+       ry="36.96"
+       transform="rotate(126)"
+       fill="#FFD13F"
+       stroke="#D99A00"
+       stroke-width="4.62" />
+    <ellipse
+       cx="0"
+       cy="-36.96"
+       rx="22.44"
+       ry="36.96"
+       transform="rotate(198)"
+       fill="#FFD13F"
+       stroke="#D99A00"
+       stroke-width="4.62" />
+    <circle
+       r="14.52"
+       fill="#FF9DBC"
+       stroke="none"
+       stroke-width="3.96" />
+  </g>
+  <path
+     d="M 154 752 C 282 850, 600 844, 835 737"
+     fill="none"
+     stroke="#FFD13F"
+     stroke-width="24"
+     stroke-linecap="round" />
+  <path
+     d="M 828 713 Q 830.85 729.15 847 732 Q 830.85 734.85 828 751 Q 825.15 734.85 809 732 Q 825.15 729.15 828 713 Z"
+     fill="#FFD13F" />
+
+</svg>

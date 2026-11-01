@@ -1,0 +1,9 @@
+pandas>=2.1
+scipy>=1.10
+openpyxl>=3.1
+defusedxml>=0.7   # openpyxl tự dùng để chặn file Excel chứa XML độc
+fastapi>=0.110
+python-multipart>=0.0.9
+uvicorn>=0.29
+pytest>=7.0
+httpx>=0.27

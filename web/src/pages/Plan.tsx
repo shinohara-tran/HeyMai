@@ -1,0 +1,177 @@
+import { Coins, Pencil, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { CategoryIcon } from "../categories";
+import { BudgetRows, ExtraIncome, OverOptions } from "../components/Checkin";
+import { PlanWizard } from "../components/PlanWizard";
+import { ChangeChip } from "../components/Recurring";
+import { catName } from "../components/Tx";
+import { MaiSays, SampleBanner, Sheet } from "../components/ui";
+import { dateShort, monthLabel, pct, vnd } from "../format";
+import { emptyPlan, suggestPlan } from "../planMath";
+import { recentChanges } from "../recurring";
+import { useStore } from "../store";
+import type { Plan } from "../types";
+
+export function PlanPage() {
+  const { plan, setPlan, data, status: st, toast, you, You, today, todayKey, me, Me } = useStore();
+  const [editing, setEditing] = useState<Plan | null>(null);
+  const [adjust, setAdjust] = useState<string | null>(null);
+  const [extraOpen, setExtraOpen] = useState(false);
+  const [confirmDel, setConfirmDel] = useState(false);
+  if (!data) return null;
+
+  const suggestion = suggestPlan(data.months, data.taxonomy, data);
+
+  if (editing) {
+    return (
+      <div className="page narrow">
+        <div className="page-head"><h1>{plan ? "Sửa túi tiền" : "Chia tiền vào túi"}</h1></div>
+        <PlanWizard initial={editing} onCancel={() => setEditing(null)}
+          onDone={(p) => {
+            setPlan(p);
+            setEditing(null);
+            toast({ text: `Chốt kế hoạch rồi nè! Từ giờ mỗi ngày ${me} nhắc ${you} còn tiêu được bao nhiêu.`, mood: "dat-muc-tieu" });
+          }} />
+      </div>
+    );
+  }
+
+  if (!plan) {
+    return (
+      <div className="page narrow">
+        <div className="page-head"><h1>Túi tiền</h1></div>
+        <SampleBanner />
+        <div className="card pad-lg stack">
+          <MaiSays mood="dat-muc-tieu" size={110}>
+            {suggestion
+              ? <>{Me} đã xem chi tiêu thật của {you} rồi, nên {me} gợi ý được kế hoạch sát thực tế luôn. {You} chỉ cần chỉnh lại thôi!</>
+              : <>Mình lập kế hoạch tháng nha: thu nhập, khoản cố định, để dành, rồi chia phần còn lại cho từng mục. Mỗi ngày {me} sẽ nhắc {you} còn tiêu được bao nhiêu.</>}
+          </MaiSays>
+          <div className="row-actions">
+            {suggestion && (
+              <button className="btn btn-primary" onClick={() => setEditing(suggestion)}><Sparkles size={18} aria-hidden="true" /> Gợi ý từ sao kê</button>
+            )}
+            <button className={`btn ${suggestion ? "btn-secondary" : "btn-primary"}`} onClick={() => setEditing(emptyPlan())}>Tự lập từ đầu</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const fixedTotal = plan.fixed.reduce((a, f) => a + f.amount, 0);
+  const extra = st ? plan.extra[st.monthKey] ?? 0 : 0;
+  // Khoản cố định gắn với khoản định kỳ: tháng này đã trừ chưa, có vừa đổi giá không.
+  const monthKey = todayKey.slice(0, 7);
+  const paidOn = new Map<string, string>();
+  for (const t of data.transactions)
+    if (t.recurring_id && t.time.startsWith(monthKey) && t.time.slice(0, 10) <= todayKey) paidOn.set(t.recurring_id, t.time.slice(0, 10));
+  const changed = new Map(recentChanges(data.recurring, today).map((x) => [x.s.id, x.c]));
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <h1>Túi tiền</h1>
+        <button className="btn btn-secondary btn-sm" onClick={() => setEditing(plan)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
+      </div>
+      <SampleBanner />
+
+      <div className="reports-grid">
+        {st && (
+          <section className="card pad-lg" aria-labelledby="pm-h">
+            <h2 id="pm-h" className="muted" style={{ fontSize: 14, margin: 0, fontWeight: 600 }}>{monthLabel(st.monthKey)}</h2>
+            <div className="display num" style={{ fontSize: 36, lineHeight: 1.15 }}>{vnd(Math.max(0, st.leftMonth))}</div>
+            <div className="text-2" style={{ fontSize: 14 }}>
+              {st.leftMonth >= 0
+                ? <>còn để tiêu trong {st.daysLeft} ngày, mỗi ngày khoảng <b className="num">{vnd(Math.floor(st.leftMonth / st.daysLeft / 1000) * 1000)}</b></>
+                : <>đã tiêu lố <b className="num">{vnd(-st.leftMonth)}</b> so với kế hoạch</>}
+            </div>
+            <div className="progress big-progress" style={{ margin: "12px 0" }} aria-hidden="true">
+              <span style={{ width: pct(Math.min(st.spentFlex, st.flexBudget), st.flexBudget || 1), background: st.leftMonth < 0 ? "var(--danger)" : undefined }} />
+            </div>
+            <div className="breakdown">
+              <div><span>Thu nhập{plan.irregular ? " (tháng thấp nhất)" : ""}</span><span className="num">{vnd(plan.income)}</span></div>
+              {extra > 0 && <div><span>Thu nhập thêm tháng này</span><span className="num">+{vnd(extra)}</span></div>}
+              <div><span>Khoản cố định</span><span className="num">−{vnd(fixedTotal)}</span></div>
+              <div><span>Để dành</span><span className="num">−{vnd(plan.savings)}</span></div>
+              <div className="total"><span>Tiêu linh hoạt</span><b className="num">{vnd(st.flexBudget)}</b></div>
+              <div><span>Đã tiêu tới hôm nay ({today.getDate()}/{st.monthKey.slice(5)})</span><span className="num">{vnd(st.spentFlex)}</span></div>
+            </div>
+            <div className="row-actions" style={{ marginTop: 12 }}>
+              <button className="btn btn-secondary btn-sm" onClick={() => setExtraOpen(true)}><Coins size={16} aria-hidden="true" /> Có thêm thu nhập</button>
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="pc-h">
+          <div className="section-head" style={{ marginTop: 0 }}>
+            <h2 id="pc-h">Từng túi</h2>
+            <span className="muted" style={{ fontSize: 13 }}>đã chi / hạn mức</span>
+          </div>
+          <BudgetRows onAdjust={setAdjust} />
+          {st && st.allocated !== st.flexBudget && (
+            <p className="callout warning" style={{ marginTop: 12 }}>
+              {st.allocated < st.flexBudget ? `Còn ${vnd(st.flexBudget - st.allocated)} chưa chia cho mục nào.` : `Các mục đang chia lố ${vnd(st.allocated - st.flexBudget)}.`}{" "}
+              <button className="link-inline" onClick={() => setEditing(plan)}>Chia lại</button>
+            </p>
+          )}
+        </section>
+
+        <section className="card" aria-labelledby="pf-h">
+          <div className="section-head" style={{ marginTop: 0 }}>
+            <h2 id="pf-h">Khoản cố định</h2>
+            <span className="num" style={{ fontWeight: 700 }}>{vnd(fixedTotal)}</span>
+          </div>
+          {plan.fixed.length === 0 ? (
+            <p className="text-2" style={{ margin: 0, fontSize: 14 }}>Chưa có khoản cố định nào.</p>
+          ) : (
+            <div className="list">
+              {plan.fixed.map((f) => (
+                <div key={f.id} className="row">
+                  <CategoryIcon code={f.category} />
+                  <span className="main-col">
+                    <span className="title">{f.name}</span>
+                    <span className="sub">
+                      <span>{catName(data.taxonomy, f.category)}</span>
+                      {f.day ? <span>· ngày {f.day}</span> : null}
+                    </span>
+                    {f.recurring && changed.get(f.recurring) && <span className="rec-chips"><ChangeChip c={changed.get(f.recurring)!} /></span>}
+                  </span>
+                  <span className="right-col">
+                    <span className="amount num">{vnd(f.amount)}</span>
+                    {f.recurring && paidOn.get(f.recurring) && <span className="chip success">Đã trừ {dateShort(paidOn.get(f.recurring)!)}</span>}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {st && st.spentFixed > 0 && <p className="muted" style={{ fontSize: 13, margin: "8px 0 0" }}>Tháng này đã trả {vnd(st.spentFixed)} trong các mục cố định.</p>}
+        </section>
+
+        <section className="card" aria-labelledby="po-h">
+          <h2 id="po-h" style={{ fontSize: 18, margin: "0 0 8px" }}>Làm lại kế hoạch</h2>
+          <p className="text-2" style={{ fontSize: 14, margin: "0 0 12px" }}>
+            Kế hoạch áp dụng cho mọi tháng. Tháng nào có thêm thu nhập thì {you} bấm “Có thêm thu nhập”, không cần sửa cả kế hoạch.
+          </p>
+          <div className="row-actions wrap">
+            {suggestion && <button className="btn btn-secondary btn-sm" onClick={() => setEditing({ ...suggestion, extra: plan.extra })}><RotateCcw size={16} aria-hidden="true" /> Gợi ý lại từ sao kê</button>}
+            <button className="btn btn-danger btn-sm" onClick={() => setConfirmDel(true)}><Trash2 size={16} aria-hidden="true" /> Xoá kế hoạch</button>
+          </div>
+        </section>
+      </div>
+
+      <Sheet open={adjust !== null} onClose={() => setAdjust(null)} title="Điều chỉnh kế hoạch">
+        {adjust && <OverOptions category={adjust} onDone={() => setAdjust(null)} />}
+      </Sheet>
+      <Sheet open={extraOpen} onClose={() => setExtraOpen(false)} title="Có thêm thu nhập">
+        <ExtraIncome onDone={() => setExtraOpen(false)} />
+      </Sheet>
+      <Sheet open={confirmDel} onClose={() => setConfirmDel(false)} title="Xoá kế hoạch?">
+        <p style={{ margin: 0 }}>{Me} sẽ thôi nhắc “hôm nay còn tiêu được bao nhiêu”. Các khoản {you} đã ghi vẫn giữ nguyên.</p>
+        <div className="row-actions">
+          <button className="btn btn-secondary" onClick={() => setConfirmDel(false)}>Thôi, giữ lại</button>
+          <button className="btn btn-danger" style={{ marginLeft: "auto" }} onClick={() => { setConfirmDel(false); setPlan(null); toast({ text: "Đã xoá kế hoạch." }); }}>Xoá kế hoạch</button>
+        </div>
+      </Sheet>
+    </div>
+  );
+}

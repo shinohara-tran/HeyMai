@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="HeyMai đọc sao kê ngân hàng, ví điện tử Việt Nam, loại tiền tự chuyển giữa các ví và mỗi ngày cho biết còn tiêu được bao nhiêu." />
+    <!-- Ảnh và mô tả khi dán link vào Zalo, Messenger, LinkedIn. VITE_SITE_URL do GitHub Pages điền (xem .github/workflows/pages.yml). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HeyMai" />
+    <meta property="og:title" content="HeyMai · Tiền đi đâu, Mai kể anh nghe" />
+    <meta property="og:description" content="Đọc sao kê ngân hàng và ví điện tử, loại tiền tự chuyển giữa các ví, lập kế hoạch tháng và mỗi ngày biết còn tiêu được bao nhiêu." />
+    <meta property="og:image" content="%VITE_SITE_URL%og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#F7F5FC" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="apple-mobile-web-app-title" content="HeyMai" />
+    <title>HeyMai · Tiền đi đâu, Mai kể anh nghe</title>
+    <script>
+      // Áp giao diện trước khi vẽ để không bị nháy trắng ở chế độ tối.
+      (function () {
+        try {
+          // Mỗi hồ sơ có khoá cài đặt riêng (cùng quy tắc với keyFor trong src/persist.ts).
+          var reg = JSON.parse(localStorage.getItem("heymai.profiles") || "null");
+          var id = (reg && reg.active) || "main";
+          var s = JSON.parse(localStorage.getItem(id === "main" ? "vnfin.settings" : "heymai.p." + id + ".vnfin.settings") || "{}");
+          var mode = s.theme || "system";
+          var dark = mode === "dark" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.dataset.accent = s.accent || "tim";
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+          document.documentElement.dataset.accent = "tim";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,146 @@
+tu_khoa,danh_muc,uu_tien,ghi_chu
+HIGHLANDS COFFEE,an_uong,1,thấy ở 9 tháng đầu
+THE COFFEE HOUSE,an_uong,1,thấy ở 9 tháng đầu
+PHUC LONG,an_uong,1,thấy ở 9 tháng đầu
+GONG CHA,an_uong,1,thấy ở 9 tháng đầu
+BUN CHA HA NOI,an_uong,1,thấy ở 9 tháng đầu
+COM TAM,an_uong,1,thấy ở 9 tháng đầu
+BANH MI HUYNH HOA,an_uong,1,thấy ở 9 tháng đầu
+CIRCLE K,an_uong,1,thấy ở 9 tháng đầu — chủ yếu mua đồ ăn vặt nên xếp ăn uống
+WINMART,nhu_yeu_pham,1,thấy ở 9 tháng đầu
+BACH HOA XANH,nhu_yeu_pham,1,thấy ở 9 tháng đầu
+GRAB,di_chuyen,1,thấy ở 9 tháng đầu
+BE GROUP,di_chuyen,1,thấy ở 9 tháng đầu
+XANH SM,di_chuyen,1,thấy ở 9 tháng đầu
+PETROLIMEX,di_chuyen,1,thấy ở 9 tháng đầu
+VETC,di_chuyen,1,thấy ở 9 tháng đầu
+SHOPEE,mua_sam,1,thấy ở 9 tháng đầu
+LAZADA,mua_sam,1,thấy ở 9 tháng đầu
+TIKI,mua_sam,1,thấy ở 9 tháng đầu
+UNIQLO,mua_sam,1,thấy ở 9 tháng đầu
+DIEN MAY XANH,mua_sam,1,thấy ở 9 tháng đầu
+CELLPHONES,mua_sam,1,thấy ở 9 tháng đầu
+ASKIN,mua_sam,1,thấy ở 9 tháng đầu
+FAHASA,hoc_tap,1,thấy ở 9 tháng đầu — nhà sách nên xếp học tập
+COURSERA,hoc_tap,1,thấy ở 9 tháng đầu
+CGV,giai_tri,1,thấy ở 9 tháng đầu
+GALAXY CINE,giai_tri,1,thấy ở 9 tháng đầu
+STEAM,giai_tri,1,thấy ở 9 tháng đầu
+NETFLIX,giai_tri,1,thấy ở 9 tháng đầu
+SPOTIFY,giai_tri,1,thấy ở 9 tháng đầu
+LONG CHAU,suc_khoe,1,thấy ở 9 tháng đầu
+PHARMACITY,suc_khoe,1,thấy ở 9 tháng đầu
+CALIFORNIA FITNESS,suc_khoe,1,thấy ở 9 tháng đầu
+EVN,hoa_don,1,thấy ở 9 tháng đầu
+VIETTEL,hoa_don,1,thấy ở 9 tháng đầu
+AIA,bao_hiem,1,thấy ở 9 tháng đầu
+CAFE,an_uong,2,từ khoá chung
+CA PHE,an_uong,2,từ khoá chung
+COFFEE,an_uong,2,từ khoá chung
+TRA SUA,an_uong,2,từ khoá chung
+NHA HANG,an_uong,2,từ khoá chung
+QUAN AN,an_uong,2,từ khoá chung
+RESTAURANT,an_uong,2,từ khoá chung
+BAKERY,an_uong,2,từ khoá chung
+BANH MI,an_uong,2,từ khoá chung
+BUN,an_uong,2,từ khoá chung
+FOOD,an_uong,2,từ khoá chung
+SIEU THI,nhu_yeu_pham,2,từ khoá chung
+BACH HOA,nhu_yeu_pham,2,từ khoá chung
+MART,nhu_yeu_pham,2,từ khoá chung
+MINIMART,nhu_yeu_pham,2,từ khoá chung
+MARKET,nhu_yeu_pham,2,từ khoá chung
+SUPERMARKET,nhu_yeu_pham,2,từ khoá chung
+TAXI,di_chuyen,2,từ khoá chung
+GUI XE,di_chuyen,2,từ khoá chung
+GIU XE,di_chuyen,2,từ khoá chung
+PARKING,di_chuyen,2,từ khoá chung
+XANG DAU,di_chuyen,2,từ khoá chung
+VE XE,di_chuyen,2,từ khoá chung
+XE BUYT,di_chuyen,2,từ khoá chung
+METRO,di_chuyen,2,từ khoá chung
+SHOP,mua_sam,2,từ khoá chung
+THOI TRANG,mua_sam,2,từ khoá chung
+FASHION,mua_sam,2,từ khoá chung
+MY PHAM,mua_sam,2,từ khoá chung
+CINEMA,giai_tri,2,từ khoá chung
+CINEMAS,giai_tri,2,từ khoá chung
+CINE,giai_tri,2,từ khoá chung
+RAP PHIM,giai_tri,2,từ khoá chung
+KARAOKE,giai_tri,2,từ khoá chung
+GAME,giai_tri,2,từ khoá chung
+GAMES,giai_tri,2,từ khoá chung
+YOUTUBE,giai_tri,2,từ khoá chung
+NHA THUOC,suc_khoe,2,từ khoá chung
+PHARMACY,suc_khoe,2,từ khoá chung
+PHONG KHAM,suc_khoe,2,từ khoá chung
+BENH VIEN,suc_khoe,2,từ khoá chung
+NHA KHOA,suc_khoe,2,từ khoá chung
+GYM,suc_khoe,2,từ khoá chung
+FITNESS,suc_khoe,2,từ khoá chung
+YOGA,suc_khoe,2,từ khoá chung
+NHA SACH,hoc_tap,2,từ khoá chung
+KHOA HOC,hoc_tap,2,từ khoá chung
+HOC PHI,hoc_tap,2,từ khoá chung
+ACADEMY,hoc_tap,2,từ khoá chung
+COURSE,hoc_tap,2,từ khoá chung
+TIENG ANH,hoc_tap,2,từ khoá chung
+TIEN DIEN,hoa_don,2,từ khoá chung
+TIEN NUOC,hoa_don,2,từ khoá chung
+INTERNET,hoa_don,2,từ khoá chung
+VNPT,hoa_don,2,từ khoá chung
+MOBIFONE,hoa_don,2,từ khoá chung
+VINAPHONE,hoa_don,2,từ khoá chung
+TRA SAU,hoa_don,2,từ khoá chung — cước trả sau
+TIEN NHA,nha_o,2,từ khoá chung
+TIEN PHONG,nha_o,2,từ khoá chung
+THUE NHA,nha_o,2,từ khoá chung
+PHI QUAN LY,nha_o,2,từ khoá chung — phí chung cư
+TRA GOP,tra_no,2,từ khoá chung
+TRA NO,tra_no,2,từ khoá chung
+KHOAN VAY,tra_no,2,từ khoá chung
+THE TIN DUNG,tra_no,2,từ khoá chung — trả nợ thẻ tín dụng
+BAO HIEM,bao_hiem,2,từ khoá chung
+TIET KIEM,tiet_kiem,2,từ khoá chung — gửi hoặc rút đều là tích luỹ
+TIEN GUI,tiet_kiem,2,từ khoá chung
+UNG HO,cho_di,2,từ khoá chung
+TU THIEN,cho_di,2,từ khoá chung
+QUYEN GOP,cho_di,2,từ khoá chung
+LUONG,luong,2,từ khoá chung — chỉ áp cho tiền vào
+HOAN TIEN,hoan_tien,2,từ khoá chung — chỉ áp cho tiền vào
+REFUND,hoan_tien,2,từ khoá chung
+CHUYEN TIEN,chuyen_nguoi_khac,3,loại giao dịch — tiền ra chuyển khoản không rõ mục đích
+CHUYEN KHOAN,chuyen_nguoi_khac,3,loại giao dịch
+CTY,thu_nhap_phu,3,loại giao dịch — tiền vào từ công ty mà không phải lương
+CONG TY,thu_nhap_phu,3,loại giao dịch
+STARBUCKS,an_uong,1,sao kê thật — quán cà phê
+TAP HOA,nhu_yeu_pham,2,sao kê thật — cửa hàng tạp hoá (thường nằm ở cột người nhận)
+TRA LAI TIEN GUI,thu_nhap_phu,2,sao kê thật — tiền lãi không kỳ hạn
+DICH VU SMS,phi_ngan_hang,2,sao kê thật — phí SMS banking
+RUT TIEN MAT,tien_mat,2,rút tiền mặt — sau đó tiêu ngoài sổ
+RUT TIEN TAI ATM,tien_mat,2,rút tiền mặt ở cây ATM
+ATM,tien_mat,3,giao dịch tại cây ATM (chiều tiền ra)
+CASH WITHDRAWAL,tien_mat,2,rút tiền mặt (mô tả tiếng Anh)
+PHI DUY TRI,phi_ngan_hang,2,phí duy trì tài khoản
+PHI THUONG NIEN,phi_ngan_hang,2,phí thường niên thẻ
+PHI QUAN LY TAI KHOAN,phi_ngan_hang,2,phí quản lý tài khoản (dài hơn PHI QUAN LY của chung cư)
+PHI SMS,phi_ngan_hang,2,phí SMS banking
+SMS BANKING,phi_ngan_hang,2,phí SMS banking
+PHI CHUYEN TIEN,phi_ngan_hang,2,phí chuyển tiền
+PHI GIAO DICH,phi_ngan_hang,2,phí giao dịch
+PHI DICH VU NGAN HANG,phi_ngan_hang,2,phí dịch vụ ngân hàng
+PHI DV,phi_ngan_hang,2,phí dịch vụ (viết tắt trên sao kê)
+PHI VAT,phi_ngan_hang,2,thuế VAT của phí ngân hàng
+THUE VAT,phi_ngan_hang,2,thuế VAT của phí ngân hàng
+VAT,phi_ngan_hang,3,dòng chỉ có VAT: thường là thuế của phí dịch vụ
+CHUYEN TIEN,nhan_tu_nguoi_khac,3,sao kê thật — tiền vào chuyển khoản từ người khác (bán hàng / bạn trả / người nhà gửi)
+CHUYEN KHOAN,nhan_tu_nguoi_khac,3,sao kê thật — như trên
+CHUYEN,nhan_tu_nguoi_khac,3,sao kê thật — TEN chuyen / chu yen tien bị ngắt dòng
+THANH TOAN LAI,thu_nhap_phu,2,sao kê thật — tiền lãi không kỳ hạn hằng tháng
+TRA LAI SO DU,thu_nhap_phu,2,sao kê thật — tiền lãi trên số dư
+TIEN LAI,thu_nhap_phu,2,tiền lãi
+SO DU SINH LOI,tu_chuyen,2,sao kê thật — chuyển vào ví sinh lời (ZaloPay) đứng tên mình
+TIEN THUONG,luong,2,thưởng từ chỗ làm
+THUONG KPI,luong,2,sao kê thật — thưởng KPI
+THUONG KPIS,luong,2,sao kê thật — thưởng KPI
+WINCOMMERCE,nhu_yeu_pham,1,sao kê thật — công ty vận hành WinMart / WinMart+ (tên ở cột người nhận)

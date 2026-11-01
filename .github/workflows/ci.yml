@@ -1,0 +1,70 @@
+# Kiểm tra mỗi lần đẩy code: test Python, phép kiểm tra phần tính toán của web (gồm so khớp summary.ts với
+# summary.py trên dữ liệu mẫu), build giao diện, rồi chạy luồng giao diện bằng trình duyệt thật.
+# Chỉ dùng dữ liệu mẫu; data/private không bao giờ có trên Git.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Không có sao kê thật trong repo
+        run: |
+          leaked=$(git ls-files data/private | grep -v '^data/private/README.md$' || true)
+          if [ -n "$leaked" ]; then echo "Có file trong data/private bị đưa lên Git, xoá khỏi lịch sử ngay:"; echo "$leaked"; exit 1; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:demo
+
+  e2e:
+    needs: [python, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npm run build && npm run build:demo
+        working-directory: web
+      - run: pip install -r requirements.txt playwright && python -m playwright install --with-deps chromium
+      - name: Chạy máy chủ
+        run: |
+          uvicorn vnfin_api.app:app --app-dir src --port 8000 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/health && break; sleep 1; done
+      - run: python scripts/e2e_flows.py
+      - name: Bản demo tĩnh, chạy ở thư mục con như trên GitHub Pages
+        run: |
+          mkdir -p site && cp -r web/dist-demo site/heymai
+          python -m http.server 8001 --directory site &
+          sleep 1
+          HEYMAI_URL=http://127.0.0.1:8001/heymai/ HEYMAI_DEMO=1 python scripts/e2e_flows.py

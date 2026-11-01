@@ -1,0 +1,25 @@
+ma,ten,nhom,thiet_yeu
+nha_o,Nhà ở,chi_tieu,co
+hoa_don,Hoá đơn & viễn thông,chi_tieu,co
+nhu_yeu_pham,Nhu yếu phẩm,chi_tieu,co
+an_uong,Ăn uống,chi_tieu,khong
+di_chuyen,Di chuyển,chi_tieu,co
+suc_khoe,Sức khoẻ,chi_tieu,co
+mua_sam,Mua sắm,chi_tieu,khong
+giai_tri,Giải trí & xã hội,chi_tieu,khong
+hoc_tap,Học tập,chi_tieu,co
+bao_hiem,Bảo hiểm,chi_tieu,co
+tra_no,Trả nợ & trả góp,chi_tieu,co
+cho_di,Cho đi,chi_tieu,khong
+chuyen_nguoi_khac,Chuyển cho người khác,chi_tieu,
+tien_mat,Rút tiền mặt,chi_tieu,
+phi_ngan_hang,Phí ngân hàng,chi_tieu,co
+chua_ro_chi,Chưa rõ,chi_tieu,
+tiet_kiem,Tiết kiệm,tich_luy,
+dau_tu,Đầu tư,tich_luy,
+luong,Lương,tien_vao,
+thu_nhap_phu,Thu nhập phụ,tien_vao,
+hoan_tien,Hoàn tiền,tien_vao,
+nhan_tu_nguoi_khac,Nhận từ người khác,tien_vao,
+chua_ro_thu,Tiền vào chưa rõ,tien_vao,
+tu_chuyen,Tự chuyển giữa tài khoản,luan_chuyen,

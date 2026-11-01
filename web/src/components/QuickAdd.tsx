@@ -1,0 +1,233 @@
+import { CalendarDays, Check, Plus, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { CategoryIcon, UNKNOWN } from "../categories";
+import { dateShort, isoDay, vnd, vndShort } from "../format";
+import { parseQuick } from "../quickParse";
+import { useStore } from "../store";
+import type { Category, Direction, ManualEntry } from "../types";
+import { AmountChips, MoneyInput } from "./Money";
+import { DatePicker } from "./Pickers";
+import { catName } from "./Tx";
+import { Sheet } from "./ui";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Danh mục dùng được cho khoản ghi tay: tiền ra thì chi tiêu + để dành, tiền vào thì các mục tiền vào. */
+export function manualChoices(taxonomy: Category[], direction: Direction) {
+  return taxonomy.filter((c) => !UNKNOWN.has(c.code) &&
+    (direction === "debit" ? c.group === "chi_tieu" || c.group === "tich_luy" : c.group === "tien_vao"));
+}
+
+/** Ô chọn danh mục gọn, có nút thêm mục riêng */
+export function CategoryPicker({ direction, value, onChange }: { direction: Direction; value: string | null; onChange: (c: string) => void }) {
+  const { data, addCustomCategory, toast, you, Me } = useStore();
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (!data) return null;
+
+  const add = async () => {
+    if (!name.trim()) return;
+    setBusy(true);
+    const code = await addCustomCategory(name, direction === "debit" ? "chi_tieu" : "tien_vao");
+    setBusy(false);
+    if (code) {
+      onChange(code);
+      setAdding(false);
+      setName("");
+      toast({ text: `Đã thêm mục “${name.trim()}”.`, mood: "thanh-cong" });
+    } else {
+      toast({ text: `${Me} chưa thêm được mục này, ${you} thử tên khác nha.`, kind: "error" });
+    }
+  };
+
+  return (
+    <div className="field">
+      <span className="label" id={`cat-${direction}`}>Danh mục</span>
+      <div className="cat-grid compact" role="group" aria-labelledby={`cat-${direction}`}>
+        {manualChoices(data.taxonomy, direction).map((c) => (
+          <button key={c.code} type="button" className="cat-choice" aria-pressed={value === c.code} onClick={() => onChange(c.code)}>
+            <span className="check" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>
+            <CategoryIcon code={c.code} />
+            {c.name}
+          </button>
+        ))}
+        {!adding && (
+          <button type="button" className="cat-choice add" onClick={() => setAdding(true)}>
+            <span className="icon-tile tone-gray" aria-hidden="true"><Plus size={20} /></span>
+            Mục mới
+          </button>
+        )}
+      </div>
+      {adding && (
+        <div className="inline-add">
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="VD: Nuôi mèo, Quà người yêu"
+            aria-label="Tên mục mới" maxLength={40} autoFocus onKeyDown={(e) => { if (e.key === "Enter") void add(); }} />
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setAdding(false); setName(""); }}>Huỷ</button>
+          <button type="button" className="btn btn-primary btn-sm" disabled={!name.trim() || busy} onClick={add}>Thêm</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
+  const { data, entries, saveEntry, removeEntry, closeQuickAdd, todayKey, today, status, plan, toast, you, markActive, Me } = useStore();
+  const editing = !!preset.id && entries.some((e) => e.id === preset.id);
+  const [direction, setDirection] = useState<Direction>(preset.direction ?? "debit");
+  const lastCat = (d: Direction) => [...entries].reverse().find((e) => e.direction === d)?.category ?? (d === "debit" ? "an_uong" : "luong");
+  const [amount, setAmount] = useState(preset.amount ?? 0);
+  const [category, setCategory] = useState<string | null>(preset.category ?? lastCat(preset.direction ?? "debit"));
+  const [note, setNote] = useState(preset.note ?? "");
+  const [date, setDate] = useState((preset.date ?? todayKey).slice(0, 10));
+  const [saving, setSaving] = useState(false);
+  const [quick, setQuick] = useState("");
+  const [heard, setHeard] = useState<string | null>(null);
+
+  const yesterday = useMemo(() => { const d = new Date(today); d.setDate(d.getDate() - 1); return isoDay(d); }, [today]);
+
+  // "Hay ghi": các khoản lặp lại nhiều nhất, một chạm là điền sẵn.
+  const frequent = useMemo(() => {
+    const m = new Map<string, { e: ManualEntry; n: number; i: number }>();
+    entries.forEach((e, i) => {
+      if (e.direction !== direction) return;
+      const k = `${e.category}|${e.amount}|${e.note.trim().toLowerCase()}`;
+      const cur = m.get(k);
+      m.set(k, { e, n: (cur?.n ?? 0) + 1, i });
+    });
+    return [...m.values()].sort((a, b) => b.n - a.n || b.i - a.i).slice(0, 4).map((x) => x.e);
+  }, [entries, direction]);
+
+  if (!data) return null;
+  const switchDir = (d: Direction) => { setDirection(d); setCategory(lastCat(d)); };
+
+  /** Gõ "phở 45k" hoặc dán tin nhắn biến động số dư: điền sẵn các ô bên dưới để người dùng xem lại. */
+  const onQuick = (text: string) => {
+    setQuick(text);
+    const g = parseQuick(text, entries);
+    if (!g) { setHeard(text.trim() ? `${Me} chưa thấy số tiền, gõ kiểu “phở 45k” nha.` : null); return; }
+    if (g.transfer) { setHeard(`Đây là ${vnd(g.amount)} chuyển sang ví điện tử của ${you}: tiền chỉ đổi ví nên không cần ghi là khoản chi nha.`); return; }
+    const cats = manualChoices(data!.taxonomy, g.direction).map((c) => c.code);
+    const cat = g.category && cats.includes(g.category) ? g.category : g.direction === direction ? category : lastCat(g.direction);
+    setDirection(g.direction);
+    setAmount(g.amount);
+    setCategory(cat);
+    setNote(g.note.slice(0, 80));
+    if (g.date && g.date <= todayKey) setDate(g.date);
+    setHeard(`${Me} hiểu: ${g.direction === "credit" ? "tiền vào" : "khoản chi"} ${vnd(g.amount)}${cat ? ` · ${catName(data!.taxonomy, cat)}` : ""}${g.date ? ` · ngày ${dateShort(g.date)}` : ""}. ${you.charAt(0).toUpperCase() + you.slice(1)} xem lại rồi lưu nha.`);
+  };
+  const valid = amount > 0 && !!category && date <= todayKey;
+
+  const save = async () => {
+    if (!valid || !category) return;
+    setSaving(true);
+    const now = new Date();
+    const keepTime = preset.date && preset.date.slice(0, 10) === date && preset.date.length > 10;
+    const when = keepTime ? preset.date! : date === todayKey ? `${date}T${pad(now.getHours())}:${pad(now.getMinutes())}:00` : date;
+    const entry: ManualEntry = {
+      id: editing ? preset.id! : `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
+      date: when, amount, direction, category, note: note.trim(),
+    };
+    const ok = await saveEntry(entry);
+    setSaving(false);
+    closeQuickAdd();
+    // Ghi một khoản của hôm nay cũng là đã nhìn tiền hôm nay: giữ chuỗi.
+    if (!editing && date === todayKey) markActive();
+    if (!ok) {
+      toast({ text: `${Me} đã lưu khoản này trong máy, nhưng máy chủ chưa tính lại được. Lát nữa mở lại app là có nha.`, kind: "error" });
+      return;
+    }
+    let text = `Đã ghi ${vnd(amount)} · ${catName(data.taxonomy, category)}.`;
+    const flex = data.taxonomy.find((c) => c.code === category)?.group === "chi_tieu" && !plan?.fixed.some((f) => !f.recurring && f.category === category);
+    if (!editing && status && direction === "debit" && date === todayKey && flex) {
+      const left = status.remainingToday - amount;
+      text += left >= 0 ? ` Hôm nay ${you} còn tiêu được ${vnd(left)}.` : ` Hôm nay đã vượt ${vnd(-left)} rồi nha.`;
+    }
+    toast({ text, mood: "thanh-cong" });
+  };
+
+  const remove = async () => {
+    if (!preset.id) return;
+    setSaving(true);
+    await removeEntry(preset.id);
+    setSaving(false);
+    closeQuickAdd();
+    toast({ text: "Đã xoá khoản ghi tay." });
+  };
+
+  return (
+    <>
+      {!editing && (
+        <div className="field">
+          <label htmlFor="qa-quick">Gõ nhanh <span className="muted">(hoặc dán tin nhắn ngân hàng)</span></label>
+          <textarea id="qa-quick" rows={1} className="quick-line" value={quick} onChange={(e) => onQuick(e.target.value)} data-autofocus={!preset.amount || undefined}
+            placeholder="VD: phở bò 45k · +2tr thưởng" autoComplete="off" spellCheck={false} />
+          {heard && <span className="hint" aria-live="polite">{heard}</span>}
+        </div>
+      )}
+
+      <div className="segmented full" role="group" aria-label="Loại khoản">
+        <button aria-pressed={direction === "debit"} onClick={() => switchDir("debit")}>Khoản chi</button>
+        <button aria-pressed={direction === "credit"} onClick={() => switchDir("credit")}>Tiền vào</button>
+      </div>
+
+      <MoneyInput big value={amount} onChange={setAmount} label="Số tiền" autoFocus={!editing && !!preset.amount}
+        hint="Gõ tắt được: 50k = 50.000đ, 1tr5 = 1.500.000đ" />
+      <AmountChips amounts={direction === "debit" ? [20_000, 30_000, 50_000, 100_000, 200_000, 500_000] : [100_000, 500_000, 1_000_000, 2_000_000, 5_000_000]}
+        value={amount} onPick={setAmount} />
+
+      {frequent.length > 0 && !editing && (
+        <div className="field">
+          <span className="label">Hay ghi</span>
+          <div className="amount-chips">
+            {frequent.map((e) => (
+              <button key={e.id} type="button" className="tab" onClick={() => { setAmount(e.amount); setCategory(e.category); setNote(e.note); }}>
+                <CategoryIcon code={e.category} />
+                {e.note || catName(data.taxonomy, e.category)} · {vndShort(e.amount)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <CategoryPicker direction={direction} value={category} onChange={setCategory} />
+
+      <div className="field">
+        <label htmlFor="qa-note">Ghi chú <span className="muted">(không bắt buộc)</span></label>
+        <input id="qa-note" type="text" value={note} onChange={(e) => setNote(e.target.value)} maxLength={80}
+          placeholder={direction === "debit" ? "VD: bún chả, đổ xăng" : "VD: thưởng, bán đồ cũ"} autoComplete="off" />
+      </div>
+
+      <div className="field">
+        <span className="label" id="qa-date">Ngày</span>
+        <div className="date-row" role="group" aria-labelledby="qa-date">
+          <button type="button" className="tab" aria-pressed={date === todayKey} onClick={() => setDate(todayKey)}>Hôm nay</button>
+          <button type="button" className="tab" aria-pressed={date === yesterday} onClick={() => setDate(yesterday)}>Hôm qua</button>
+          <DatePicker value={date} max={todayKey} onChange={setDate} label="Chọn ngày khác">
+            <CalendarDays size={16} aria-hidden="true" /> {date !== todayKey && date !== yesterday ? dateShort(date) : "Ngày khác"}
+          </DatePicker>
+        </div>
+      </div>
+
+      <div className="row-actions">
+        {editing && (
+          <button className="btn btn-danger" onClick={remove} disabled={saving}><Trash2 size={16} aria-hidden="true" /> Xoá</button>
+        )}
+        <button className="btn btn-primary" style={{ flex: 1 }} onClick={save} disabled={!valid || saving}>
+          {saving && <span className="spinner" aria-hidden="true" />}
+          {editing ? "Lưu thay đổi" : direction === "debit" ? "Lưu khoản chi" : "Lưu tiền vào"}
+        </button>
+      </div>
+    </>
+  );
+}
+
+export function QuickAddSheet() {
+  const { quickAdd, closeQuickAdd, entries } = useStore();
+  const editing = !!quickAdd?.id && entries.some((e) => e.id === quickAdd.id);
+  return (
+    <Sheet open={quickAdd !== null} onClose={closeQuickAdd} title={editing ? "Sửa khoản ghi tay" : "Ghi nhanh"}>
+      {quickAdd && <QuickAddForm key={quickAdd.id ?? "new"} preset={quickAdd} />}
+    </Sheet>
+  );
+}

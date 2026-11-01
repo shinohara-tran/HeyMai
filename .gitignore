@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+data/processed/
+.DS_Store
+
+# Sao kê THẬT: không bao giờ được lên Git. Chỉ giữ lại README hướng dẫn.
+data/private/*
+!data/private/README.md
+
+# Giao diện web: cài và build lại từ package.json
+web/node_modules/
+web/dist/
+web/dist-demo/

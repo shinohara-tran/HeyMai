@@ -1,0 +1,187 @@
+# HeyMai: ghi tiến trình dự án
+
+*Cập nhật: 01/11/2026, sau đợt 3 và lần chấm 4 người. Dùng để mở chat mới mà không phải kể lại từ đầu.*
+
+## 1. Dự án là gì
+
+**HeyMai** (*"Tiền đi đâu, Mai kể anh nghe."*) là web app quản lý chi tiêu cá nhân cho người Việt. App đọc sao kê ngân hàng và ví điện tử, gộp về một bảng giao dịch chung, loại bỏ tiền tự chuyển giữa các ví, xếp từng khoản vào danh mục, tự tìm các khoản định kỳ và báo khi dịch vụ đổi giá. Sau đó app giúp lập kế hoạch tháng, và mỗi ngày cho biết **"hôm nay còn tiêu được bao nhiêu"**. Trợ lý linh vật tên **Mai**, một cô gái chibi.
+
+- **Chủ dự án:** Trần Hoàng, sinh viên Fintech PTIT.
+- **Mục đích:**
+  - Tuyến 1: một dự án trong portfolio Data Analyst để xin việc fintech hoặc ngân hàng số. Không bắt buộc, nhà tuyển dụng sẽ không xoáy sâu.
+  - Tuyến 2: biến chính bộ máy đó thành app tiêu dùng cho sinh viên và người mới đi làm, đồng thời Hoàng tự dùng thật.
+- **Cách làm:** Hoàng "vibe code", AI viết toàn bộ code và tự chạy, kiểm tra từ đầu tới cuối. Thiết kế và mascot thì Hoàng làm cùng một trợ lý AI khác tên "Alice".
+- **Tên trong code:** gói `vnfin` (xử lý dữ liệu), `vnfin_api` (máy chủ web). "HeyMai" là tên người dùng nhìn thấy.
+- **Nhận diện thương hiệu:**
+  - Màu (bộ logo và app dùng chung): Tím Mai `#6D4BE5`, Vàng hoa mai `#FFD13F`, Hồng Mai `#FF9DBC`, Mực `#251C3B`, Kem `#FFF7E7`.
+  - Logo: Hoàng thiết kế (bộ v1.0), Fiona chỉnh thành v1.1: bông hoa là mai vàng 5 cánh nhuỵ hồng, thêm icon đầy nền cho store và favicon gọn. Chỉ dùng bản `*-outlined.svg` hoặc PNG (bản gốc cần font Comfortaa).
+
+## 2. Quy tắc khi làm việc (giữ nguyên ở chat mới)
+
+- **AI là "Fiona":** trợ lý Gen Z nhí nhảnh, nói tiếng Việt, gọi Hoàng là "anh", xưng "em", dùng icon dễ thương.
+- **Hoàng muốn AI:** tự phát hiện và báo vấn đề, tự chạy code từ đầu tới cuối, hướng dẫn cụ thể từng bước. Phần việc của đồng đội thì chờ được bảo mới sửa.
+- **Sao kê thật chỉ nằm trong `data/private/`:**
+  - Thư mục này bị Git bỏ qua, không bao giờ đưa vào zip, test hay repo.
+  - Test chỉ dùng dữ liệu giả.
+  - Ảnh chụp có dữ liệu thật chỉ gửi riêng cho Hoàng.
+- **Không lưu số tiền hay số dư thật** của Hoàng vào trí nhớ hay tài liệu.
+- **Cách giao code:** AI làm trong máy riêng rồi gửi file zip. Hoàng giải nén ra chỗ khác, chép đè các thư mục `src`, `web`, `tests`, `docs`, `scripts`, `data/samples`, `data/generator` và file `README.md` vào `F:\project cá nhân\vn-finance-analyzer`. Máy Hoàng có `.venv` riêng, chạy bằng VS Code và PowerShell.
+  - Zip không bao giờ chứa `data/private/`.
+  - Chép đè chỉ thêm và ghi đè, **không xoá** file cũ. Mỗi lần giao, AI ghi kèm danh sách **"file cần xoá"** nếu có đổi tên hay xoá file.
+
+## 3. Công nghệ và cách chạy
+
+- **Backend:** Python, pandas, scipy, openpyxl, FastAPI, uvicorn.
+- **Frontend:** React 18 + Vite 5 + TypeScript, icon lucide-react, font Be Vietnam Pro (giao diện) và Barlow Condensed (số tiền, tiêu đề ngắn), tự chứa bằng @fontsource.
+- **Lưu dữ liệu:** không có tài khoản. Mọi thứ nằm trong trình duyệt: `localStorage` cho hồ sơ, kế hoạch, khoản ghi tay, quy tắc; IndexedDB cho file sao kê và kết quả phân tích lần gần nhất. Nhiều hồ sơ trên cùng máy, mỗi hồ sơ một bộ khoá riêng (hồ sơ đầu giữ tên khoá cũ). Mỗi lần phân tích, trình duyệt gửi lại toàn bộ lên máy chủ, máy chủ đọc xong là bỏ.
+
+```powershell
+pip install -r requirements.txt
+pip install -e .
+python -m vnfin_api                 # mở http://localhost:8000 (giao diện đã build sẵn trong web/dist)
+python -m pytest                    # 232 test
+python scripts/evaluate_recurring.py   # chấm mô-đun định kỳ
+cd web; npm install; npm test       # 107 phép kiểm tra (thêm: ví tiết kiệm, lịch, xưng hô): kế hoạch, túi tiền, khoản định kỳ, chuỗi, file lịch, cành mai, ô nhập tiền, gõ nhanh / tin nhắn, số liệu theo ví, thử trước khi mua, so khớp summary.ts với summary.py
+python scripts/e2e_flows.py         # 18 bước luồng giao diện bằng trình duyệt (cần playwright và máy chủ đang chạy)
+python scripts/export_sample.py     # ghi lại file mẫu cho npm test sau khi sửa summary.py / dữ liệu mẫu / luật phân loại
+cd web; npm run build:demo          # bản demo tĩnh (web/dist-demo), GitHub Pages tự build khi đẩy lên main
+python scripts/du_lieu_that.py che|gan-nhan|cham ...   # đo trên sao kê thật của bạn bè, xem data/private/README.md
+python scripts/build_mascot.py <thư mục ảnh gốc>     # dựng lại ảnh Mai (cần pip install pillow)
+cd web; npm run build               # chỉ cần khi sửa giao diện
+```
+
+**Lỗi hay gặp:**
+- `npm` báo không thấy `package.json`: phải `cd web` trước.
+- `No module named vnfin_api.__main__`: thư mục `src` trên máy bị cũ hoặc chép thiếu. Chép đè lại `src` rồi chạy `pip install -e .`, hoặc chạy thẳng `python -m uvicorn vnfin_api.app:app --port 8000`.
+- Ảnh mascot: thả file `.png` vào `web/public/mascot/` là app tự dùng. Thiếu `.png` thì máy chủ trả bản `.webp`.
+
+## 4. Đã làm xong
+
+| Phần | Kết quả |
+| --- | --- |
+| Đọc 3 định dạng sao kê mô phỏng (Vietcombank, Techcombank, MoMo) | 691/691 giao dịch khớp đáp án, đối chiếu số dư 170/170 |
+| Ghép cặp tiền tự chuyển giữa các ví | 48/48 cặp, 0 ghép nhầm. Không loại thì chi tiêu bị đếm lố 45%. Mỗi cặp có lý do ghép |
+| Phân loại danh mục (luật + từ khoá + quy tắc người dùng dạy) | Tập test: 77,5% theo số giao dịch, 96% theo số tiền; đúng 97% trên các khoản đã quyết |
+| Sao kê thật đầu tiên: MB Bank (.xlsx) | Đọc 239/239 giao dịch, số dư khớp 239/239. Dạy theo người nhận (`@-TEN`, `@+TEN`) |
+| Web app FastAPI + React | Điện thoại + máy tính, sáng/tối, 5 màu chủ đạo |
+| Hành trình 2 luồng (06) | Màn chào 2 cửa vào + dữ liệu mẫu · làm quen · tải sao kê có đọc thử từng file và nhắc thiếu ví · kế hoạch tháng (thu nhập → cố định → để dành → chia vừa hết) · "hôm nay còn tiêu được X" · ghi nhanh (`50k`, `1tr5`) · hỏi thăm buổi tối từ 17h, vượt thì 3 cách chỉnh · khoản ghi tay tự khớp với sao kê · xác nhận Đúng/Không phải cho cặp chuyển ví · Dạy em · Cài đặt (ví, xoá dữ liệu, làm lại làm quen) |
+| Giao diện "Kẹo dẻo" (07) | Bề mặt phồng như kẹo, Mai thò đầu ra khỏi thẻ chính, nút vàng cho hành động chính, đổi tên "Hôm nay" / "Túi tiền" |
+| Giao diện "Cành mai kể chuyện" (10), thay Kẹo dẻo | Font Be Vietnam Pro + Barlow Condensed (theo kit Alice). Khối vàng duy nhất với số "còn tiêu được" thật to và nét cười ngắn dần; tiêu lố thì khối hồng. Thẻ phẳng viền mảnh, nút vàng bóng lệch cứng, thanh điều hướng phẳng. Giao dịch có số ngày to, báo cáo tô một cột cao nhất. Ban đêm "mực ấm, đèn vàng". Bông mai: nụ = chưa ghi, nở = trong mức, rơi cánh = lỡ vượt, nét đứt = hôm nay. Kit của Alice chỉnh thành v1.1 |
+| Cành mai tuần này | Ngày có ghi chép và tiêu trong mức thì nở một bông, vượt thì là nụ, không ghi thì để trống, có chuỗi ngày liên tiếp |
+| Chuỗi chốt sổ, nhắc qua lịch (09) | Chuỗi tính theo việc chốt sổ (bấm "Đủ rồi", ghi một khoản trong ngày, hoặc chốt bù); **tiêu lố không mất chuỗi**. Hạt mai: đủ 7 ngày được 1 hạt, giữ tối đa 2, tự giữ chuỗi ngày quên. Chốt bù trong 2 ngày để nối lại chuỗi. Vườn mai: huy hiệu 7/30/100/365 ngày theo kỷ lục, cành mai các tuần trước. "Chốt sổ ngay" lúc nào cũng được. Nhắc mỗi tối qua lịch điện thoại (.ics / Google Calendar), không cần máy chủ |
+| Logo v1.1 trong app | Logo ở thanh bên và màn chào (bản sáng/tối), favicon, apple-touch-icon, manifest, cài ra màn hình chính được |
+| Linh vật v3.1 | Bộ sticker đầu Mai 11 tâm trạng (Hoàng vẽ v3), Fiona sửa lỗi tách nền: bỏ ô caro dính, mảnh khung thừa, viền đứt; dựng lại viền trắng + tím nhạt; cả bộ chung một khung để đổi tâm trạng không bị nhảy. App dùng `.webp` 512px (~50KB/ảnh), avatar cắt riêng cho khung tròn |
+| Giao diện B+, hồ sơ, ví (11) | Khối màu đầu trang có thanh trên (đổi hồ sơ + ví, chuỗi, chuông gom việc), con số và cành mai tuần; thẻ trắng nổi, bóng mềm; hàng phím tắt; thanh dưới có nút vàng nổi; chọn tháng tự làm (bảng 12 ô); lỡ tiêu quá thì khối hồng + 3 cách bù. Nhiều hồ sơ trên một máy (không mật khẩu). Xem theo từng ví (số liệu tháng tính lại trong trình duyệt). "Còn tiêu được" chia đúng theo túi. Gõ nhanh "phở 45k", dán tin nhắn ngân hàng, thử trước khi mua, tổng kết tháng + ảnh chia sẻ giấu số tiền, mở app khi mất mạng. Dọn dẹp: ẩn chi tiết lỗi 500, chặn file .xlsx độc, hết giờ 60 giây, dữ liệu mẫu tên giả định, danh mục rút tiền mặt và phí ngân hàng, bộ lọc trên địa chỉ, nút Back đóng hộp thoại |
+| Sửa sau góp ý lần hai (11) | Dán tin nhắn VCB không còn ra 10đ (bỏ ngày giờ, số dư; nhiều ứng viên thì không đoán). Gõ nhanh so có dấu ("ăn với Trung" không còn là trứng). Tên hiển thị bỏ mã hợp đồng / dãy số cuối. Phí VAT vào Phí ngân hàng. Test hết tên thật. So khớp summary.ts với summary.py tự động. Luồng giao diện 18 bước nằm trong repo, CI GitHub Actions, ảnh README (dữ liệu mẫu) |
+| Đợt 1 sau góp ý (12) | **Mai bộ v3** (Alice vẽ): 15 biểu cảm, chuẩn hoá cùng khung, viền kem 6px, ~40KB/ảnh, đạo cụ vẽ bằng SVG (tim, sổ, sao, pháo giấy, chấm than, kính lúp, bóng đèn, vương miện); bỏ 11 sticker cũ. **Tin nhắn MB thật:** ghi chú gọn (bỏ MBVCB…, đuôi CT tu… toi…, mã), phí SMS → Phí ngân hàng, gia sư → thu nhập phụ, nạp ví → báo là tự chuyển. **Bộ công cụ dữ liệu thật** `scripts/du_lieu_that.py` (che / gán nhãn / chấm, không in số tiền hay tên). **Bản demo tĩnh** (`npm run build:demo`, GitHub Pages, ảnh chia sẻ link). CI chặn sao kê thật lọt lên Git. Hướng dẫn đưa lên GitHub (HUONG-DAN-CHAY mục 8) |
+| Đợt 2: chuyển động (13) | Không thêm thư viện (CSS + Web Animations + View Transitions). Mai: nảy khi hiện, chớp mắt 3 lần, nhép miệng khi nói, nhảy khi vui, cúi khi lỡ tiêu (không lắc, không đỏ); khung chớp mắt / hé miệng ghép tự động từ ảnh Alice (canh khớp tỉ lệ + vị trí rồi chỉ dán vùng mắt / miệng). Đạo cụ động riêng. Số "còn tiêu được" lăn khi đổi. Chuyển trang mờ / trồi. Hộp thoại trượt lên / xuống, vuốt để đóng, Esc cũng trượt. Thanh túi tiền chạy dần, thẻ Hôm nay hiện lần lượt, hoa nở khi chốt sổ, mưa cánh mai ở mốc chuỗi. Mọi chuyển động tự chạy dưới 5 giây (WCAG 2.2.2), "giảm chuyển động" thì tắt. Gắn 8 biểu cảm mới vào đúng chỗ. Báo cáo tìm hiểu ở `docs/nghien-cuu/chuyen-dong.md` |
+| Sao kê thật BIDV, Techcombank | Phần đọc mới cho BIDV (.xlsx mẫu CT001/KH) và Techcombank "sổ phụ" thật (tiêu đề song ngữ trong một ô, bảng nhiều trang, trả lãi không có số bút toán). Bộ đọc Excel tự đo lại kích thước bảng (Techcombank ghi sai). Test bằng file giả cùng bố cục |
+| Đợt 3: dữ liệu thật + góp ý người dùng thử (14) | **Chấm thật lần đầu** (106 dòng chính chủ gán nhãn, BIDV + Techcombank): lần đoán đầu đúng 12,3% theo giao dịch / 30,6% theo tiền, 75,5% "chưa rõ" (mô phỏng 77,5% / 96% / 20%). Thêm mục "Nhận từ người khác", luật tự chuyển theo tên chủ tài khoản (cả khi chỉ có một sao kê), ví sinh lời, tiền lãi, thưởng: 28,3% / 48,4% / 8,5% (đo trên chính dữ liệu đã dùng để chỉnh). `cham` in cả hai cột. **Ví tiết kiệm cây mai** ở thanh trên (lớn / rũ / héo / trổ bông, ảnh chậu của Hoàng). **Mai hướng dẫn lần đầu** mỗi trang. **Xưng hô** mặc định bạn – mình, có cô / chú / bác / ông / bà – cháu, tự đặt; "Dạy em" thành "Dạy Mai". **Khoản cố định điền sẵn** khi lập từ đầu. **Ô chọn, lịch, giờ tự vẽ** (Popover API) |
+| Khoản định kỳ, đổi giá (08) | 11/11 khoản, 0 báo nhầm, không tách đôi; đổi mức tiền 3/3 (Netflix tăng, Spotify giảm, lương tăng), 0 báo nhầm, điện nước là "biến động". Chỉ 3 tháng sao kê vẫn 11/11. Chạy lùi 9 tháng: ngày lần tới lệch trung bình 0,7 ngày. Trong app: gợi ý khoản cố định khi lập kế hoạch (kèm ngày lương), "Sắp trừ tiền" 7 ngày tới, nhắc đổi giá, "Đã trừ dd/mm" ở Túi tiền, mục "Khoản định kỳ" ở Báo cáo |
+
+**Các quyết định thiết kế đã chốt** nằm trong `docs/decisions/`: 01 parser · 02 ghép cặp · 03 phân loại · 04 web · 05 MB Bank · 06 hai luồng · 07 kẹo dẻo (đã thay) · 08 định kỳ · 09 chuỗi chốt sổ · 10 giao diện cành mai · 11 giao diện B+, hồ sơ, ví, một nguồn số tiền · 12 demo tĩnh, Mai v3, đo trên dữ liệu thật · 13 chuyển động · 14 đo thật, ví tiết kiệm, hướng dẫn, xưng hô. Những quyết định quan trọng nhất:
+- Dữ liệu nằm trong trình duyệt.
+- Nhắc ngoài app qua lịch điện thoại, không cần máy chủ. Thông báo đẩy để khi deploy, máy chủ chỉ lưu giờ nhắc, không lưu tiền.
+- Chưa tự lấy giao dịch từ ngân hàng (Thông tư 64 cần pháp nhân và hợp đồng với từng ngân hàng; trung gian như SePay chỉ thấy tiền vào với MB). Lý do đầy đủ ở quyết định 09.
+- Chuỗi đo thói quen nhìn tiền, không phạt tiêu lố.
+- Thu nhập không đều thì lấy tháng thấp nhất.
+
+**Công thức "hôm nay còn tiêu được":**
+- Tiền linh hoạt = thu nhập + thu nhập thêm tháng này − khoản cố định − để dành.
+- Mức hôm nay = (tiền linh hoạt − đã tiêu trước hôm nay) ÷ số ngày còn lại, làm tròn xuống 1.000đ.
+- Khoản cố định lấy từ khoản định kỳ (có mã `recurring`): chỉ đúng giao dịch của khoản đó không tính vào tiền linh hoạt (Netflix cố định, vé CGV cùng mục Giải trí vẫn linh hoạt).
+- Khoản cố định tự gõ tay: cả danh mục của nó không tính vào tiền linh hoạt (như cũ). Khoản "chưa rõ" vẫn tính.
+- Chia theo túi (11): mức hôm nay chia đúng cho các túi theo phần còn lại của từng túi; túi lố bớt đều ở túi khác; phần chưa chia và khoản chưa rõ vào túi "Khác". Tổng các túi luôn bằng số to.
+
+## 5. Chưa làm được, hạn chế đã biết
+
+**Chưa làm:**
+- Dự báo dòng tiền (mô-đun 5): số dư cuối tháng dự kiến, ngày có nguy cơ âm. Đã có sẵn phần cố định (ngày và số tiền từ mô-đun định kỳ); còn thiếu phần biến động và kiểm định trên 3 tháng cuối. Phần "hạn mức mỗi ngày" đang chạy theo kế hoạch người dùng lập.
+- Trợ lý hỏi đáp bằng câu tự nhiên (mô-đun 6): câu hỏi phải dịch thành truy vấn chạy trên dữ liệu thật, không để mô hình tự bịa số.
+- Đọc sao kê thật của Vietcombank, MoMo: cần mỗi bên một file mẫu. File PDF in lại (không có lớp chữ) chưa đọc được.
+- Thông báo đẩy của trình duyệt: cần đưa app lên mạng và một máy chủ nhỏ chỉ lưu giờ nhắc. Bot Zalo / Telegram và dùng trên nhiều máy: cần tài khoản và máy chủ lưu dữ liệu, tức là phải đổi quyết định "dữ liệu chỉ nằm trong trình duyệt". (Nhắc qua lịch điện thoại đã có.)
+- Tính tháng theo kỳ lương (ngày nhận lương mới chỉ được ghi lại).
+- Kế hoạch vẫn giống nhau mọi tháng. Đã có tổng kết tháng (so kế hoạch với thực tế, gợi ý túi cần chỉnh) nhưng chưa tự áp gợi ý vào tháng sau.
+- Đọc sao kê ngay trong trình duyệt (Pyodide) để có link demo không cần máy chủ đọc file.
+- Đăng nhập thật có mã hoá đầu-cuối (hiện là nhiều hồ sơ trên một máy, không mật khẩu).
+- Quay video hoặc GIF demo cho CV.
+
+**Hạn chế đã biết:**
+- Tiền tự chuyển sang một ví chưa tải sao kê sẽ bị tính là chi tiêu. Đã giảm bằng cảnh báo thiếu ví, và cho người dùng chọn "Tự chuyển giữa tài khoản" khi dạy.
+- Hai khoản cùng số tiền trong vòng 4 ngày có thể khớp chéo khi đối chiếu ghi tay với sao kê. Tổng tiền vẫn đúng, chỉ có thể lệch ghi chú.
+- Dữ liệu chỉ ở một trình duyệt, xoá dữ liệu duyệt web là mất. Hồ sơ không có mật khẩu.
+- Tên hiển thị từ sao kê không dấu vẫn không dấu ("Tra Gop"); đã bỏ hậu tố pháp nhân nước ngoài và mã hợp đồng / dãy số ở cuối.
+- Rút tiền mặt tính là chi tiêu ngay lúc rút; nếu ghi tay thêm các khoản chi bằng tiền mặt thì bị đếm hai lần (chờ phong bì tiền mặt).
+- Bản demo tĩnh: chưa khớp ghi tay với dòng sao kê, chưa tính lại khoản định kỳ sau khi dạy em (bản chạy trên máy thì làm đủ). Chưa đưa lên GitHub.
+- Khung chớp mắt ghép tự động: phóng to thì mép trên mắt phải hơi khác lọn mái (ở cỡ trong app không thấy). Chỉ mặt `mac-dinh` chớp mắt / nhép miệng được.
+- Phân loại trên dữ liệu thật: 303 dòng của 4 người. Luật từ khoá chỉ đúng ~2–17% vì phần lớn là chuyển khoản vào tài khoản cá nhân của người bán; dạy theo người nhận (giả lập) lên ~47%. 30% nhãn là tiền vào gán mục chi (người dùng nghĩ theo "tiền này để làm gì"). Chưa có mục "Cho vay". Nạp ví ShopeePay / ZaloPay / MoMo vẫn "chưa rõ" (chính chủ gán nhãn cũng không thống nhất). Các chỉ số khác vẫn đo trên dữ liệu mô phỏng; người dùng thử mới là bạn bè dùng thử ngắn.
+- Ví tiết kiệm: một mục tiêu; chỉ tự cộng giao dịch sao kê thuộc nhóm tích luỹ (ví sinh lời đang tính là tự chuyển). Dán tin nhắn: MB đã thử theo định dạng tin nhắn thật (thay số giả), ngân hàng khác chưa có mẫu thật.
+- Không nhập tên chủ tài khoản thì ghép cặp chuyển ví yếu hơn hẳn (dữ liệu mẫu: 24/48 cặp phải hỏi lại người dùng, so với 0 khi có tên).
+- Khoản định kỳ cần ít nhất 3 lần mới nhận ra. Đổi giá dưới 3% bị coi là cùng mức. Hai khoản biến động trả cho cùng một người nhận thì chỉ tách được phần cố định. Chưa chạy trên sao kê thật.
+
+## 6. Sắp tới, theo thứ tự ưu tiên
+
+Góp ý lần hai (17/10, người xem chưa có sao kê thật): chấm 8,2/10 cho portfolio, 6,5/10 cho sản phẩm; tính năng đang đi nhanh hơn bằng chứng. Nên ưu tiên bằng chứng trước, tính năng sau:
+
+1. **Đưa lên GitHub, bật link demo** (code xong; Hoàng làm theo HUONG-DAN-CHAY mục 8, gửi link để thêm vào README).
+2. **Dữ liệu thật, vòng 3** (01/11: 4 người, 303 dòng, bảng ở README và quyết định 14; đã có Mai hỏi nhanh người nhận lặp lại). Còn: (a) tiền vào "để làm gì": khi dạy một người chuyển tiền vào (mẹ gửi tiền nhà), hỏi thêm "cộng vào túi nào?" như "Có thêm thu nhập"; (b) mục "Cho vay / cho mượn" (không phải chi tiêu, sẽ thu lại); (c) đo lại sau 2 tuần dùng thật: tỉ lệ khoản đã dạy được.
+3. **Tin nhắn ngân hàng khác:** mỗi ngân hàng vài tin nhắn đã che số tài khoản, làm test riêng (MB đã có).
+4. **Phong bì tiền mặt:** rút tiền mặt thành tiền trong ví "Tiền mặt", các khoản ghi tay trả bằng tiền mặt trừ dần; cuối tháng phần chưa ghi tính là "tiền mặt chưa rõ đi đâu". Hết đếm hai lần.
+5. **Dự báo dòng tiền có chạy lùi:** số dư cuối tháng dự kiến, ngày có nguy cơ âm; chấm bằng cách dự báo 3 tháng cuối từ các tháng trước.
+6. **Người dùng thử 5–10 người trong 2 tuần:** nút xuất số liệu dùng ẩn danh (số lần mở, chốt sổ, ghi tay; không tiền, không tên) để biết thói quen chốt sổ có giữ được không.
+7. **Sau đó:** khoá hồ sơ bằng mã PIN và mã hoá dữ liệu trong trình duyệt (WebCrypto); quỹ dự phòng theo năm (Tết, học phí, bảo hiểm); tháng theo kỳ lương; tự áp gợi ý tổng kết vào kế hoạch tháng sau; Dockerfile; chọn giấy phép (LICENSE) cho repo (Hoàng quyết); đọc sao kê ngay trong trình duyệt (Pyodide); tranh cảnh Mai cho màn trống; Mai cử động nhiều hơn (Rive, cần vẽ lại thành lớp); thêm ngân hàng thật khi có file mẫu.
+
+## 7. Tài liệu và link
+
+- **Repo:** `README.md`, `docs/decisions/01–14`, `docs/nghien-cuu/`, file này (`docs/TIEN-TRINH.md`).
+- **Doc kế hoạch dự án** (lộ trình, chi tiết 6 mô-đun, tiêu chí, rủi ro, tuyến 2): https://claude.ai/code/artifact/be7c990a-e4e8-4294-b97d-5eae97bf4b7f
+- **Sơ đồ hai luồng người dùng:** https://claude.ai/artifact/6hPoSLFKaRtnt7MGkGNKG7
+- **Canvas các hướng giao diện** (Kẹo dẻo, Sticker, Vở ô ly; đều đã thay): https://claude.ai/artifact/5gqbajNSwJFFtvNHsHkazA
+- **Canvas "HeyMai · Cành mai kể chuyện"** (hướng đang dùng; hàng trên cùng là bản chốt B+, 7 màn): https://claude.ai/artifact/1tkbPsi2rMgzw4jQSLKU37
+
+## 8. Bản đồ code (cho AI ở chat mới)
+
+```
+src/vnfin/
+  parsers/        mỗi nguồn một parser (VCB, TCB, MoMo mô phỏng; MB Bank thật)
+  loader.py       nhận diện file, đọc CSV/XLSX, khử trùng, ghép
+  transfers.py    ghép cặp tự chuyển, quyết định Đúng/Không phải của người dùng
+  categorize.py   phân loại (data/category_rules.csv + quy tắc người dùng, kể cả @-TEN / @+TEN)
+  manual.py       khoản ghi tay, khớp với dòng sao kê
+  summary.py      số liệu theo tháng, tên hiển thị, từ khoá gợi ý
+  recurring.py    khoản định kỳ: gom nhóm, chu kỳ, cố định / biến động, đổi giá, ngày lần tới, còn / ngừng
+  evaluation.py   chấm điểm so với đáp án (kể cả _recurring_truth.csv)
+src/vnfin_api/app.py   API: /api/health, /api/taxonomy, POST /api/inspect, POST /api/analyze (trả cả "recurring"
+                       và "recurring_id" trên từng giao dịch), /mascot/{tên}
+scripts/evaluate_recurring.py   chấm định kỳ: bật dần từng bước, 3 tháng, chạy lùi
+web/src/
+  store.tsx       trạng thái chung, lưu trình duyệt, gọi API
+  planMath.ts     hôm nay còn tiêu được, gợi ý kế hoạch (dùng khoản định kỳ), cành mai
+  recurring.ts    sắp trừ tiền, đổi giá gần đây
+  streak.ts       chuỗi chốt sổ (hạt mai, chốt bù, mốc), tạo file lịch .ics và link Google Calendar
+  persist.ts      localStorage + IndexedDB
+  savings.ts      ví tiết kiệm: tiền đã để dành (ghi tay + sao kê nhóm tích luỹ), trạng thái cây, mỗi tháng cần bao nhiêu
+  pages/          Landing, Onboarding, Home, Plan (Túi tiền), Transactions, Teach, Transfers, Reports, Settings
+  components/     QuickAdd, Checkin (3 cách chỉnh, ô túi tiền), PlanWizard, Recurring, Streak (thẻ chuỗi, chốt bù, vườn mai),
+                  Reminder (nhắc qua lịch), Upload, Nav, Flower, Money, Tx, ui,
+                  TopBar (thanh trên, hồ sơ và ví, chuông việc đang chờ, khối màu đầu trang), Today (phím tắt, túi hôm nay,
+                  thử trước khi mua), WeekBranch (cành mai tuần), Recap (tổng kết tháng, ảnh chia sẻ),
+                  Pickers (ô chọn, lịch tự vẽ), Savings (chậu mai, ví tiết kiệm), Tour (Mai hướng dẫn lần đầu),
+                  AskParty (Mai hỏi nhanh người nhận lặp lại ở Hôm nay)
+web/public/       favicon.svg, icon-*.png, apple-touch-icon.png, manifest.json, brand/ (logo sáng/tối), mascot/
+  styles.css      giao diện Cành mai B+: token sáng / "mực ấm" tối, khối màu đầu trang, thẻ nổi, font Be Vietnam Pro + Barlow Condensed
+  summary.ts      số liệu tháng tính trong trình duyệt khi xem một ví (cùng cách với summary.py)
+  quickParse.ts   gõ nhanh "phở 45k", đọc tin nhắn biến động số dư
+web/public/sw.js  service worker: giữ vỏ app khi mất mạng, không lưu /api
+web/tests/planMath.check.ts   kiểm tra phần tính toán (npm test), so với web/tests/fixtures/sample-analysis.json
+scripts/export_sample.py      ghi file mẫu ở trên từ API trên dữ liệu mẫu
+scripts/e2e_flows.py          34 bước luồng giao diện + chuyển động + tính năng mới bằng Playwright (HEYMAI_DEMO=1: 7 bước trên bản demo tĩnh)
+scripts/du_lieu_that.py       đo trên sao kê thật: che / gan-nhan / cham (chỉ in tỉ lệ)
+scripts/build_mascot.py       dựng ảnh Mai từ bản vẽ gốc (chuẩn hoá khung, viền kem, webp 512, ghép khung chớp mắt / hé miệng)
+web/src/motion.ts             chuyển trang, số lăn, mưa cánh mai; kiểm tra "giảm chuyển động"
+web/src/demo.ts               bản demo tĩnh: tính ghi tay, dạy em, chuyển ví trong trình duyệt
+.github/workflows/ci.yml      CI: pytest, npm test, build thường + demo, luồng giao diện, chặn data/private
+.github/workflows/pages.yml   đưa bản demo lên GitHub Pages khi đẩy lên main
+docs/anh/                     ảnh README (dữ liệu mẫu)
+tests/            232 test Python, toàn dữ liệu giả
+```

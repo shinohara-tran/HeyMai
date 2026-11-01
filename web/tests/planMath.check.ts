@@ -1,0 +1,360 @@
+/* Kiểm tra nhanh phần tính kế hoạch và ô nhập tiền. Chạy: npm test */
+import { defaultBudgets, planStatus, suggestPlan, emptyPlan, weekBlooms, fixedFromSeries, isFixedTx, wideFixedCategories, fixedSeriesIds } from "../src/planMath";
+import { upcomingCharges, recentChanges, nextAfter } from "../src/recurring";
+import { addDays, computeStreak, googleCalendarUrl, logDay, reminderIcs, sampleLog } from "../src/streak";
+import { parseMoneyLoose } from "../src/components/Money";
+import { monthCells } from "../src/components/Pickers";
+import { selfWord } from "../src/store";
+import { savingsStatus } from "../src/savings";
+import { repeatParties } from "../src/components/AskParty";
+const assert = (c: boolean, m: string) => { if (!c) { console.error("FAIL", m); process.exitCode = 1; } else console.log("ok", m); };
+const b = defaultBudgets(5_700_000, ["an_uong", "nhu_yeu_pham", "di_chuyen", "mua_sam", "giai_tri", "suc_khoe", "rieng_meo"]);
+assert(Object.values(b).reduce((a, x) => a + x, 0) === 5_700_000, "chia vừa hết " + JSON.stringify(b));
+assert(Object.values(defaultBudgets(1_234_567, ["an_uong", "di_chuyen"])).reduce((a, x) => a + x, 0) === 1_234_567, "số lẻ vẫn vừa hết");
+{ // lịch: tuần bắt đầu thứ Hai; 1/10/2026 là thứ Năm, 1/2/2027 là thứ Hai
+  const oct = monthCells(2026, 9), feb = monthCells(2027, 1);
+  assert(oct.indexOf(1) === 3 && oct.length === 34 && feb[0] === 1 && feb.length === 28, "lịch: ô trống đầu tháng và số ngày đúng");
+  assert(selfWord({ pronoun: "bạn" }) === "mình" && selfWord({ pronoun: "ông" }) === "cháu" && selfWord({ pronoun: "anh" }) === "em"
+    && selfWord({ pronoun: "mẹ", me: "con" }) === "con" && selfWord({ pronoun: "sếp" }) === "em", "xưng hô: Mai tự xưng theo cặp, cài cũ vẫn là em");
+}
+{ // ví tiết kiệm: sao kê nhóm tích luỹ từ ngày đặt mục tiêu + khoản tự ghi; rút ra tháng này thì héo, tiêu lố thì rũ
+  const tx = (id: string, time: string, amount: number, direction: "debit" | "credit", category = "tiet_kiem") =>
+    ({ id, source: "VCB", time, amount, direction, category, merchant: "GUI TIET KIEM" }) as any;
+  const tk = [{ code: "tiet_kiem", group: "tich_luy" }, { code: "an_uong", group: "chi_tieu" }] as any;
+  const goal = { name: "Quỹ", target: 3_000_000, deadline: "2026-12", start: "2026-09-01", moves: [{ id: "m", date: "2026-10-02", amount: 500_000 }] };
+  const txs = [tx("a", "2026-08-30T10:00:00", 9_000_000, "debit"), tx("b", "2026-09-05T10:00:00", 1_000_000, "debit"), tx("c", "2026-09-06T10:00:00", 80_000, "debit", "an_uong")];
+  const oct = new Date(2026, 9, 20);
+  const s1 = savingsStatus(goal, txs, tk, oct, 200_000);
+  assert(s1.saved === 1_500_000 && s1.pct === 50 && s1.state === "lon", "tiết kiệm: chỉ tính từ ngày đặt, cộng khoản tự ghi " + JSON.stringify([s1.saved, s1.state]));
+  assert(s1.monthsLeft === 3 && s1.perMonth === 500_000, "tiết kiệm: còn 3 tháng (cả tháng này), mỗi tháng 500k");
+  assert(savingsStatus(goal, txs, tk, oct, -1).state === "ru", "tiết kiệm: tiêu lố lấn phần để dành thì rũ");
+  const out = { ...goal, moves: [...goal.moves, { id: "r", date: "2026-10-10", amount: -700_000 }] };
+  assert(savingsStatus(out, txs, tk, oct, 200_000).state === "heo", "tiết kiệm: vừa rút tiền để dành ra thì héo");
+  const back = { ...out, moves: [...out.moves, { id: "b", date: "2026-10-10", amount: 100_000 }] };
+  assert(savingsStatus(back, txs, tk, oct, 200_000).state === "lon", "tiết kiệm: rút xong bỏ lại vào (cùng ngày) thì cây hồi");
+  assert(savingsStatus(out, txs, tk, new Date(2026, 10, 3), 200_000).state === "lon", "tiết kiệm: sang tháng mới thì cây hồi");
+  assert(savingsStatus({ ...goal, target: 1_000_000 }, txs, tk, oct, -1).state === "no", "tiết kiệm: đủ mục tiêu thì trổ bông, kể cả đang tiêu lố");
+}
+{ // Mai hỏi nhanh: chỉ người nhận còn chờ dạy, gặp từ 2 lần, nhiều lần nhất trước
+  const t = (id: string, keyword: string | null, teach: string | null, amount = 50_000) =>
+    ({ id, keyword, teach, amount, direction: keyword?.startsWith("@+") ? "credit" : "debit", merchant: keyword ?? "" }) as any;
+  const asks = repeatParties([t("1", "@-LINH", "guess"), t("2", "@-LINH", "guess"), t("3", "@-LINH", "unknown"), t("4", "@-AN", "guess"),
+    t("5", "@-AN", "guess"), t("6", "@-MOT LAN", "guess"), t("7", "HIGHLANDS", "unknown"), t("8", "@-LINH", null), t("9", "@+ME", "unknown"), t("10", "@+ME", "unknown")]);
+  assert(asks.map((a) => a.keyword).join() === "@-LINH,@-AN,@+ME" && asks[0].count === 3 && asks[2].direction === "credit",
+    "Mai hỏi nhanh: người nhận lặp lại, chưa dạy, nhiều nhất trước " + asks.map((a) => a.keyword).join());
+}
+const tax = [
+  { code: "an_uong", name: "Ăn uống", group: "chi_tieu", essential: "khong" },
+  { code: "nha_o", name: "Nhà ở", group: "chi_tieu", essential: "co" },
+  { code: "chua_ro_chi", name: "Chưa rõ", group: "chi_tieu", essential: null },
+  { code: "luong", name: "Lương", group: "tien_vao", essential: null },
+] as any;
+const plan = { ...emptyPlan(), income: 10_000_000, savings: 1_000_000, fixed: [{ id: "f", name: "Nhà", amount: 3_000_000, category: "nha_o", day: null }], budgets: { an_uong: 6_000_000 } };
+const tx = (time: string, amount: number, category: string, direction = "debit") => ({ time, amount, category, direction }) as any;
+const today = new Date(2026, 9, 11, 20, 0);   // 11/10, còn 21 ngày
+const st = planStatus(plan, [
+  tx("2026-10-02T10:00:00", 3_000_000, "nha_o"),
+  tx("2026-10-05", 400_000, "an_uong"),
+  tx("2026-10-11T12:00:00", 100_000, "an_uong"),
+  tx("2026-10-11T13:00:00", 50_000, "chua_ro_chi"),
+  tx("2026-10-12", 999_000, "an_uong"),        // sau hôm nay: không tính
+  tx("2026-09-30", 999_000, "an_uong"),        // tháng trước: không tính
+  tx("2026-10-03", 5_000_000, "luong", "credit"),
+], tax, today);
+assert(st.flexBudget === 6_000_000, "linh hoạt = 10tr − 3tr − 1tr");
+assert(st.spentFixed === 3_000_000 && st.spentFlex === 550_000, `cố định tách riêng (${st.spentFixed}, ${st.spentFlex})`);
+assert(st.daysLeft === 21, "còn 21 ngày tính cả hôm nay");
+assert(st.allowanceToday === Math.floor((6_000_000 - 400_000) / 21 / 1000) * 1000, "mức hôm nay tính từ đầu ngày: " + st.allowanceToday);
+assert(st.remainingToday === st.allowanceToday - 150_000, "còn tiêu được hôm nay");
+assert(st.fromTomorrow === Math.floor((6_000_000 - 550_000) / 20 / 1000) * 1000, "từ mai: " + st.fromTomorrow);
+assert(st.todayCount === 2 && st.spentUnknown === 50_000, "đếm khoản hôm nay, gồm cả chưa rõ");
+const months = [1, 2, 3].map((i) => ({ month: `2026-0${i}`, partial: false, income: [9_000_000, 12_500_000, 10_000_000][i - 1], saved: 500_000, by_category: { an_uong: 2_100_000, nha_o: 3_000_000 } })) as any;
+const sp = suggestPlan(months, tax)!;
+assert(sp.income === 9_000_000 && sp.irregular, "thu nhập lấy tháng thấp nhất, đánh dấu không đều");
+assert(sp.fixed.length === 1 && sp.fixed[0].amount === 3_000_000 && sp.budgets.an_uong === 2_100_000, "cố định từ nhà ở, hạn mức ăn uống từ trung bình");
+for (const [s, n] of [["50k", 50_000], ["1tr5", 1_500_000], ["1,5tr", 1_500_000], ["2tr", 2_000_000], ["1.500.000", 1_500_000], ["12tr", 12_000_000], ["120k", 120_000]] as const)
+  assert(parseMoneyLoose(s) === n, `"${s}" → ${parseMoneyLoose(s)}`);
+
+// ---- cành mai tuần này ----
+// Chủ nhật 11/10/2026: tuần từ thứ hai 05/10. Kế hoạch lập từ 06/10.
+const p2 = { ...plan, createdAt: "2026-10-06" };
+const bTx = [
+  tx("2026-10-02T10:00:00", 3_000_000, "nha_o"),
+  tx("2026-10-06T09:00:00", 100_000, "an_uong"),      // trong mức
+  tx("2026-10-07T09:00:00", 900_000, "an_uong"),      // vượt mức hôm đó
+  tx("2026-10-09T09:00:00", 50_000, "an_uong"),       // trong mức
+  tx("2026-10-10T09:00:00", 80_000, "an_uong"),       // trong mức
+  tx("2026-10-11T08:00:00", 40_000, "an_uong"),       // hôm nay
+];
+const wb = weekBlooms(p2, bTx, tax, today, ["2026-10-08"]);
+const states = wb.days.map((d) => d.state).join(",");
+assert(states === "empty,bloom,over,bloom,bloom,bloom,today", "05→11/10: trước ngày lập trống, 07 lỡ vượt (rơi cánh), 08 chốt sổ không tiêu cũng nở, hôm nay chờ: " + states);
+assert(wb.streak === 3 && wb.blooms === 4, `chuỗi 3 ngày (08–10), 4 bông (${wb.streak}, ${wb.blooms})`);
+const wb2 = weekBlooms(p2, bTx, tax, today, ["2026-10-08", "2026-10-11"]);
+assert(wb2.days[6].state === "bloom" && wb2.streak === 4, "chốt sổ hôm nay mà còn trong mức thì nở luôn, chuỗi thành 4");
+
+// ---- khoản định kỳ: cố định theo đúng khoản, không theo cả danh mục ----
+{
+  const tax2 = [...tax, { code: "giai_tri", name: "Giải trí", group: "chi_tieu", essential: "khong" },
+    { code: "hoa_don", name: "Hoá đơn", group: "chi_tieu", essential: "co" },
+    { code: "tiet_kiem", name: "Tiết kiệm", group: "tich_luy", essential: null }] as any;
+  const series = (over: any) => ({
+    id: "dk-netflix", key: "chi|NETFLIX.COM", name: "Netflix.Com", direction: "debit", category: "giai_tri", kind: "subscription",
+    pattern: "fixed", period: "monthly", period_days: 30.44, count: 6, first_date: "2026-04-15", last_date: "2026-09-15",
+    typical_day: 15, amount: 299_000, amount_min: 260_000, amount_max: 299_000, monthly_amount: 299_000,
+    next_date: "2026-10-15", seen_until: "2026-09-30", active: true, overdue: false, changes: [], ...over,
+  }) as any;
+  const netflix = series({ changes: [{ date: "2026-09-15", old: 260_000, new: 299_000, confirmed: false, up: true, pct: 0.15 }] });
+  const dien = series({ id: "dk-dien", name: "Tien Dien Evn", category: "hoa_don", kind: "bill", pattern: "variable",
+    typical_day: 8, amount: 617_000, monthly_amount: 617_000, last_date: "2026-09-08" });
+  const luong = series({ id: "dk-luong", name: "Luong", direction: "credit", category: "luong", kind: "income", typical_day: 5,
+    amount: 16_000_000, monthly_amount: 16_000_000 });
+  const gui = series({ id: "dk-gui", name: "Gui Tiet Kiem", category: "tiet_kiem", kind: "saving", typical_day: 7,
+    amount: 1_500_000, monthly_amount: 1_500_000 });
+  const stopped = series({ id: "dk-spotify", name: "Spotify", amount: 59_000, monthly_amount: 59_000, active: false, typical_day: 22 });
+
+  const f = fixedFromSeries(netflix);
+  assert(f.recurring === "dk-netflix" && f.amount === 299_000 && f.day === 15, "khoản cố định từ khoản định kỳ giữ mã, số tiền, ngày");
+  assert(fixedFromSeries(dien).amount === 620_000, "khoản biến động làm tròn lên 10.000đ");
+
+  const p3 = { ...emptyPlan(), income: 10_000_000, fixed: [f], budgets: { giai_tri: 500_000, an_uong: 3_000_000 } };
+  const rtx = (time: string, amount: number, category: string, recurring_id: string | null = null) =>
+    ({ time, amount, category, direction: "debit", recurring_id }) as any;
+  const wide = wideFixedCategories(p3), ids = fixedSeriesIds(p3);
+  assert(isFixedTx(rtx("2026-10-15", 299_000, "giai_tri", "dk-netflix"), wide, ids), "Netflix là cố định");
+  assert(!isFixedTx(rtx("2026-10-03", 150_000, "giai_tri"), wide, ids), "vé CGV cùng mục Giải trí vẫn là linh hoạt");
+  const st3 = planStatus(p3, [rtx("2026-10-03T19:00:00", 150_000, "giai_tri"), rtx("2026-10-09", 299_000, "giai_tri", "dk-netflix")], tax2, today);
+  assert(st3.spentFixed === 299_000 && st3.spentFlex === 150_000, `tách Netflix khỏi Giải trí (${st3.spentFixed}, ${st3.spentFlex})`);
+  assert(st3.categories.some((c) => c.code === "giai_tri" && c.spent === 150_000), "mục Giải trí vẫn còn trong túi tiền");
+
+  // gợi ý kế hoạch có khoản định kỳ
+  const m3 = ["2026-07", "2026-08", "2026-09"].map((month) => ({ month, partial: false, income: 16_000_000, saved: 1_500_000,
+    by_category: { giai_tri: 449_000, hoa_don: 617_000, an_uong: 2_000_000, nha_o: 3_500_000 } })) as any;
+  const sTx = ["07", "08", "09"].flatMap((mm) => [rtx(`2026-${mm}-15`, 299_000, "giai_tri", "dk-netflix"), rtx(`2026-${mm}-08`, 617_000, "hoa_don", "dk-dien")]);
+  const sp2 = suggestPlan(m3, tax2, { transactions: sTx, recurring: [luong, gui, netflix, dien, stopped] })!;
+  const names = sp2.fixed.map((x) => x.name).join(",");
+  assert(names === "Netflix.Com,Tien Dien Evn,Nhà ở", "cố định: khoản định kỳ trước, rồi nhà ở theo cả danh mục; bỏ khoản đã ngừng và để dành: " + names);
+  assert(sp2.budgets.giai_tri === 150_000, "hạn mức Giải trí đã trừ Netflix: " + sp2.budgets.giai_tri);
+  assert(!("hoa_don" in sp2.budgets) && !("nha_o" in sp2.budgets), "hoá đơn toàn là định kỳ nên không cần hạn mức");
+  assert(sp2.payday === 5 && sp2.savings === 1_500_000, "ngày lương và để dành lấy từ khoản định kỳ");
+  assert(suggestPlan(m3, tax2)!.fixed.length === 2, "không có khoản định kỳ thì như cũ (nhà ở, hoá đơn theo danh mục)");
+
+  // sắp trừ tiền, đổi giá gần đây
+  const today2 = new Date(2026, 9, 12, 9);   // 12/10
+  const paid = [rtx("2026-09-15", 299_000, "giai_tri", "dk-netflix"), rtx("2026-09-08", 617_000, "hoa_don", "dk-dien"),
+    rtx("2026-10-08", 640_000, "hoa_don", "dk-dien")];
+  const up = upcomingCharges([netflix, dien, stopped], paid, today2);
+  assert(up.length === 1 && up[0].s.id === "dk-netflix" && up[0].inDays === 3, "sắp trừ: Netflix còn 3 ngày; điện tháng này trả rồi; Spotify đã ngừng");
+  assert(nextAfter(series({ typical_day: 31 }), "2026-01-31").getDate() === 28, "ngày 31 sang tháng 2 lùi về 28");
+  const rc = recentChanges([netflix, stopped], today2);
+  assert(rc.length === 1 && rc[0].daysAgo === 27, "đổi giá gần đây: Netflix 27 ngày trước");
+}
+
+// ---- chuỗi chốt sổ ----
+{
+  const L = (days: string[], repaired: string[] = []) => ({ days, repaired });
+  const range = (from: string, n: number) => Array.from({ length: n }, (_, i) => addDays(from, i));
+  const T = "2026-10-12";
+
+  let s = computeStreak(L([]), T);
+  assert(s.current === 0 && s.best === 0 && !s.atRisk && s.next?.days === 7, "chưa có gì: chuỗi 0, mốc kế là 7 ngày");
+
+  s = computeStreak(L(range("2026-10-06", 6)), T);          // 06 → 11
+  assert(s.current === 6 && s.atRisk && !s.doneToday, `6 ngày tới hôm qua, hôm nay chưa chốt thì chưa mất (${s.current})`);
+  s = computeStreak(L(range("2026-10-06", 7)), T);          // 06 → 12 (cả hôm nay)
+  assert(s.current === 7 && s.seeds === 1 && s.doneToday && s.reached.length === 1, "đủ 7 ngày: được một hạt mai, đạt mốc Nụ đầu tiên");
+
+  // quên 10/10 khi có hạt: chuỗi giữ nguyên, ngày đó không được cộng
+  s = computeStreak(L([...range("2026-10-01", 9), "2026-10-11", "2026-10-12"]), T);   // 01→09, quên 10, 11, 12
+  assert(s.current === 11 && s.seeds === 0 && s.seedUsedOn.join() === "2026-10-10" && s.marks["2026-10-10"] === "seed",
+    `hạt mai tự giữ chuỗi ngày quên (${s.current}, ${s.seeds}, ${s.seedUsedOn})`);
+
+  // quên mà hết hạt: đứt, nhưng nối lại được trong 2 ngày
+  s = computeStreak(L(range("2026-10-05", 5)), T);          // 05 → 09, quên 10, 11
+  assert(s.current === 0 && s.lost === 5 && s.repairable.join() === "2026-10-10,2026-10-11", `đứt chuỗi 5 ngày, chốt bù được 10 và 11 (${s.repairable})`);
+  let fixed = logDay(logDay(L(range("2026-10-05", 5)), "2026-10-10", true), "2026-10-11", true);
+  s = computeStreak(fixed, T);
+  assert(s.current === 7 && s.seeds === 1 && s.marks["2026-10-10"] === "repaired" && s.lost === 0, `chốt bù xong: chuỗi 7, được hạt (${s.current})`);
+
+  // đứt hôm kia, hôm qua đã bắt đầu lại: vẫn nối được bằng cách chốt bù hôm kia
+  s = computeStreak(L([...range("2026-10-01", 9), "2026-10-11"]), T);   // 01→09 (9 ngày, 1 hạt), quên 10 → hạt giữ
+  assert(s.current === 10 && s.repairable.length === 0, "có hạt thì không cần chốt bù");
+  s = computeStreak(L([...range("2026-10-04", 6), "2026-10-11"]), T);   // 04→09 (6 ngày, 0 hạt), quên 10, có 11
+  assert(s.current === 1 && s.lost === 6 && s.repairable.join() === "2026-10-10", "đã bắt đầu chuỗi mới vẫn nối lại được chuỗi cũ");
+
+  // quá 2 ngày thì không chốt bù được nữa
+  s = computeStreak(L(range("2026-10-01", 5)), T);          // 01→05, quên 06→11
+  assert(s.repairable.length === 0 && s.lost === 0 && s.best === 5, "quá 2 ngày: không nối được, kỷ lục vẫn giữ 5");
+
+  // giữ tối đa 2 hạt
+  s = computeStreak(L(range("2026-09-01", 30)), "2026-09-30");
+  assert(s.seeds === 2 && s.nextSeedIn === 0 && s.reached.map((m) => m.id).join() === "nu,canh", `30 ngày: 2 hạt (tối đa), đạt 2 mốc (${s.seeds})`);
+
+  // nhật ký mẫu: 13 ngày, hạt mai đã giữ ngày 14/9
+  s = computeStreak(sampleLog("2026-09-20"), "2026-09-20");
+  assert(s.current === 13 && s.seeds === 0 && s.seedUsedOn.join() === "2026-09-14" && s.nextSeedIn === 1 && s.atRisk,
+    `dữ liệu mẫu: chuỗi 13, còn 1 ngày nữa được hạt (${s.current}, ${s.nextSeedIn})`);
+
+  // ngày trong tương lai (đồng hồ máy lùi) không được tính
+  s = computeStreak(L(["2026-10-12", "2026-10-13"]), T);
+  assert(s.current === 1, "ngày sau hôm nay không tính");
+
+  // nhắc qua lịch
+  const ics = reminderIcs({ time: "21:00", url: "http://localhost:8000/#/tong-quan", startDay: "2026-10-12" }, new Date("2026-10-12T03:40:00Z"));
+  assert(ics.includes("DTSTART:20261012T210000\r\n") && ics.includes("RRULE:FREQ=DAILY") && ics.includes("TRIGGER:PT0M"), "file lịch: 21:00 mỗi ngày, có báo");
+  assert(ics.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75), "file lịch: mọi dòng ≤ 75 byte");
+  assert(ics.includes("DESCRIPTION:Mở HeyMai\\, xem") || ics.replace(/\r\n /g, "").includes("DESCRIPTION:Mở HeyMai\\, xem"), "file lịch: thoát dấu phẩy");
+  const g = googleCalendarUrl({ time: "21:30", url: "http://x", startDay: "2026-10-12" }, "Asia/Ho_Chi_Minh");
+  assert(g.includes("dates=20261012T213000%2F20261012T213500") && g.includes("recur=RRULE%3AFREQ%3DDAILY"), "Google Calendar: đúng giờ, lặp mỗi ngày");
+}
+
+// ---- một nguồn số: "hôm nay còn tiêu được" = tổng các túi ----
+{
+  const tax2 = [...tax, { code: "di_chuyen", name: "Di chuyển", group: "chi_tieu", essential: "co" }, { code: "giai_tri", name: "Giải trí", group: "chi_tieu", essential: "khong" }] as any;
+  const p3 = { ...plan, budgets: { an_uong: 3_000_000, di_chuyen: 600_000, giai_tri: 400_000 } };   // chưa chia 2tr
+  const st3 = planStatus(p3, [
+    tx("2026-10-02T10:00:00", 3_000_000, "nha_o"),
+    tx("2026-10-04", 1_000_000, "an_uong"),
+    tx("2026-10-05", 700_000, "giai_tri"),          // giải trí lố 300k: bớt đều các túi khác
+    tx("2026-10-11T12:00:00", 45_000, "an_uong"),
+    tx("2026-10-11T18:00:00", 26_000, "di_chuyen"),
+    tx("2026-10-11T19:00:00", 20_000, "chua_ro_chi"),
+  ], tax2, today);
+  const sum = (k: "share" | "left") => st3.pockets.reduce((a, x) => a + x[k], 0);
+  assert(sum("share") === st3.allowanceToday, `tổng túi = mức hôm nay (${sum("share")} / ${st3.allowanceToday})`);
+  assert(sum("left") === Math.round(st3.remainingToday / 1000) * 1000, `tổng còn lại theo túi = còn tiêu được (${sum("left")} / ${st3.remainingToday})`);
+  assert(!st3.pockets.some((x) => x.code === "giai_tri" && x.share > 0), "túi đã lố cả tháng không còn phần hôm nay");
+  assert(st3.pockets[st3.pockets.length - 1].code === "khac", "phần chưa chia đứng cuối");
+  assert(st3.pockets.every((x) => x.share % 1000 === 0 && x.left >= 0), "làm tròn 1.000đ, không âm");
+  const stOver = planStatus(p3, [tx("2026-10-11T12:00:00", 900_000, "an_uong")], tax2, today);
+  assert(stOver.remainingToday < 0 && stOver.pockets.every((x) => x.left === 0), "lố hôm nay: mọi túi còn 0");
+}
+
+// ---- số liệu tháng tính lại khi xem một ví ----
+import { summarizeMonths } from "../src/summary";
+{
+  const t2 = (time: string, amount: number, category: string, direction = "debit", source = "MB") => ({ time, amount, category, direction, source }) as any;
+  const tax3 = [...tax, { code: "tu_chuyen", name: "Tự chuyển", group: "luan_chuyen", essential: null }, { code: "tiet_kiem", name: "Tiết kiệm", group: "tich_luy", essential: null }] as any;
+  const ms = summarizeMonths([
+    t2("2026-09-03T09:00:00", 45_000, "an_uong"), t2("2026-09-03T12:00:00", 3_000_000, "nha_o"),
+    t2("2026-09-05", 20_000, "chua_ro_chi"), t2("2026-09-10", 16_000_000, "luong", "credit"),
+    t2("2026-09-11", 500_000, "tu_chuyen"), t2("2026-09-12", 1_000_000, "tiet_kiem"),
+    t2("2026-10-02", 30_000, "an_uong"),
+  ], tax3);
+  const sep = ms[0];
+  assert(ms.map((m) => m.month).join() === "2026-09,2026-10", "tháng cũ trước mới sau");
+  assert(sep.spending === 3_065_000 && sep.income === 16_000_000 && sep.saved === 1_000_000, "chi, thu, để dành");
+  assert(sep.transfer_out === 500_000 && sep.transfer_count === 1, "tự chuyển không tính là chi");
+  assert(sep.essential === 3_000_000 && sep.discretionary === 45_000 && sep.unclassified === 20_000, "thiết yếu / tuỳ ý / khác");
+  assert(sep.daily[2] === 3_045_000 && sep.daily.length === 30 && sep.unknown_count === 1, "chi theo ngày, đếm chưa rõ");
+  assert(sep.partial && sep.covered_from === "2026-09-03" && ms[1].covered_to === "2026-10-02", "tháng thiếu dữ liệu được đánh dấu");
+  assert(Object.keys(sep.by_category)[0] === "nha_o", "danh mục xếp theo số tiền");
+}
+
+// ---- thử trước khi mua ----
+import { whatIf } from "../src/planMath";
+{
+  const w1 = whatIf(st, 50_000);
+  assert(w1.fitsToday && w1.fromTomorrowAfter === st.fromTomorrow, "món nhỏ: vẫn trong mức hôm nay, các ngày sau như cũ");
+  const w2 = whatIf(st, 2_000_000);
+  assert(!w2.fitsToday && w2.fromTomorrowAfter === Math.floor((6_000_000 - 550_000 - 2_000_000) / 20 / 1000) * 1000, "món lớn: chia phần lố cho 20 ngày còn lại: " + w2.fromTomorrowAfter);
+  assert(w2.savePerDay === Math.floor(st.allowanceToday / 5 / 1000) * 1000 && w2.saveDays === Math.ceil(2_000_000 / w2.savePerDay), "để dành dần 1/5 mức mỗi ngày");
+}
+
+// ---- ghi nhanh một dòng / dán tin nhắn ngân hàng ----
+import { parseQuick } from "../src/quickParse";
+{
+  const g1 = parseQuick("phở bò 45k")!;
+  assert(g1.amount === 45_000 && g1.note === "phở bò" && g1.category === "an_uong" && g1.direction === "debit", "“phở bò 45k” → 45.000đ, ăn uống: " + JSON.stringify(g1));
+  const g2 = parseQuick("+2tr thưởng dự án")!;
+  assert(g2.amount === 2_000_000 && g2.direction === "credit" && g2.category === "thu_nhap_phu" && g2.note === "thưởng dự án", "“+2tr thưởng” → tiền vào: " + JSON.stringify(g2));
+  const g3 = parseQuick("grab về nhà 1tr2")!;
+  assert(g3.amount === 1_200_000 && g3.category === "di_chuyen", "“1tr2” = 1.200.000đ, grab → di chuyển");
+  const g4 = parseQuick("cafe 2 ly 70.000")!;
+  assert(g4.amount === 70_000 && g4.note === "cafe 2 ly", "số trơn dưới 1.000 không phải tiền: " + JSON.stringify(g4));
+  const g5 = parseQuick("mèo ăn 120k", [{ id: "x", date: "2026-10-01", amount: 120_000, direction: "debit", category: "rieng_meo", note: "Mèo ăn" }])!;
+  assert(g5.category === "rieng_meo", "ghi chú từng ghi: lấy lại danh mục người dùng chọn");
+  const sms1 = parseQuick("TK 0123456789|GD: -45,000VND 17/10/26 12:10 |SD: 1,234,567VND|ND: PHO BAT DAN")!;
+  assert(sms1.fromSms && sms1.amount === 45_000 && sms1.direction === "debit" && sms1.date === "2026-10-17" && sms1.note === "Pho Bat Dan" && sms1.category === "an_uong", "tin nhắn MB: " + JSON.stringify(sms1));
+  const sms2 = parseQuick("SD TK 0011001234567 +15,000,000VND luc 05-10-2026 08:01:02. SD 20,500,000VND. Ref MBVCB.1234.LUONG THANG 10")!;
+  assert(sms2.amount === 15_000_000 && sms2.direction === "credit" && sms2.date === "2026-10-05" && sms2.category === "luong", "tin nhắn VCB tiền vào: " + JSON.stringify(sms2));
+  assert(parseQuick("chưa có số") === null && parseQuick("") === null, "không có số tiền thì không đoán");
+}
+
+// ---- gõ nhanh: không đoán bừa (các trường hợp người review tìm ra) ----
+{
+  const v = parseQuick("VCB: GD 45,000 VND luc 17-10-2026 12:30. So du 1,234,567 VND")!;
+  assert(v?.amount === 45_000 && v.direction === "debit" && v.date === "2026-10-17", "tin nhắn không có dấu +/−: không đọc “-10” trong ngày tháng: " + JSON.stringify(v));
+  assert(parseQuick("TK 0123456789 GD: -45,000VND phi -1,100VND 17/10/26 SD: 1,234,567VND") === null, "hai số tiền có dấu: không đoán");
+  assert(parseQuick("TK 0123456789 luc 17/10/26 12:10 SD: 1,234,567VND") === null, "chỉ có số dư và ngày: không đoán");
+  const noMark = (s: string) => parseQuick(s)?.category ?? null;
+  assert(noMark("ăn với Trung 100k") !== "nhu_yeu_pham", "“ăn với Trung”: Trung là tên người, không phải trứng");
+  assert(noMark("phố cổ 120k") === null && noMark("chào bạn 50k") === null && noMark("đi chơi với Mi 200k") === null, "có dấu thì phố ≠ phở, chào ≠ cháo, Mi ≠ mì");
+  assert(noMark("cháo sườn 30k") === "an_uong" && noMark("mua trứng 35k") === "nhu_yeu_pham" && noMark("pho bo 45k") === "an_uong", "đúng chữ thì vẫn nhận: cháo, trứng, pho (không dấu)");
+  assert(noMark("trung 35k") === null, "gõ không dấu “trung” thì không đoán");
+}
+
+// ---- tin nhắn MB thật (đã thay tên, số tiền, số tài khoản bằng số giả; giữ nguyên định dạng) ----
+{
+  const mb = (nd: string, amt = "+1,200,000VND") => parseQuick(`TK 01xxx999 GD: ${amt} 09/10/26 15:04  SD: 2,345,678VND ND: ${nd}`)!;
+  const a = mb("LE VAN BINH chuyen tien F2YABCDE/011111");
+  assert(a.amount === 1_200_000 && a.direction === "credit" && a.date === "2026-10-09" && a.note === "LE VAN BINH chuyen tien", "MB: bỏ mã ở cuối: " + JSON.stringify(a));
+  const b = mb("MBVCB.12345678901.123456.PHAM THI HOA chuyen tien.CT tu 0123456789012 PHAM THI HOA toi 0912345678 NGUYEN MINH AN tai MB- Ma GD ACSP/ ab");
+  assert(b.note === "PHAM THI HOA chuyen tien", "MB liên ngân hàng: bỏ tiền tố MBVCB và đuôi “CT tu … toi …”: " + JSON.stringify(b.note));
+  const c = mb("MBBIZ1234567890.IBPS.HKD GIA SU MINH TAM chuyen tien", "+3,000,000VND");
+  assert(c.note === "HKD GIA SU MINH TAM chuyen tien" && c.category === "thu_nhap_phu", "MB: tiền dạy gia sư là thu nhập phụ: " + JSON.stringify(c));
+  const d = parseQuick("TK 01xxx999  -27,500VND 02/10/26 04:54 SD:6,472,500VND ND: Thu phi SMS Banking thang 10/2026")!;
+  assert(d.amount === 27_500 && d.direction === "debit" && d.category === "phi_ngan_hang" && d.note === "Thu phi SMS Banking thang 10/2026", "MB: phí SMS (không có “GD:”): " + JSON.stringify(d));
+  const e = mb("AP-CASHIN-0912345678-O4CI1234abcde-bank2wallet", "-650,000VND");
+  assert(e.transfer === true && e.category === null && e.amount === 650_000, "MB: nạp ví điện tử là tự chuyển, không phải khoản chi");
+  const f = mb("MBCT P101 NHA 12 D2PABCDE/ 123456", "-5,000,000VND");
+  assert(f.note === "P101 Nha 12", "MB: bỏ “MBCT” và hai mã ở cuối, giữ số nhà: " + JSON.stringify(f.note));
+  const g = mb("B23XXXX001 1234567890 NGUYEN MINH AN NOP TIEN", "-9,870,000VND");
+  assert(g.note === "Nguyen Minh An Nop Tien", "MB: bỏ mã ở đầu, chữ in hoa hết thì viết lại cho dễ đọc: " + JSON.stringify(g.note));
+}
+
+// ---- bản mẫu vàng: TypeScript khớp Python trên 12 tháng dữ liệu mẫu (python scripts/export_sample.py) ----
+import sample from "./fixtures/sample-analysis.json";
+{
+  const d = sample as any;
+  const mine = summarizeMonths(d.transactions, d.taxonomy);
+  const diff = d.months.filter((m: any, i: number) => JSON.stringify(m) !== JSON.stringify(mine[i])).map((m: any) => m.month);
+  assert(mine.length === d.months.length && diff.length === 0, `summary.ts khớp summary.py cả ${d.months.length} tháng (lệch: ${diff.join(", ") || "không"})`);
+  // xem từng ví: cộng chi tiêu các ví lại phải đúng bằng xem tất cả ví
+  const sources = [...new Set(d.transactions.map((t: any) => t.source))] as string[];
+  const perWallet = sources.map((s) => summarizeMonths(d.transactions.filter((t: any) => t.source === s), d.taxonomy));
+  const ok = d.months.every((m: any) => perWallet.reduce((a, ms) => a + (ms.find((x) => x.month === m.month)?.spending ?? 0), 0) === m.spending);
+  assert(ok, `cộng chi tiêu ${sources.length} ví = tổng chi tiêu từng tháng`);
+  // túi tiền trên kế hoạch gợi ý từ dữ liệu mẫu: mọi ngày của tháng cuối đều cộng đúng
+  const plan = suggestPlan(d.months, d.taxonomy, d)!;
+  const last = d.months[d.months.length - 1].month as string;
+  let bad = 0;
+  for (let day = 1; day <= 28; day++) {
+    const st = planStatus(plan, d.transactions, d.taxonomy, new Date(Number(last.slice(0, 4)), Number(last.slice(5)) - 1, day, 20));
+    const share = st.pockets.reduce((a, p) => a + p.share, 0), left = st.pockets.reduce((a, p) => a + p.left, 0);
+    if (share !== st.allowanceToday || left !== Math.max(0, Math.round(st.remainingToday / 1000) * 1000)) bad++;
+  }
+  assert(bad === 0, `dữ liệu mẫu: 28 ngày, ngày nào tổng các túi cũng bằng số to (lệch ${bad} ngày)`);
+}
+
+// ---- bản demo tĩnh: ghi tay, dạy em, từ chối cặp chuyển ví tính lại ngay trong trình duyệt ----
+import { demoAnalyze } from "../src/demo";
+(async () => {
+  const none = { sample: true, planOnly: false, files: [], ownerNames: "", rules: {}, entries: [], customCategories: [], decisions: { confirm: [], reject: [] } };
+  const d0 = await demoAnalyze(none);
+  const gold = sample as any;
+  assert(JSON.stringify(d0.months) === JSON.stringify(gold.months), "demo không thêm gì: số liệu tháng đúng như máy chủ");
+  const teach = d0.transactions.find((t) => t.teach && t.keyword)!;
+  const pair = d0.transfers[0];
+  const d1 = await demoAnalyze({ ...none,
+    rules: { [teach.keyword!]: "mua_sam" },
+    entries: [{ id: "m1", date: "2026-09-20T12:30:00", amount: 45_000, direction: "debit", category: "an_uong", note: "phở" }],
+    decisions: { confirm: [], reject: [`${pair.debit_id}>${pair.credit_id}`] } });
+  const sept = (a: typeof d0) => a.months.find((m) => m.month === "2026-09")!;
+  assert(d1.transactions.filter((t) => t.keyword === teach.keyword).every((t) => t.category === "mua_sam"), "demo: dạy em áp cho cả nhóm từ khoá");
+  assert(sept(d1).by_category.an_uong === (sept(d0).by_category.an_uong ?? 0) + 45_000, "demo: khoản ghi tay cộng vào tháng");
+  assert(!d1.transfers.some((t) => t.id === pair.id) && d1.transactions.find((t) => t.id === pair.debit_id)!.category === "chua_ro_chi", "demo: từ chối cặp chuyển ví thì khoản ra thành chưa rõ");
+  let refused = false;
+  try { await demoAnalyze({ ...none, sample: false, files: [new File(["x"], "a.csv")] }); } catch { refused = true; }
+  assert(refused, "demo: tải sao kê thì báo không đọc được, không treo");
+})();
