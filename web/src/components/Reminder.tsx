@@ -32,7 +32,7 @@ export function ReminderSetup({ onDone }: { onDone?: () => void }) {
 
   return (
     <div className="reminder">
-      <p className="text-2" style={{ margin: 0, fontSize: 14 }}>
+      <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>
         {Me} thêm một lời nhắc lặp lại mỗi ngày vào lịch điện thoại của {you}. Tới giờ, điện thoại báo “Chốt sổ với Mai 🌼”,
         {" "}{you} mở app, xem con số rồi bấm “Đủ rồi” là giữ được chuỗi.
       </p>
@@ -50,12 +50,12 @@ export function ReminderSetup({ onDone }: { onDone?: () => void }) {
         </a>
       </div>
       {settings.reminderAt && (
-        <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+        <p className="muted" style={{ margin: 0, fontSize: "var(--fs-meta)" }}>
           Đã thêm nhắc ngày {dateShort(settings.reminderAt)}. Muốn đổi giờ thì {you} xoá sự kiện cũ trong lịch rồi thêm lại nha.
         </p>
       )}
       {isLocal() && (
-        <p className="callout warning" style={{ fontSize: 13 }}>
+        <p className="callout warning" style={{ fontSize: "var(--fs-meta)" }}>
           App đang chạy trên máy tính này, nên bấm vào lời nhắc trên điện thoại chưa mở được app. Nhắc thì vẫn đúng giờ.
           {" "}{You} mở app trên máy tính để chốt sổ; khi đưa app lên mạng {me} đổi đường dẫn sau.
         </p>

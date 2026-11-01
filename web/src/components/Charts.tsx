@@ -178,10 +178,10 @@ export function Donut({ slices, centerLabel }: { slices: Slice[]; centerLabel: s
             return el;
           })}
         </g>
-        <text x={74} y={70} textAnchor="middle" style={{ fontSize: 12, fill: "var(--text-3)", fontWeight: 600 }}>
+        <text x={74} y={70} textAnchor="middle" style={{ fontSize: "var(--fs-meta)", fill: "var(--text-3)", fontWeight: 600 }}>
           {shown ? shown.label : centerLabel}
         </text>
-        <text x={74} y={90} textAnchor="middle" style={{ fontSize: 17, fill: "var(--text)", fontWeight: 800, fontFamily: "var(--font-display)" }}>
+        <text x={74} y={90} textAnchor="middle" style={{ fontSize: "var(--fs-body)", fill: "var(--text)", fontWeight: 800, fontFamily: "var(--font-display)" }}>
           {vndShort(shown ? shown.value : total, 2)}
         </text>
       </svg>

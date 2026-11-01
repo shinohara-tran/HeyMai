@@ -78,7 +78,7 @@ export function FilePicker({ initial = [], wallets, submitLabel, onSubmit, onBac
       >
         <UploadIcon size={28} aria-hidden="true" style={{ color: "var(--accent-text)" }} />
         <span className="t">Kéo file sao kê vào đây</span>
-        <span className="muted" style={{ fontSize: 13 }}>File Excel (.xlsx) hoặc .csv, tối đa {MAX_FILES} file</span>
+        <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>File Excel (.xlsx) hoặc .csv, tối đa {MAX_FILES} file</span>
         <button type="button" className="btn btn-secondary btn-sm" onClick={(e) => { e.stopPropagation(); input.current?.click(); }}>
           Chọn file
         </button>
@@ -202,7 +202,7 @@ export function UploadSheet() {
         </div>
       ) : (
         <>
-          <p className="text-2" style={{ margin: 0, fontSize: 14 }}>
+          <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>
             Thêm sao kê mới (ví dụ tháng vừa rồi) là {me} tự gộp với file cũ, bỏ dòng trùng, rồi khớp với các khoản {you} đã ghi tay.
             Nhớ tải <b>đủ mọi ví</b> {you} dùng nha.
           </p>
@@ -212,7 +212,7 @@ export function UploadSheet() {
             submitLabel={(n) => (n ? `Phân tích ${n} file` : "Phân tích")}
             onSubmit={submit}
           />
-          <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+          <p className="muted" style={{ margin: 0, fontSize: "var(--fs-meta)" }}>
             Hiện {me} đọc được <b>MB Bank</b> (file Excel tải từ app MB) và Vietcombank, Techcombank, MoMo (định dạng CSV mẫu của project).
             File được gửi lên máy chủ để đọc rồi bỏ ngay, chỉ lưu lại trong trình duyệt của {you}.
           </p>

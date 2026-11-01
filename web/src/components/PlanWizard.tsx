@@ -104,7 +104,7 @@ export function PlanWizard({ initial, onDone, onCancel, doneLabel = "Chốt kế
     <div className="card pad-lg wizard">
       <div className="wizard-head">
         {showDots && <StepDots total={4} current={step} label="Các bước lập kế hoạch" />}
-        <span className="muted" style={{ fontSize: 13, fontWeight: 600 }}>Bước {step + 1}/4 · {TITLES[step]}</span>
+        <span className="muted" style={{ fontSize: "var(--fs-meta)", fontWeight: 600 }}>Bước {step + 1}/4 · {TITLES[step]}</span>
       </div>
 
       {step === 0 && (
@@ -158,7 +158,7 @@ export function PlanWizard({ initial, onDone, onCancel, doneLabel = "Chốt kế
             <p className="hint" style={{ margin: 0 }}>Số điền sẵn theo mức sinh viên ở trọ thành phố. Bấm vào số để sửa, khoản nào không có thì bấm thùng rác.</p>
           )}
           {p.fixed.length === 0 ? (
-            <p className="text-2" style={{ margin: 0, fontSize: 14 }}>Chưa có khoản cố định nào. Không có thì {you} bấm “Tiếp” luôn nha.</p>
+            <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>Chưa có khoản cố định nào. Không có thì {you} bấm “Tiếp” luôn nha.</p>
           ) : (
             <div className="fixed-list">
               {p.fixed.map((f) => (

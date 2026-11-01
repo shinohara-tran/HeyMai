@@ -161,7 +161,7 @@ export function Garden() {
 
       <h3 className="mini-h">Cành mai các tuần trước{full ? ` · ${full} cành trọn vẹn` : ""}</h3>
       {weeks.length === 0 ? (
-        <p className="text-2" style={{ margin: 0, fontSize: 14 }}>Hết tuần này, cành mai đầu tiên của {you} sẽ được cắm vào đây.</p>
+        <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>Hết tuần này, cành mai đầu tiên của {you} sẽ được cắm vào đây.</p>
       ) : (
         <div className="list">
           {weeks.map((w) => (
@@ -175,7 +175,7 @@ export function Garden() {
           ))}
         </div>
       )}
-      <p className="muted" style={{ fontSize: 12, margin: 0 }}>
+      <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: 0 }}>
         Huy hiệu tính theo kỷ lục, nên lỡ đứt chuỗi thì huy hiệu và các cành mai vẫn là của {you}.
       </p>
     </div>
@@ -210,7 +210,7 @@ export function RepairCard({ style }: { style?: CSSProperties }) {
       </button>
 
       <Sheet open={open} onClose={() => setOpen(false)} title={`Chốt bù ${label}`}>
-        <p className="text-2" style={{ margin: 0, fontSize: 14 }}>
+        <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>
           {You} xem lại {days.length > 1 ? "mấy ngày" : "ngày"} đó có khoản nào chưa ghi không. Ghi xong (hoặc không có gì) thì bấm “Xong” là nối lại chuỗi.
         </p>
         {days.map((d) => {
@@ -219,7 +219,7 @@ export function RepairCard({ style }: { style?: CSSProperties }) {
             <div key={d} className="repair-day">
               <div className="day-head"><span>{dayHeading(d)}</span><span>{tx.length} khoản</span></div>
               {tx.length ? <div className="list">{tx.slice(0, 8).map((t) => <TxRow key={t.id} t={t} onOpen={() => undefined} />)}</div>
-                : <p className="muted" style={{ margin: "4px 0", fontSize: 13 }}>Chưa có khoản nào.</p>}
+                : <p className="muted" style={{ margin: "4px 0", fontSize: "var(--fs-meta)" }}>Chưa có khoản nào.</p>}
               <button className="btn btn-secondary btn-sm" onClick={() => { setOpen(false); openQuickAdd({ direction: "debit", date: d }); }}>
                 Ghi thêm khoản ngày {dateShort(d)}
               </button>

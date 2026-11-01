@@ -96,7 +96,7 @@ export function Onboarding() {
       <header className="onboard-top">
         <button className="icon-btn" onClick={back} aria-label="Quay lại" disabled={busy}><ArrowLeft size={20} /></button>
         <StepDots total={steps.length} current={i} label="Các bước làm quen" />
-        <span className="muted num" style={{ fontSize: 13, fontWeight: 600 }}>{i + 1}/{steps.length}</span>
+        <span className="muted num" style={{ fontSize: "var(--fs-meta)", fontWeight: 600 }}>{i + 1}/{steps.length}</span>
       </header>
 
       <main className="onboard-body" id="main">
@@ -252,7 +252,7 @@ export function Onboarding() {
         {step === "xong" && (
           <div className="card pad-lg stack done-card">
             <Mascot mood="an-mung" size={180} className="bob" />
-            <h1 className="display" style={{ margin: 0, fontSize: 30, textAlign: "center" }}>Xong rồi {you} ơi!</h1>
+            <h1 className="display" style={{ margin: 0, fontSize: "var(--fs-display)", textAlign: "center" }}>Xong rồi {you} ơi!</h1>
             {status && (
               <p className="text-2" style={{ textAlign: "center", margin: 0 }}>
                 Hôm nay {you} tiêu tối đa <b className="num">{vnd(status.allowanceToday)}</b> là vẫn đúng kế hoạch.

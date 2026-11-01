@@ -224,7 +224,7 @@ export function BudgetRows({ limit, onAdjust }: { limit?: number; onAdjust?: (co
   const { status: st, data } = useStore();
   if (!st || !data) return null;
   const rows = limit ? st.categories.filter((c) => c.budget > 0 || c.spent > 0).slice(0, limit) : st.categories;
-  if (rows.length === 0) return <p className="text-2" style={{ margin: 0, fontSize: 14 }}>Chưa chia tiền cho túi nào.</p>;
+  if (rows.length === 0) return <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>Chưa chia tiền cho túi nào.</p>;
   return (
     <div className="pocket-grid">
       {rows.map((c) => {
@@ -273,7 +273,7 @@ export function ExtraIncome({ onDone }: { onDone: () => void }) {
         <span className="hint">Tiền thêm vào làm ngân sách túi này tháng này lớn hơn, các túi khác giữ nguyên.</span>
       </div>
       {(plan.extra[st.monthKey] ?? 0) > 0 && (
-        <p className="muted" style={{ margin: 0, fontSize: 13 }}>Tháng này đã cộng thêm {vnd(plan.extra[st.monthKey])} trước đó.</p>
+        <p className="muted" style={{ margin: 0, fontSize: "var(--fs-meta)" }}>Tháng này đã cộng thêm {vnd(plan.extra[st.monthKey])} trước đó.</p>
       )}
       <button className="btn btn-primary" disabled={amount <= 0} onClick={() => {
         setPlan(addExtra(plan, st.monthKey, amount, to));

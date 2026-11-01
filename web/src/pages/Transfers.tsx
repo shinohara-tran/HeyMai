@@ -28,11 +28,11 @@ function ReviewCard({ p }: { p: Transfer }) {
         <SourceBadge source={p.from} />
         <ArrowRight size={16} aria-label="sang" />
         <SourceBadge source={p.to} />
-        <span className="muted" style={{ fontSize: 13, marginLeft: "auto" }}>{dateFull(p.debit_time)}</span>
+        <span className="muted" style={{ fontSize: "var(--fs-meta)", marginLeft: "auto" }}>{dateFull(p.debit_time)}</span>
       </div>
       <div className="pair-amounts">
         <span className="sent num">{vnd(p.sent)}</span>
-        <span className="text-2 num" style={{ fontSize: 13 }}>{p.fee > 0 ? `nhận ${vnd(p.received)} · phí ${vnd(p.fee)}` : "nhận đủ"}</span>
+        <span className="text-2 num" style={{ fontSize: "var(--fs-meta)" }}>{p.fee > 0 ? `nhận ${vnd(p.received)} · phí ${vnd(p.fee)}` : "nhận đủ"}</span>
       </div>
       {(p.debit_description || p.credit_description) && (
         <dl className="kv small">
@@ -41,7 +41,7 @@ function ReviewCard({ p }: { p: Transfer }) {
         </dl>
       )}
       <div className="evidence" aria-label="Lý do ghép">{p.evidence.map((e) => <span key={e} className="chip">{e}</span>)}</div>
-      <div className="text-2" style={{ fontSize: 14, fontWeight: 600 }}>{You} tự chuyển tiền giữa hai ví này đúng không?</div>
+      <div className="text-2" style={{ fontSize: "var(--fs-body)", fontWeight: 600 }}>{You} tự chuyển tiền giữa hai ví này đúng không?</div>
       <div className="row-actions">
         <button className="btn btn-secondary btn-tight" style={{ flex: 1 }} disabled={busy || loading} onClick={() => decide("reject")}>
           <ThumbsDown size={16} aria-hidden="true" /> Không phải
@@ -119,7 +119,7 @@ export function Transfers() {
             <div style={{ fontWeight: 700 }}>
               {pairs.length > 0 ? `${monthName(current.month).replace(/^t/, "T")} ${you} tự chuyển ${pairs.length} lần · ${vnd(total)}` : `${monthName(current.month).replace(/^t/, "T")} chưa có lần tự chuyển nào`}
             </div>
-            <div className="text-2" style={{ fontSize: 14 }}>
+            <div className="text-2" style={{ fontSize: "var(--fs-body)" }}>
               Tiền vẫn là của {you} nên {me} không tính vào chi tiêu. {Me} ghi lý do ghép từng cặp để {you} kiểm tra.
               {fees > 0 && <> Phí chuyển cả tháng: <b className="num">{vnd(fees)}</b>.</>}
             </div>
@@ -151,7 +151,7 @@ export function Transfers() {
               </div>
               <div className="pair-amounts">
                 <span className="sent num">{vnd(p.sent)}</span>
-                <span className="text-2 num" style={{ fontSize: 13 }}>
+                <span className="text-2 num" style={{ fontSize: "var(--fs-meta)" }}>
                   {p.fee > 0 ? `nhận ${vnd(p.received)} · phí ${vnd(p.fee)}` : "nhận đủ · không phí"}
                 </span>
               </div>
@@ -166,7 +166,7 @@ export function Transfers() {
                 ) : (
                   <span className="chip warning"><CircleAlert size={14} aria-hidden="true" /> {You} xem lại giúp {me}</span>
                 )}
-                <span className="muted" style={{ fontSize: 12 }}>
+                <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>
                   {dateShort(p.debit_time)} · {p.debit_has_time ? `chuyển ${timeOf(p.debit_time)}` : "bên chuyển không ghi giờ"}
                   {" · "}
                   {p.credit_has_time ? `nhận ${timeOf(p.credit_time)}` : "bên nhận không ghi giờ"}
@@ -179,7 +179,7 @@ export function Transfers() {
 
       <details className="card">
         <summary style={{ fontWeight: 700, cursor: "pointer", minHeight: 28 }}>{Me} ghép cặp thế nào?</summary>
-        <ul className="text-2" style={{ fontSize: 14, paddingLeft: 20, marginBottom: 0 }}>
+        <ul className="text-2" style={{ fontSize: "var(--fs-body)", paddingLeft: 20, marginBottom: 0 }}>
           <li>Một khoản tiền ra ở ví này và một khoản tiền vào ở ví khác, cùng ngày hoặc cách một ngày.</li>
           <li>Số tiền khớp, hoặc bên nhận ít hơn tối đa 11.000đ (phí chuyển).</li>
           <li>Có giờ ở cả hai bên thì phải cách nhau dưới 60 phút.</li>

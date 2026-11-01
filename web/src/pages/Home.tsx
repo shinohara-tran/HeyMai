@@ -233,7 +233,7 @@ function HomeMonth() {
         <section className="area-daily card desktop-only" aria-labelledby="daily-h">
           <div className="section-head" style={{ marginTop: 0 }}>
             <h2 id="daily-h">Chi theo ngày</h2>
-            <span className="muted" style={{ fontSize: 13 }}>Trung bình {vnd(cur.spending / cur.days)}/ngày</span>
+            <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>Trung bình {vnd(cur.spending / cur.days)}/ngày</span>
           </div>
           <DailyBars daily={cur.daily} month={cur.month} />
         </section>
@@ -251,7 +251,7 @@ function HomeMonth() {
         <div className="area-side">
           <div className="card">
             <h3>Thiết yếu hay tuỳ ý?</h3>
-            <p className="text-2" style={{ fontSize: 14, margin: "4px 0 12px" }}>
+            <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: "4px 0 12px" }}>
               {pct(cur.essential, cur.spending)} chi tiêu tháng này là khoản thiết yếu (nhà, hoá đơn, đi lại, sức khoẻ…).
             </p>
             <div className="progress" style={{ height: 14, display: "flex", gap: 3, background: "transparent" }} aria-hidden="true">

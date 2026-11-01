@@ -62,7 +62,7 @@ export function Sidebar() {
           <Upload size={18} aria-hidden="true" /> Tải sao kê
         </button>
       </div>
-      <div className="side-foot muted" style={{ fontSize: 12 }}>
+      <div className="side-foot muted" style={{ fontSize: "var(--fs-meta)" }}>
         <span>Tiền đi đâu, Mai kể {you} nghe.</span>
         <span>Dữ liệu lưu trong trình duyệt này.</span>
       </div>

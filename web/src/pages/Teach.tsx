@@ -81,7 +81,7 @@ export function Teach() {
         <div className="page-head"><h1>Dạy Mai một lần</h1></div>
         <div className="card pad-lg done-card">
           <Mascot mood="an-mung" size={180} className="bob" />
-          <h2 className="display" style={{ margin: 0, fontSize: 28 }}>Xong hết rồi nè!</h2>
+          <h2 className="display" style={{ margin: 0, fontSize: "var(--fs-display)" }}>Xong hết rồi nè!</h2>
           <p className="text-2" style={{ margin: 0, textAlign: "center", maxWidth: 420 }}>
             {done.length > 0 ? <>Hôm nay {you} dạy {me} {done.length} nhóm. </> : null}
             Giờ {me} tự xếp được <b>{stmt.length ? pct(auto, stmt.length) : "100%"}</b> giao dịch trên sao kê, nhờ {Object.keys(rules).length} quy tắc {you} đã dạy. Có cửa hàng mới thì {me} hỏi tiếp nha.
@@ -125,7 +125,7 @@ export function Teach() {
     <div className="page">
       <div className="page-head">
         <h1>Dạy Mai một lần</h1>
-        <span className="muted num" style={{ fontWeight: 600, fontSize: 14 }}>còn {groups.length} nhóm</span>
+        <span className="muted num" style={{ fontWeight: 600, fontSize: "var(--fs-body)" }}>còn {groups.length} nhóm</span>
       </div>
       <div className="tabs" role="tablist" aria-label="Nhóm cần dạy">
         <button className="tab" role="tab" aria-selected={activeTab === "debit"} onClick={() => { setTab("debit"); setSelected(null); }}>
@@ -138,7 +138,7 @@ export function Teach() {
           Đã xong <span className="tab-count">{done.length}</span>
         </button>
       </div>
-      <p className="text-2" style={{ margin: "-8px 0 0", fontSize: 14 }}>
+      <p className="text-2" style={{ margin: "-8px 0 0", fontSize: "var(--fs-body)" }}>
         Các khoản {me} chưa rõ hoặc mới đoán đại, trong cả {data.months.length} tháng, gom theo cửa hàng hay người nhận. Dạy một lần, {me} nhớ cho mọi tháng.
       </p>
       <div className="progress" role="progressbar" aria-label="Tiến độ phân loại"
@@ -188,17 +188,17 @@ export function Teach() {
           </div>
 
           <div className="card" style={{ background: "var(--surface-2)", boxShadow: "none" }}>
-            <div className="sub muted" style={{ fontSize: 13, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <div className="sub muted" style={{ fontSize: "var(--fs-meta)", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <SourceBadge source={t.source} />
               <span>{dateFull(t.time)}{t.has_time ? ` · ${timeOf(t.time)}` : ""}</span>
             </div>
-            <div style={{ fontWeight: 700, fontSize: 17, marginTop: 8 }}>{t.merchant}</div>
+            <div style={{ fontWeight: 700, fontSize: "var(--fs-body)", marginTop: 8 }}>{t.merchant}</div>
             {isPartyRule(group.keyword) && (
-              <div className="text-2" style={{ fontSize: 13 }}>{partyLabel(t.direction)}: {t.counterparty}{t.counterparty_bank ? ` · ${t.counterparty_bank}` : ""}</div>
+              <div className="text-2" style={{ fontSize: "var(--fs-meta)" }}>{partyLabel(t.direction)}: {t.counterparty}{t.counterparty_bank ? ` · ${t.counterparty_bank}` : ""}</div>
             )}
-            <div className="muted" style={{ fontSize: 13, overflowWrap: "anywhere" }}>{t.description}</div>
+            <div className="muted" style={{ fontSize: "var(--fs-meta)", overflowWrap: "anywhere" }}>{t.description}</div>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginTop: 4, flexWrap: "wrap" }}>
-              <span className="display num" style={{ fontSize: 30 }}>{vnd(t.amount)}</span>
+              <span className="display num" style={{ fontSize: "var(--fs-display)" }}>{vnd(t.amount)}</span>
               {group.items.length > 1 && (
                 <span className="chip accent">gặp {group.items.length} lần · tổng {vnd(group.total)}</span>
               )}
@@ -226,7 +226,7 @@ export function Teach() {
         <section className="card" aria-labelledby="queue-h">
           <div className="section-head" style={{ marginTop: 0 }}>
             <h2 id="queue-h">{activeTab === "credit" ? "Tiền vào" : "Khoản chi"} đang chờ {you} ({visible.length})</h2>
-            <span className="muted num" style={{ fontSize: 13 }}>{vnd(visible.reduce((a, g) => a + g.total, 0))}</span>
+            <span className="muted num" style={{ fontSize: "var(--fs-meta)" }}>{vnd(visible.reduce((a, g) => a + g.total, 0))}</span>
           </div>
           <div className="list">
             {visible.map((g) => (

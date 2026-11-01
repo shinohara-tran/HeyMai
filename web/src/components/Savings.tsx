@@ -110,7 +110,7 @@ function SavingsPanel() {
           <button className="link-btn small" onClick={() => setEditing(true)}><Pencil size={14} aria-hidden="true" /> Sửa mục tiêu</button>
         </div>
         {info.flow.length === 0 ? (
-          <p className="text-2" style={{ margin: 0, fontSize: 14 }}>Chưa có khoản nào. Gửi tiết kiệm trên sao kê từ {dateShort(savings.start)} trở đi {me} tự cộng vào đây.</p>
+          <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>Chưa có khoản nào. Gửi tiết kiệm trên sao kê từ {dateShort(savings.start)} trở đi {me} tự cộng vào đây.</p>
         ) : (
           <ul className="sv-list">
             {info.flow.slice(0, 6).map((f) => (

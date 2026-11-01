@@ -131,7 +131,7 @@ export function RuleBox({ keyword, setKeyword, general, setGeneral, description,
         </div>
       )}
       {general && party && (
-        <div className="hint" style={{ fontSize: 13, color: "var(--text-3)" }}>
+        <div className="hint" style={{ fontSize: "var(--fs-meta)", color: "var(--text-3)" }}>
           {Me} nhận ra theo cột {partyLabel(direction).toLowerCase()} trên sao kê, không theo nội dung chuyển khoản.
         </div>
       )}
@@ -198,8 +198,8 @@ export function TxDetail({ t, onClose }: { t: Transaction | null; onClose: () =>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <CategoryIcon code={t.category} size="lg" />
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: 17 }}>{txTitle(t, partners.get(t.id))}</div>
-              <div className={`display num amount ${t.category === "tu_chuyen" ? "internal" : t.direction === "credit" ? "in" : ""}`} style={{ fontSize: 30 }}>
+              <div style={{ fontWeight: 700, fontSize: "var(--fs-body)" }}>{txTitle(t, partners.get(t.id))}</div>
+              <div className={`display num amount ${t.category === "tu_chuyen" ? "internal" : t.direction === "credit" ? "in" : ""}`} style={{ fontSize: "var(--fs-display)" }}>
                 {signedVnd(t.amount, t.direction)}
               </div>
             </div>
@@ -215,7 +215,7 @@ export function TxDetail({ t, onClose }: { t: Transaction | null; onClose: () =>
           </dl>
           <div className="mascot-row">
             <MascotImg name="avatar" alt="" className="avatar sm" />
-            <div className="bubble tail-left" style={{ fontSize: 14 }}>
+            <div className="bubble tail-left" style={{ fontSize: "var(--fs-body)" }}>
               <b>Vì sao {me} xếp vậy?</b><br />{SOURCE_REASON[t.category_source](t.category_match, you, me)}
             </div>
           </div>

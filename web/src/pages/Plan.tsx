@@ -78,9 +78,9 @@ export function PlanPage() {
       <div className="reports-grid">
         {st && (
           <section className="card pad-lg" aria-labelledby="pm-h">
-            <h2 id="pm-h" className="muted" style={{ fontSize: 14, margin: 0, fontWeight: 600 }}>{monthLabel(st.monthKey)}</h2>
-            <div className="display num" style={{ fontSize: 36, lineHeight: 1.15 }}>{vnd(Math.max(0, st.leftMonth))}</div>
-            <div className="text-2" style={{ fontSize: 14 }}>
+            <h2 id="pm-h" className="muted" style={{ fontSize: "var(--fs-body)", margin: 0, fontWeight: 600 }}>{monthLabel(st.monthKey)}</h2>
+            <div className="display num" style={{ fontSize: "var(--fs-display)", lineHeight: 1.15 }}>{vnd(Math.max(0, st.leftMonth))}</div>
+            <div className="text-2" style={{ fontSize: "var(--fs-body)" }}>
               {st.leftMonth >= 0
                 ? <>còn để tiêu trong {st.daysLeft} ngày, mỗi ngày khoảng <b className="num">{vnd(Math.floor(st.leftMonth / st.daysLeft / 1000) * 1000)}</b></>
                 : <>đã tiêu lố <b className="num">{vnd(-st.leftMonth)}</b> so với kế hoạch</>}
@@ -105,7 +105,7 @@ export function PlanPage() {
         <section aria-labelledby="pc-h">
           <div className="section-head" style={{ marginTop: 0 }}>
             <h2 id="pc-h">Từng túi</h2>
-            <span className="muted" style={{ fontSize: 13 }}>đã chi / hạn mức</span>
+            <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>đã chi / hạn mức</span>
           </div>
           <BudgetRows onAdjust={setAdjust} />
           {st && st.allocated !== st.flexBudget && (
@@ -122,7 +122,7 @@ export function PlanPage() {
             <span className="num" style={{ fontWeight: 700 }}>{vnd(fixedTotal)}</span>
           </div>
           {plan.fixed.length === 0 ? (
-            <p className="text-2" style={{ margin: 0, fontSize: 14 }}>Chưa có khoản cố định nào.</p>
+            <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>Chưa có khoản cố định nào.</p>
           ) : (
             <div className="list">
               {plan.fixed.map((f) => (
@@ -144,12 +144,12 @@ export function PlanPage() {
               ))}
             </div>
           )}
-          {st && st.spentFixed > 0 && <p className="muted" style={{ fontSize: 13, margin: "8px 0 0" }}>Tháng này đã trả {vnd(st.spentFixed)} trong các mục cố định.</p>}
+          {st && st.spentFixed > 0 && <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: "8px 0 0" }}>Tháng này đã trả {vnd(st.spentFixed)} trong các mục cố định.</p>}
         </section>
 
         <section className="card" aria-labelledby="po-h">
-          <h2 id="po-h" style={{ fontSize: 18, margin: "0 0 8px" }}>Làm lại kế hoạch</h2>
-          <p className="text-2" style={{ fontSize: 14, margin: "0 0 12px" }}>
+          <h2 id="po-h" style={{ fontSize: "var(--fs-body)", margin: "0 0 8px" }}>Làm lại kế hoạch</h2>
+          <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: "0 0 12px" }}>
             Kế hoạch áp dụng cho mọi tháng. Tháng nào có thêm thu nhập thì {you} bấm “Có thêm thu nhập”, không cần sửa cả kế hoạch.
           </p>
           <div className="row-actions wrap">

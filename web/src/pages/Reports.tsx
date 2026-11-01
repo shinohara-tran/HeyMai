@@ -2,10 +2,10 @@ import { ArrowDown, ArrowUp, Minus, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
 import { DailyBars, Donut, MonthlyBars } from "../components/Charts";
-import { MonthRecap } from "../components/Recap";
+import { maiStories, MonthRecap } from "../components/Recap";
 import { RecurringSection } from "../components/Recurring";
 import { catName } from "../components/Tx";
-import { Empty, MonthPicker, Sheet } from "../components/ui";
+import { Empty, MaiSays, MonthPicker, Sheet } from "../components/ui";
 import { dateShort, monthLabel, monthName, pct, pctValue, vnd } from "../format";
 import { useStore } from "../store";
 
@@ -31,6 +31,7 @@ export function Reports() {
     .sort((a, b) => (cur.by_category[b] ?? 0) - (cur.by_category[a] ?? 0));
   const maxCat = Math.max(...Object.values(cur.by_category), 1);
   const peakDay = cur.daily.indexOf(Math.max(...cur.daily));
+  const stories = maiStories(cur, prev, data.recurring, (c) => catName(data.taxonomy, c));
 
   const slices = [
     { key: "essential", label: "Thiết yếu", value: cur.essential, color: "var(--viz-essential)" },
@@ -52,11 +53,20 @@ export function Reports() {
       </Sheet>
 
       <div className="reports-grid">
+        {stories.length > 0 && (
+          <section className="card pad-lg span-2" aria-labelledby="mai-h">
+            <h2 id="mai-h" className="sr-only">Mai để ý thấy</h2>
+            <MaiSays mood="huong-dan" size={76}>
+              {stories[0]}
+              {stories.slice(1).map((s) => <span key={s} style={{ display: "block", marginTop: 6, fontSize: "var(--fs-meta)" }}>{s}</span>)}
+            </MaiSays>
+          </section>
+        )}
         <section className="card pad-lg" aria-labelledby="sum-h">
-          <h2 id="sum-h" className="muted" style={{ fontSize: 14, margin: 0, fontWeight: 600 }}>Tổng chi tiêu {monthLabel(cur.month).toLowerCase()}</h2>
-          <div className="display num" style={{ fontSize: 40, lineHeight: 1.15 }}>{vnd(cur.spending)}</div>
+          <h2 id="sum-h" className="muted" style={{ fontSize: "var(--fs-body)", margin: 0, fontWeight: 600 }}>Tổng chi tiêu {monthLabel(cur.month).toLowerCase()}</h2>
+          <div className="display num" style={{ fontSize: "var(--fs-display)", lineHeight: 1.15 }}>{vnd(cur.spending)}</div>
           {delta !== null && prev && (
-            <div className="text-2" style={{ fontSize: 14, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <div className="text-2" style={{ fontSize: "var(--fs-body)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
               <span className={`chip ${delta <= 0 ? "success" : "warning"}`}>
                 {delta <= 0 ? <ArrowDown size={14} aria-hidden="true" /> : <ArrowUp size={14} aria-hidden="true" />}
                 {delta <= 0 ? "Giảm" : "Tăng"} {pctValue(Math.abs(delta))}
@@ -78,7 +88,7 @@ export function Reports() {
         </section>
 
         <section className="card pad-lg" aria-labelledby="split-h">
-          <h2 id="split-h" style={{ fontSize: 18, margin: "0 0 12px" }}>Thiết yếu hay tuỳ ý?</h2>
+          <h2 id="split-h" style={{ fontSize: "var(--fs-body)", margin: "0 0 12px" }}>Thiết yếu hay tuỳ ý?</h2>
           <div className="donut-wrap">
             <Donut slices={slices} centerLabel="Tổng chi" />
             <div className="legend">
@@ -90,7 +100,7 @@ export function Reports() {
                   <span className="lp num">{pct(s.value, cur.spending)}</span>
                 </div>
               ))}
-              <p className="muted" style={{ fontSize: 12, margin: 0 }}>Khác: khoản chưa rõ và tiền chuyển cho người khác.</p>
+              <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: 0 }}>Khác: khoản chưa rõ và tiền chuyển cho người khác.</p>
             </div>
           </div>
         </section>
@@ -98,7 +108,7 @@ export function Reports() {
         <section className="card pad-lg span-2" aria-labelledby="daily-h2">
           <div className="section-head" style={{ marginTop: 0 }}>
             <h2 id="daily-h2">Chi theo ngày</h2>
-            <span className="muted" style={{ fontSize: 13 }}>
+            <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>
               Trung bình {vnd(cur.spending / cur.days)}/ngày · nhiều nhất ngày {peakDay + 1}
             </span>
           </div>
@@ -108,7 +118,7 @@ export function Reports() {
         <section className="card pad-lg span-2" aria-labelledby="trend-h">
           <div className="section-head" style={{ marginTop: 0 }}>
             <h2 id="trend-h">12 tháng</h2>
-            <span className="muted" style={{ fontSize: 13 }}>Chạm vào cột để xem tháng đó</span>
+            <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>Chạm vào cột để xem tháng đó</span>
           </div>
           <MonthlyBars months={months} selected={cur.month} onSelect={setMonth} />
         </section>
@@ -116,7 +126,7 @@ export function Reports() {
         <section className="card pad-lg span-2" aria-labelledby="bycat-h">
           <div className="section-head" style={{ marginTop: 0 }}>
             <h2 id="bycat-h">Theo danh mục</h2>
-            {comparable && prev && <span className="muted" style={{ fontSize: 13 }}>So với {monthName(prev.month)}</span>}
+            {comparable && prev && <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>So với {monthName(prev.month)}</span>}
           </div>
           <div>
             {codes.map((code) => {
@@ -141,7 +151,7 @@ export function Reports() {
             })}
           </div>
           {comparable && (
-            <p className="muted" style={{ fontSize: 12, marginBottom: 0 }}>
+            <p className="muted" style={{ fontSize: "var(--fs-meta)", marginBottom: 0 }}>
               Mũi tên lên là {you} chi nhiều hơn tháng trước, mũi tên xuống là chi ít hơn.
             </p>
           )}

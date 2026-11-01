@@ -43,7 +43,7 @@ function RecurringRow({ s }: { s: RecurringSeries }) {
       </span>
       <span className="right-col">
         <span className={`amount num${s.direction === "credit" ? " in" : ""}`}>{variable ? "~" : ""}{vnd(s.amount)}</span>
-        <span className="muted" style={{ fontSize: 12, fontWeight: 700 }}>{s.count} lần</span>
+        <span className="muted" style={{ fontSize: "var(--fs-meta)", fontWeight: 700 }}>{s.count} lần</span>
       </span>
     </div>
   );
@@ -60,15 +60,15 @@ export function RecurringSection() {
     <section className="card pad-lg span-2" id="dinh-ky" aria-labelledby="rec-h">
       <div className="section-head" style={{ marginTop: 0 }}>
         <h2 id="rec-h">Khoản định kỳ</h2>
-        {recurring.length > 0 && <span className="muted" style={{ fontSize: 13 }}>{me} tự tìm từ sao kê</span>}
+        {recurring.length > 0 && <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>{me} tự tìm từ sao kê</span>}
       </div>
       {recurring.length === 0 ? (
-        <p className="text-2" style={{ fontSize: 14, margin: 0 }}>
+        <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: 0 }}>
           {Me} chưa thấy khoản nào lặp lại đều đặn. Một khoản cần xuất hiện ít nhất 3 lần (ví dụ 3 tháng liền) thì {me} mới dám nói là định kỳ.
         </p>
       ) : (
         <>
-          <p className="text-2" style={{ fontSize: 14, margin: "0 0 4px" }}>
+          <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: "0 0 4px" }}>
             Mỗi tháng có khoảng <b className="num">{vnd(totals.out)}</b> tự động đi vào hoá đơn và dịch vụ
             {totals.income > 0 && <>, bằng <b>{pct(totals.out, totals.income)}</b> thu nhập đều đặn của {you}</>}.
             {totals.saving > 0 && <> Ngoài ra {you} để dành đều <b className="num">{vnd(totals.saving)}</b> mỗi tháng.</>}
@@ -83,7 +83,7 @@ export function RecurringSection() {
               </div>
             );
           })}
-          <p className="muted" style={{ fontSize: 12, margin: "12px 0 0" }}>
+          <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: "12px 0 0" }}>
             Khoản có dấu ~ là khoản lên xuống mỗi tháng (như tiền điện): {me} đoán theo 3 lần gần nhất và không báo đổi giá cho mấy khoản này.
             {" "}{You} thấy khoản nào không đúng thì cứ bỏ qua, {me} chỉ dùng để gợi ý khi lập kế hoạch.
           </p>
@@ -103,7 +103,7 @@ export function UpcomingCard({ style }: { style?: React.CSSProperties }) {
     <section className="card" aria-labelledby="up-h" style={style}>
       <div className="section-head" style={{ marginTop: 0 }}>
         <h2 id="up-h">Sắp trừ tiền</h2>
-        <span className="muted num" style={{ fontSize: 13, fontWeight: 800 }}>{vnd(total)}</span>
+        <span className="muted num" style={{ fontSize: "var(--fs-meta)", fontWeight: 800 }}>{vnd(total)}</span>
       </div>
       <div className="list">
         {items.map(({ s, due, inDays }) => (
