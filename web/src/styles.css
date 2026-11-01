@@ -993,6 +993,23 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
   --field: #3B1F31; --field-bg-solid: #3B1F31;
   --field-num: #FFC2D6; --field-sub: #F3C6D6; --field-tail: #D9A3B8; --field-chip: #55304A;
 }
+/* Màu riêng của từng tab (Túi tiền tím Mai, Giao dịch tím nhạt, Báo cáo mực) */
+.pagetop.tone-tim, .pagetop.tone-oai, .pagetop.tone-muc { --field-shadow: none; }
+.pagetop.tone-tim {
+  --field: #6D4BE5; --field-bg-solid: #6D4BE5;
+  --field-ink: #FFF7E7; --field-num: #FFF7E7; --field-sub: #FFF7E7; --field-tail: #FFD13F; --field-chip: #5A3BCF;
+}
+.pagetop.tone-oai {
+  --field: #E6DEFF; --field-bg-solid: #E6DEFF;
+  --field-ink: var(--ink); --field-num: var(--ink); --field-sub: #3E2896; --field-tail: #5B3FD0; --field-chip: #F4F0FF;
+}
+.pagetop.tone-muc {
+  --field: #251C3B; --field-bg-solid: #251C3B;
+  --field-ink: #FFF7E7; --field-num: #FFD13F; --field-sub: #E6D9BF; --field-tail: #E8C766; --field-chip: #3A2E52;
+}
+[data-theme="dark"] .pagetop.tone-tim { --field: #3B2C7E; --field-bg-solid: #3B2C7E; --field-chip: #4A3A92; }
+[data-theme="dark"] .pagetop.tone-oai { --field: #2C2650; --field-bg-solid: #2C2650; --field-ink: #FFF7E7; --field-num: #E9E1FF; --field-sub: #CDBFFF; --field-tail: #B9A8FF; --field-chip: #3A3266; }
+[data-theme="dark"] .pagetop.tone-muc { --field: #0F0A18; --field-bg-solid: #0F0A18; --field-chip: #241C36; }
 .field-body { display: flex; flex-direction: column; }
 .field-body .hero-label { margin-top: var(--s3); font-size: var(--fs-body); font-weight: 700; color: var(--field-sub); line-height: 1.4; }
 .field-body .big-money { margin-top: 6px; color: var(--field-num); }
@@ -1061,6 +1078,7 @@ button.week-branch:hover .wf:not(.is-future) svg { transform: translateY(-1px); 
   background: var(--surface); color: var(--text); box-shadow: var(--shadow-card);
 }
 .month-step.on-field { background: var(--field-chip); color: var(--field-ink); box-shadow: none; }
+.field-row .btn-secondary { --btn-bg: var(--field-chip); --btn-fg: var(--field-ink); --btn-border: var(--field-chip); }
 .ms-arrow { width: 44px; height: 44px; border: none; border-radius: 50%; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; }
 .ms-arrow:disabled { opacity: 0.32; cursor: not-allowed; }
 .ms-label { height: 44px; padding: 0 2px; border: none; background: transparent; color: inherit; font-weight: 800; font-size: var(--fs-body); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }

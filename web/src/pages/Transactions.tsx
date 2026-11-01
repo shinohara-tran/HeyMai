@@ -96,7 +96,7 @@ export function Transactions() {
 
   return (
     <div className="page tx-page">
-      <PageTop title="Giao dịch" sub={view === "all" ? "Mọi ví" : SOURCE_NAME[view]}>
+      <PageTop tone="oai" title="Giao dịch" sub={view === "all" ? "Mọi ví" : SOURCE_NAME[view]}>
         <div className="field-row">
           <h1 className="field-title">Giao dịch</h1>
           <MonthPicker onField />

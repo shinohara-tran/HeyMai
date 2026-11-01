@@ -1,7 +1,7 @@
 /* Thanh trên cùng (B+): một nút đổi cả hồ sơ lẫn ví đang xem, chuỗi chốt sổ, chuông gom việc đang chờ.
    Trên máy tính: tiêu đề trang bên trái, ô tìm giao dịch + chuỗi + chuông bên phải (nút đổi hồ sơ nằm ở thanh bên). */
 import { ArrowLeftRight, Bell, CalendarCheck, ChevronDown, ChevronRight, CircleAlert, FileUp, LayoutGrid, Moon, Pencil, Plus, Search, Settings, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { dateFull, dateShort, isoDay, monthKeyOf, monthName, pct, SOURCE_NAME, vnd, vndShort } from "../format";
 import { createProfile, readRegistry, renameProfile, switchProfile, type ProfileInfo } from "../persist";
 import { recentChanges } from "../recurring";
@@ -306,11 +306,23 @@ export function TopBar({ title, sub }: { title?: ReactNode; sub?: ReactNode }) {
   );
 }
 
-/** Đầu trang có khối màu (Hôm nay, Giao dịch): thanh trên nằm trong khối, nội dung khối bên dưới.
- *  ``tone``: "sun" (vàng, mặc định) hoặc "over" (hồng: lỡ tiêu quá). */
-export function PageTop({ title, sub, tone = "sun", children }: { title?: ReactNode; sub?: ReactNode; tone?: "sun" | "over"; children: ReactNode }) {
+/** Đầu trang có khối màu: thanh trên nằm trong khối, nội dung khối bên dưới. Mỗi tab một màu:
+ *  "sun" vàng (Hôm nay), "tim" tím Mai (Túi tiền), "oai" tím nhạt (Giao dịch), "muc" mực (Báo cáo).
+ *  "over" hồng chỉ dành cho lỡ tiêu quá, không dùng làm màu tab. */
+export function PageTop({ title, sub, tone = "sun", children }: { title?: ReactNode; sub?: ReactNode; tone?: "sun" | "over" | "tim" | "oai" | "muc"; children: ReactNode }) {
+  const { resolvedTheme } = useStore();
+  const ref = useRef<HTMLElement>(null);
+  // Thanh trạng thái điện thoại cùng màu khối (khối có thể hiện sau lúc App đặt màu, hoặc đổi sang hồng khi lỡ tiêu quá)
+  useEffect(() => {
+    // đợi một khung hình: store đặt data-theme trên <html> sau effect này
+    const id = requestAnimationFrame(() => {
+      const c = ref.current && getComputedStyle(ref.current).getPropertyValue("--field-bg-solid").trim();
+      if (c) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", c);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [tone, resolvedTheme]);
   return (
-    <header className={`pagetop tone-${tone}`}>
+    <header ref={ref} className={`pagetop tone-${tone}`}>
       <TopBar title={title} sub={sub} />
       <div className="field-body">{children}</div>
     </header>

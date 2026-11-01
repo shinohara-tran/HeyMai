@@ -5,7 +5,8 @@ import { BudgetRows, ExtraIncome, OverOptions } from "../components/Checkin";
 import { PlanWizard } from "../components/PlanWizard";
 import { ChangeChip } from "../components/Recurring";
 import { catName } from "../components/Tx";
-import { MaiSays, SampleBanner, Sheet } from "../components/ui";
+import { PageTop, TopBar } from "../components/TopBar";
+import { BigMoney, MaiSays, SampleBanner, Sheet } from "../components/ui";
 import { dateShort, monthLabel, pct, vnd } from "../format";
 import { emptyPlan, suggestPlan } from "../planMath";
 import { recentChanges } from "../recurring";
@@ -25,6 +26,7 @@ export function PlanPage() {
   if (editing) {
     return (
       <div className="page narrow">
+        <TopBar />
         <div className="page-head"><h1>{plan ? "Sửa túi tiền" : "Chia tiền vào túi"}</h1></div>
         <PlanWizard initial={editing} onCancel={() => setEditing(null)}
           onDone={(p) => {
@@ -39,6 +41,7 @@ export function PlanPage() {
   if (!plan) {
     return (
       <div className="page narrow">
+        <TopBar />
         <div className="page-head"><h1>Túi tiền</h1></div>
         <SampleBanner />
         <div className="card pad-lg stack">
@@ -68,23 +71,24 @@ export function PlanPage() {
   const changed = new Map(recentChanges(data.recurring, today).map((x) => [x.s.id, x.c]));
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1>Túi tiền</h1>
-        <button className="btn btn-secondary btn-sm" onClick={() => setEditing(plan)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
-      </div>
+    <div className="page tx-page">
+      <PageTop tone={st && st.leftMonth < 0 ? "over" : "tim"} title="Túi tiền" sub={st ? monthLabel(st.monthKey) : undefined}>
+        <div className="field-row">
+          <h1 className="field-title">Túi tiền</h1>
+          <button className="btn btn-secondary btn-sm" onClick={() => setEditing(plan)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
+        </div>
+        {st && <>
+          <div className="hero-label">{st.leftMonth >= 0 ? `Còn để tiêu ${monthLabel(st.monthKey).toLowerCase()}` : "Đã tiêu lố so với kế hoạch"}</div>
+          <BigMoney value={Math.abs(st.leftMonth)} size={64} />
+          {st.leftMonth >= 0 && <p className="hero-cap">trong {st.daysLeft} ngày, mỗi ngày khoảng {vnd(Math.floor(st.leftMonth / st.daysLeft / 1000) * 1000)}</p>}
+        </>}
+      </PageTop>
       <SampleBanner />
 
       <div className="reports-grid">
         {st && (
           <section className="card pad-lg" aria-labelledby="pm-h">
-            <h2 id="pm-h" className="muted" style={{ fontSize: "var(--fs-body)", margin: 0, fontWeight: 600 }}>{monthLabel(st.monthKey)}</h2>
-            <div className="display num" style={{ fontSize: "var(--fs-display)", lineHeight: 1.15 }}>{vnd(Math.max(0, st.leftMonth))}</div>
-            <div className="text-2" style={{ fontSize: "var(--fs-body)" }}>
-              {st.leftMonth >= 0
-                ? <>còn để tiêu trong {st.daysLeft} ngày, mỗi ngày khoảng <b className="num">{vnd(Math.floor(st.leftMonth / st.daysLeft / 1000) * 1000)}</b></>
-                : <>đã tiêu lố <b className="num">{vnd(-st.leftMonth)}</b> so với kế hoạch</>}
-            </div>
+            <h2 id="pm-h" style={{ margin: 0 }}>Tiền linh hoạt tháng này</h2>
             <div className="progress big-progress" style={{ margin: "12px 0" }} aria-hidden="true">
               <span style={{ width: pct(Math.min(st.spentFlex, st.flexBudget), st.flexBudget || 1), background: st.leftMonth < 0 ? "var(--danger)" : undefined }} />
             </div>

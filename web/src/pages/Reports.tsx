@@ -1,11 +1,12 @@
-import { ArrowDown, ArrowUp, Minus, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
 import { DailyBars, Donut, MonthlyBars } from "../components/Charts";
 import { maiStories, MonthRecap } from "../components/Recap";
 import { RecurringSection } from "../components/Recurring";
 import { catName } from "../components/Tx";
-import { Empty, MaiSays, MonthPicker, Sheet } from "../components/ui";
+import { PageTop, TopBar } from "../components/TopBar";
+import { BigMoney, Empty, MaiSays, MonthPicker, Sheet } from "../components/ui";
 import { dateShort, monthLabel, monthName, pct, pctValue, vnd } from "../format";
 import { useStore } from "../store";
 
@@ -19,6 +20,7 @@ export function Reports() {
   if (!cur) {
     return (
       <div className="page">
+        <TopBar />
         <div className="page-head"><h1>Báo cáo</h1></div>
         <div className="card"><Empty mood="tam-biet" title="Chưa có gì để báo cáo">{`Khi có giao dịch (ghi tay hoặc từ sao kê), ${me} tổng hợp theo tháng ở đây cho ${you}.`}</Empty></div>
       </div>
@@ -40,14 +42,19 @@ export function Reports() {
   ];
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1>Báo cáo</h1>
-        <div className="row-actions">
-          <button className="btn btn-secondary btn-sm btn-tight" onClick={() => setRecap(cur.month)}><Sparkles size={16} aria-hidden="true" /> Tổng kết</button>
-          <MonthPicker />
+    <div className="page tx-page">
+      <PageTop tone="muc" title="Báo cáo" sub={monthLabel(cur.month)}>
+        <div className="field-row">
+          <h1 className="field-title">Báo cáo</h1>
+          <MonthPicker onField />
         </div>
-      </div>
+        <div className="hero-label">Tổng chi tiêu {monthLabel(cur.month).toLowerCase()}</div>
+        <BigMoney value={cur.spending} size={64} />
+        <p className="hero-cap">
+          {delta !== null && prev ? <>{delta <= 0 ? "Giảm" : "Tăng"} {pctValue(Math.abs(delta))} so với {monthName(prev.month)} · </> : null}
+          <button className="link-inline" onClick={() => setRecap(cur.month)}>Xem tổng kết tháng</button>
+        </p>
+      </PageTop>
       <Sheet open={recap !== null} onClose={() => setRecap(null)} title={`Tổng kết tháng ${Number((recap ?? cur.month).slice(5))}`}>
         {recap && <MonthRecap month={recap} />}
       </Sheet>
@@ -63,17 +70,7 @@ export function Reports() {
           </section>
         )}
         <section className="card pad-lg" aria-labelledby="sum-h">
-          <h2 id="sum-h" className="muted" style={{ fontSize: "var(--fs-body)", margin: 0, fontWeight: 600 }}>Tổng chi tiêu {monthLabel(cur.month).toLowerCase()}</h2>
-          <div className="display num" style={{ fontSize: "var(--fs-display)", lineHeight: 1.15 }}>{vnd(cur.spending)}</div>
-          {delta !== null && prev && (
-            <div className="text-2" style={{ fontSize: "var(--fs-body)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-              <span className={`chip ${delta <= 0 ? "success" : "warning"}`}>
-                {delta <= 0 ? <ArrowDown size={14} aria-hidden="true" /> : <ArrowUp size={14} aria-hidden="true" />}
-                {delta <= 0 ? "Giảm" : "Tăng"} {pctValue(Math.abs(delta))}
-              </span>
-              so với {monthName(prev.month)} ({vnd(prev.spending)})
-            </div>
-          )}
+          <h2 id="sum-h" style={{ margin: 0 }}>Tiền vào và ra</h2>
           {cur.partial && (
             <div className="chip warning" style={{ marginTop: 4 }}>
               Sao kê chỉ có {dateShort(cur.covered_from)}–{dateShort(cur.covered_to)}, chưa đủ cả tháng

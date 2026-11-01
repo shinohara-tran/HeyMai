@@ -51,14 +51,14 @@ function Page() {
   }
 }
 
-const FIELD_ROUTES = ["tong-quan", "giao-dich"];
+const FIELD_ROUTES = ["tong-quan", "giao-dich", "ke-hoach", "bao-cao"];
 
 function Shell() {
   const { loading, data, settings, route, resolvedTheme } = useStore();
   // Thanh trạng thái điện thoại cùng màu với đầu trang: khối màu ở Hôm nay / Giao dịch, nền kem ở trang khác.
   useEffect(() => {
-    const field = data && FIELD_ROUTES.includes(route);
-    const color = field ? (resolvedTheme === "dark" ? "#3B2C55" : "#FFE27A") : getComputedStyle(document.body).backgroundColor;
+    const top = document.querySelector(".pagetop");
+    const color = (top && getComputedStyle(top).getPropertyValue("--field-bg-solid").trim()) || getComputedStyle(document.body).backgroundColor;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
   }, [route, resolvedTheme, data]);
   // Chưa làm quen (và không xem dữ liệu mẫu): chỉ có màn hình chào và các bước làm quen.
