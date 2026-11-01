@@ -2,6 +2,8 @@
 
 # HeyMai · Phân tích hành vi tài chính cá nhân từ sao kê ngân hàng Việt Nam
 
+**Dùng thử ngay trên trình duyệt (dữ liệu mẫu, không cần cài):** https://shinohara-tran.github.io/HeyMai/
+
 *Tiền đi đâu, Mai kể anh nghe.* Mã nguồn dùng tên gói `vnfin` (xử lý dữ liệu) và `vnfin_api` (máy chủ web); HeyMai là tên app người dùng thấy.
 
 Đọc sao kê của nhiều ngân hàng, ví điện tử về một bảng giao dịch chung, loại tiền tự chuyển giữa các ví, phân loại chi tiêu, tự tìm các khoản định kỳ (tiền nhà, trả góp, Netflix…) và báo khi dịch vụ đổi giá; rồi giúp người dùng lập kế hoạch tháng và mỗi ngày biết mình **còn tiêu được bao nhiêu**.
@@ -45,7 +47,7 @@ Quyết định thiết kế: [`docs/decisions/06-hanh-trinh.md`](docs/decisions
 | Dự báo dòng tiền | | |
 | Kiểm tra tự động | ✅ CI GitHub Actions | 232 test Python · 107 phép kiểm tra web, gồm so khớp `summary.ts` với `summary.py` cả 12 tháng dữ liệu mẫu · 34 bước luồng giao diện, chuyển động và tính năng mới bằng Playwright (`scripts/e2e_flows.py`) + 7 bước trên bản demo tĩnh · chặn nếu sao kê thật lọt lên Git |
 | Chuyển động | ✅ Đợt 2 | Mai chớp mắt, nhép miệng, nảy / cúi theo tâm trạng; đạo cụ động; số "còn tiêu được" lăn; chuyển trang; hộp thoại trượt và vuốt để đóng; mưa cánh mai ở mốc chuỗi; không thư viện, tôn trọng "giảm chuyển động", mọi chuyển động tự chạy dưới 5 giây ([quyết định](docs/decisions/13-chuyen-dong.md), [tìm hiểu](docs/nghien-cuu/chuyen-dong.md)) |
-| Bản demo tĩnh | ✅ Sẵn sàng | chạy hoàn toàn trên trình duyệt với dữ liệu mẫu, tự đưa lên GitHub Pages mỗi lần đẩy code ([quyết định](docs/decisions/12-demo-mascot-du-lieu-that.md)) |
+| Bản demo tĩnh | ✅ [Mở demo](https://shinohara-tran.github.io/HeyMai/) | chạy hoàn toàn trên trình duyệt với dữ liệu mẫu, tự đưa lên GitHub Pages mỗi lần đẩy code ([quyết định](docs/decisions/12-demo-mascot-du-lieu-that.md)) |
 | Đo trên dữ liệu thật | ✅ 4 người, 303 dòng chính chủ gán nhãn | BIDV ×2, MB, Techcombank; đọc 330/330 giao dịch, số dư khớp từng dòng. **Luật từ khoá trên người chưa dùng để chỉnh** (2 người): 7% → 9% và 2% đúng theo số giao dịch. Cả 4 người với luật hiện tại: 16,8% (mô phỏng: 77,5%). Lý do: sao kê thật phần lớn là chuyển khoản / quét QR vào tài khoản cá nhân của người bán, chữ không nói món gì. **Giả lập đã dạy theo người nhận: 46,5% theo giao dịch, 55,7% theo tiền**, nên app chủ động hỏi người nhận lặp lại ngay ở Hôm nay. 30% nhãn là tiền vào được gán mục chi ("mẹ gửi tiền nhà" → Nhà ở): người dùng nghĩ theo "tiền này để làm gì". Cách đo: [`scripts/du_lieu_that.py`](scripts/du_lieu_that.py) ([quyết định](docs/decisions/14-du-lieu-that-vi-tiet-kiem.md)) |
 | Ví tiết kiệm, hướng dẫn lần đầu, xưng hô | ✅ Đợt 3 | chậu mai ở thanh trên lớn theo tiền để dành (héo khi rút ra, rũ khi tiêu lố, trổ bông khi đủ); Mai chỉ từng chỗ ở lần đầu mở mỗi trang; xưng hô mặc định bạn – mình, có cô / chú / bác / ông / bà – cháu và tự đặt; khoản cố định điền sẵn; ô chọn, lịch, giờ tự vẽ thay ô của trình duyệt ([quyết định](docs/decisions/14-du-lieu-that-vi-tiet-kiem.md)) |
 
