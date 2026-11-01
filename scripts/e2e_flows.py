@@ -163,7 +163,7 @@ async def main():
         # 5. tổng kết tháng
         await pg.locator(".nav-item", has_text="Báo cáo").click()
         await pg.wait_for_timeout(400)
-        await pg.get_by_role("button", name="Tổng kết").click()
+        await pg.get_by_role("button", name="Xem tổng kết tháng").click()
         await pg.wait_for_timeout(400)
         check(await pg.locator(".recap").count() == 1, "mở tổng kết tháng")
         async with pg.expect_download() as dl:
