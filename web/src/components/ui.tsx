@@ -384,10 +384,15 @@ export function SampleBanner() {
 }
 
 /** Mai nói: linh vật + bong bóng thoại */
-export function MaiSays({ mood, size = 96, children, className = "" }: { mood: Mood; size?: number; children: ReactNode; className?: string }) {
+/** Cảnh Mai vẽ cả thân (Alice): "canh-kinh-lup", "canh-hoa-don", "canh-tung-giay". Ảnh tĩnh, trang trí cạnh lời Mai. */
+export function MaiScene({ name, size = 120 }: { name: string; size?: number }) {
+  return <img className="mai-scene" src={`${import.meta.env.BASE_URL}mascot/${name}.png`} width={Math.round(size * 0.91)} height={size} alt="" aria-hidden="true" draggable={false} loading="lazy" />;
+}
+
+export function MaiSays({ mood, size = 96, scene, children, className = "" }: { mood: Mood; size?: number; scene?: string; children: ReactNode; className?: string }) {
   return (
     <div className={`mascot-row mai-says ${className}`}>
-      <Mascot mood={mood} size={size} />
+      {scene ? <MaiScene name={scene} size={Math.round(size * 1.35)} /> : <Mascot mood={mood} size={size} />}
       <div className="bubble tail-left" style={{ flex: 1 }}>{children}</div>
     </div>
   );

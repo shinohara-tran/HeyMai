@@ -47,6 +47,7 @@ python scripts/export_sample.py     # ghi lại file mẫu cho npm test sau khi 
 cd web; npm run build:demo          # bản demo tĩnh (web/dist-demo), GitHub Pages tự build khi đẩy lên main
 python scripts/du_lieu_that.py che|gan-nhan|cham ...   # đo trên sao kê thật của bạn bè, xem data/private/README.md
 python scripts/build_mascot.py <thư mục ảnh gốc>     # dựng lại ảnh Mai (cần pip install pillow)
+python scripts/build_icons.py <thư mục icon của Alice>  # dựng lại web/src/categoryIcons.ts từ 23 file SVG
 cd web; npm run build               # chỉ cần khi sửa giao diện
 ```
 

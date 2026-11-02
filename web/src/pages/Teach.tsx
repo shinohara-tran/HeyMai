@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
 import { catName, CategoryGrid, isPartyRule, partyLabel, RuleBox } from "../components/Tx";
-import { Empty, Mascot, SourceBadge } from "../components/ui";
+import { Empty, MaiScene, Mascot, SourceBadge } from "../components/ui";
 import { dateFull, dateShort, pct, timeOf, vnd } from "../format";
 import { useStore } from "../store";
 import type { Transaction } from "../types";
@@ -178,7 +178,7 @@ export function Teach() {
       <div className="teach-layout">
         <div className="card pad-lg teach-card">
           <div className="mascot-row" style={{ alignItems: "center" }}>
-            <Mascot mood={group.guess ? "tim-thay" : "huong-dan"} size={96} />
+            {group.guess ? <Mascot mood="tim-thay" size={96} /> : <MaiScene name="canh-kinh-lup" size={130} />}
             <div className="bubble tail-left" style={{ flex: 1 }}>
               {group.guess ? (
                 <>{Me} thấy {you} {t.direction === "debit" ? "chuyển cho" : "nhận từ"} <b>{t.merchant}</b>

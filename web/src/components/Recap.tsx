@@ -168,7 +168,7 @@ export function MonthRecap({ month }: { month: string }) {
 
   return (
     <div className="recap">
-      <MaiSays mood={under ? "like" : "huong-dan"} size={76}>{say}</MaiSays>
+      <MaiSays mood={under ? "like" : "huong-dan"} size={76} scene={under ? "canh-tung-giay" : undefined}>{say}</MaiSays>
       {stories.length > 0 && (
         <div>
           <h3 className="mini-h">Mai để ý thấy</h3>

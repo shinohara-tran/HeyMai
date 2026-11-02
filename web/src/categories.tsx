@@ -4,7 +4,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-type Tone = "violet" | "pink" | "orange" | "amber" | "teal" | "blue" | "gray";
+import { CATEGORY_ICONS } from "./categoryIcons";
+
+type Tone ="violet" | "pink" | "orange" | "amber" | "teal" | "blue" | "gray";
 
 /** Biểu tượng + tông màu cho từng danh mục. Màu chỉ để nhận diện nhanh, tên danh mục luôn hiện kèm. */
 export const CATEGORY_LOOK: Record<string, { icon: LucideIcon; tone: Tone }> = {
@@ -42,9 +44,13 @@ export const lookOf = (code: string) => CATEGORY_LOOK[code] ?? (code.startsWith(
 
 export function CategoryIcon({ code, size = "md" }: { code: string; size?: "md" | "lg" }) {
   const { icon: Icon, tone } = lookOf(code);
+  const px = size === "lg" ? 28 : 24;
+  const drawn = CATEGORY_ICONS[code];   // bộ icon Alice vẽ; mục người dùng tự thêm vẫn dùng icon lucide
   return (
     <span className={`icon-tile tone-${tone}${size === "lg" ? " lg" : ""}`} aria-hidden="true">
-      <Icon size={size === "lg" ? 24 : 20} strokeWidth={2} />
+      {drawn
+        ? <svg width={px} height={px} viewBox="0 0 24 24" fill="none" dangerouslySetInnerHTML={{ __html: drawn }} />
+        : <Icon size={px - 4} strokeWidth={2} />}
     </span>
   );
 }

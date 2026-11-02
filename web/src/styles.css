@@ -384,6 +384,7 @@ input[type="date"] {
 .bubble b { font-weight: 700; }
 .mascot-row { display: flex; align-items: flex-end; gap: var(--s3); }
 .mai-says .bubble { flex: 1; border-radius: 14px 14px 14px 4px; }
+.mai-scene { flex: none; object-fit: contain; }
 .avatar { width: 44px; height: 44px; border-radius: 50%; flex: none; object-fit: cover; background: #FFE29A; box-shadow: 0 0 0 3px var(--surface); }
 .avatar.sm { width: 36px; height: 36px; }
 /* Tự chạy quá 5 giây cạnh nội dung khác thì phải dừng được (WCAG 2.2.2): chỉ nhún 2 lần; đang tải mới nhún liên tục. */
@@ -392,6 +393,7 @@ input[type="date"] {
 @keyframes bob { 50% { transform: translateY(-6px); } }
 @media (max-width: 420px) {
   .mai-says .mascot { width: 76px !important; height: 76px !important; }
+  .mai-says .mai-scene { width: auto; height: 104px; }
 }
 
 /* cành mai trang trí (vẽ bằng SVG, đổi màu theo chế độ) */
