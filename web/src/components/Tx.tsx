@@ -5,7 +5,7 @@ import { dateFull, dateShort, signedVnd, SOURCE_NAME, timeOf, vnd } from "../for
 import { useStore } from "../store";
 import { normalize } from "../text";
 import type { Category, Transaction } from "../types";
-import { MascotImg, Sheet, SourceBadge } from "./ui";
+import { afterSheetClose, MascotImg, Sheet, SourceBadge } from "./ui";
 
 export const catName = (taxonomy: Category[], code: string) => taxonomy.find((c) => c.code === code)?.name ?? code;
 
@@ -223,10 +223,10 @@ export function TxDetail({ t, onClose }: { t: Transaction | null; onClose: () =>
             <button className="btn btn-primary" onClick={() => {
               const e = entries.find((x) => `MANUAL:${x.id}` === t.id);
               close();
-              if (e) openQuickAdd(e);
+              if (e) afterSheetClose(() => openQuickAdd(e));
             }}>Sửa khoản ghi tay</button>
           ) : t.category === "tu_chuyen" && t.transfer_id ? (
-            <button className="btn btn-secondary" onClick={() => { close(); navigate("chuyen-vi"); }}>Xem cặp tự chuyển</button>
+            <button className="btn btn-secondary" onClick={() => { close(); afterSheetClose(() => navigate("chuyen-vi")); }}>Xem cặp tự chuyển</button>
           ) : (
             <button className="btn btn-primary" onClick={() => startEdit(t)}>
               {UNKNOWN.has(t.category) ? "Chọn danh mục" : "Sửa danh mục"}

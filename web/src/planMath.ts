@@ -74,7 +74,16 @@ export function planStatus(plan: Plan, transactions: Transaction[], tax: Categor
   const group = new Map(tax.map((c) => [c.code, c.group]));
   const fixedCats = wideFixedCategories(plan);
   const fixedSeries = fixedSeriesIds(plan);
-  const income = plan.income + (plan.extra[monthKey] ?? 0);
+  // Tiền vào ghi tay trong tháng (thưởng, bán đồ, người nhà gửi…) cộng thêm vào tiền tiêu được. Không tính "Lương":
+  // lương đã nằm trong thu nhập của kế hoạch. Tiền vào hôm nay dùng được ngay hôm nay, không chia cho các ngày còn lại.
+  let manualIn = 0, manualInToday = 0;
+  for (const t of transactions) {
+    if (t.source !== "MANUAL" || t.direction !== "credit" || t.category === "luong" || group.get(t.category) !== "tien_vao") continue;
+    if (!t.time.startsWith(monthKey) || t.time.slice(0, 10) > todayKey) continue;
+    manualIn += t.amount;
+    if (t.time.startsWith(todayKey)) manualInToday += t.amount;
+  }
+  const income = plan.income + (plan.extra[monthKey] ?? 0) + manualIn;
   const fixedTotal = plan.fixed.reduce((a, f) => a + f.amount, 0);
   const flexBudget = income - fixedTotal - plan.savings;
 
@@ -95,7 +104,7 @@ export function planStatus(plan: Plan, transactions: Transaction[], tax: Categor
   const daysLeft = daysInMonth(today) - today.getDate() + 1;
   // làm tròn xuống 1.000đ: con số gọn và hơi dè dặt một chút
   const floor1k = (n: number) => Math.max(0, Math.floor(n / 1000) * 1000);
-  const allowanceToday = floor1k((flexBudget - (spentFlex - spentTodayFlex)) / daysLeft);
+  const allowanceToday = floor1k((flexBudget - manualInToday - (spentFlex - spentTodayFlex)) / daysLeft + manualInToday);
   const codes = new Set([...Object.keys(plan.budgets), ...Object.keys(byCat)]);
   const categories: CategoryStatus[] = [...codes]
     .filter((c) => c !== UNKNOWN_OUT && !fixedCats.has(c))

@@ -89,6 +89,17 @@ assert(st.allowanceToday === Math.floor((6_000_000 - 400_000) / 21 / 1000) * 100
 assert(st.remainingToday === st.allowanceToday - 150_000, "còn tiêu được hôm nay");
 assert(st.fromTomorrow === Math.floor((6_000_000 - 550_000) / 20 / 1000) * 1000, "từ mai: " + st.fromTomorrow);
 assert(st.todayCount === 2 && st.spentUnknown === 50_000, "đếm khoản hôm nay, gồm cả chưa rõ");
+{ // Tiền vào ghi tay: cộng vào tiền tiêu được; hôm nay vào thì dùng được ngay hôm nay; lương ghi tay không cộng lần nữa
+  const tax2 = [...tax, { code: "thu_nhap_phu", name: "Thu nhập phụ", group: "tien_vao", essential: null }] as any;
+  const m = (time: string, amount: number, category: string, direction = "credit") => ({ ...tx(time, amount, category, direction), source: "MANUAL" });
+  const base = planStatus(plan, [tx("2026-10-05", 400_000, "an_uong")], tax2, today);
+  const same = planStatus(plan, [tx("2026-10-05", 400_000, "an_uong"), m("2026-10-11T10:00:00", 500_000_000, "thu_nhap_phu"),
+    m("2026-10-11T11:00:00", 500_000_000, "an_uong", "debit")], tax2, today);
+  assert(same.remainingToday === base.remainingToday, `thu 500tr rồi chi 500tr trong ngày thì không lố (${same.remainingToday} vs ${base.remainingToday})`);
+  const earlier = planStatus(plan, [m("2026-10-04", 2_100_000, "thu_nhap_phu")], tax2, today);
+  assert(earlier.flexBudget === 8_100_000 && earlier.allowanceToday === 8_100_000 / 21 - (8_100_000 / 21) % 1000, "tiền vào hôm trước chia đều cho các ngày còn lại");
+  assert(planStatus(plan, [m("2026-10-04", 9_000_000, "luong")], tax2, today).flexBudget === 6_000_000, "lương ghi tay không cộng thêm (đã nằm trong kế hoạch)");
+}
 const months = [1, 2, 3].map((i) => ({ month: `2026-0${i}`, partial: false, income: [9_000_000, 12_500_000, 10_000_000][i - 1], saved: 500_000, by_category: { an_uong: 2_100_000, nha_o: 3_000_000 } })) as any;
 const sp = suggestPlan(months, tax)!;
 assert(sp.income === 9_000_000 && sp.irregular, "thu nhập lấy tháng thấp nhất, đánh dấu không đều");

@@ -228,6 +228,15 @@ function onPop() {
   while (openSheets.length > depthNow()) openSheets.pop()!.close();
 }
 
+/** Đóng một hộp thoại rồi mở hộp khác ngay: hộp cũ đóng bằng history.back() (bất đồng bộ), nên phải chờ popstate của nó,
+ *  không thì popstate tới sau đóng luôn hộp mới. Hẹn giờ dự phòng khi không có popstate (hộp cũ đã đóng bằng nút Back). */
+export function afterSheetClose(fn: () => void) {
+  let done = false;
+  const run = () => { if (done) return; done = true; window.removeEventListener("popstate", run); setTimeout(fn, 0); };
+  window.addEventListener("popstate", run);
+  setTimeout(run, 400);
+}
+
 function useBackCloses(open: boolean, onClose: () => void) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;

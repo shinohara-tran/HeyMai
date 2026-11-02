@@ -43,7 +43,8 @@ function usePopover(onOpen?: (pop: HTMLDivElement) => void) {
     if (!open) return;
     place();
     onOpen?.(pop.current!);
-    const again = () => place();
+    // cuộn chính bảng chọn thì không đặt lại: place() bỏ max-height để đo, làm bảng nhảy về đầu (cuộn không xuống được)
+    const again = (e?: Event) => { if (!(e?.target instanceof Node && pop.current?.contains(e.target))) place(); };
     window.addEventListener("resize", again);
     window.addEventListener("scroll", again, true);
     return () => { window.removeEventListener("resize", again); window.removeEventListener("scroll", again, true); };

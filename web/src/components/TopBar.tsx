@@ -11,7 +11,7 @@ import { Bloom } from "./Flower";
 import { usePending } from "./Nav";
 import { PotChip } from "./Savings";
 import { Garden } from "./Streak";
-import { Avatar, Sheet } from "./ui";
+import { afterSheetClose, Avatar, Sheet } from "./ui";
 
 /* ------------------------------------------------------------------ việc đang chờ (chuông) */
 
@@ -82,7 +82,7 @@ export function TaskList({ tasks, onPick }: { tasks: Task[]; onPick?: () => void
   return (
     <div className="nudge-stack">
       {tasks.map((t) => (
-        <button key={t.key} className={`nudge${t.tone === "neutral" ? " neutral" : ""}`} onClick={() => { onPick?.(); t.go(); }}>
+        <button key={t.key} className={`nudge${t.tone === "neutral" ? " neutral" : ""}`} onClick={() => { if (onPick) { onPick(); afterSheetClose(t.go); } else t.go(); }}>
           {t.icon}
           <span>
             <span className="t" style={{ display: "block" }}>{t.title}</span>
@@ -159,7 +159,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
           <b>{name || "Hồ sơ của " + you}</b>
           <span>Mai gọi là “{settings.pronoun}” · lưu trong trình duyệt này</span>
         </span>
-        <button className="btn btn-secondary btn-sm" onClick={() => { onClose(); navigate("cai-dat"); }}>
+        <button className="btn btn-secondary btn-sm" onClick={() => { onClose(); afterSheetClose(() => navigate("cai-dat")); }}>
           <Pencil size={15} aria-hidden="true" /> Sửa
         </button>
       </div>
@@ -168,7 +168,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
         <section aria-labelledby="ac-wallets">
           <div className="sheet-sub">
             <h3 id="ac-wallets">Đang xem tiền của</h3>
-            <button className="link-btn small" onClick={() => { onClose(); setUploadOpen(true); }}><Plus size={15} aria-hidden="true" /> Thêm ví</button>
+            <button className="link-btn small" onClick={() => { onClose(); afterSheetClose(() => setUploadOpen(true)); }}><Plus size={15} aria-hidden="true" /> Thêm ví</button>
           </div>
           <div className="wallet-pick" role="radiogroup" aria-labelledby="ac-wallets">
             <button role="radio" aria-checked={view === "all"} className="wp-row" onClick={() => pick("all")}>
@@ -191,7 +191,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
           </div>
           {view !== "all" && <p className="hint-line">Số “hôm nay còn tiêu được” và chuỗi chốt sổ vẫn tính mọi ví.</p>}
           {(data!.transfers.length > 0 || pending.review > 0) && (
-            <button className="link-row" onClick={() => { onClose(); navigate("chuyen-vi"); }}>
+            <button className="link-row" onClick={() => { onClose(); afterSheetClose(() => navigate("chuyen-vi")); }}>
               <ArrowLeftRight size={18} aria-hidden="true" />
               <span>Tiền tự chuyển giữa các ví</span>
               {pending.review > 0 && <span className="count">{pending.review}</span>}
@@ -237,7 +237,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
       </section>
 
       <div className="row-actions sheet-foot">
-        <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => { onClose(); navigate("cai-dat"); }}>
+        <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => { onClose(); afterSheetClose(() => navigate("cai-dat")); }}>
           <Settings size={18} aria-hidden="true" /> Cài đặt
         </button>
         <label className="btn btn-secondary theme-switch" style={{ flex: 1.2 }}>

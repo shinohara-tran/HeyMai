@@ -75,8 +75,11 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
   const { data, entries, saveEntry, removeEntry, closeQuickAdd, todayKey, today, status, plan, toast, you, markActive, Me } = useStore();
   const editing = !!preset.id && entries.some((e) => e.id === preset.id);
   const [direction, setDirection] = useState<Direction>(preset.direction ?? "debit");
-  const lastCat = (d: Direction) => [...entries].reverse().find((e) => e.direction === d)?.category ?? (d === "debit" ? "an_uong" : "luong");
-  const [amount, setAmount] = useState(preset.amount ?? 0);
+  // tiền vào mặc định "Thu nhập phụ": lương đã nằm trong kế hoạch nên ghi là lương thì không cộng thêm tiền tiêu
+  const lastCat = (d: Direction) => [...entries].reverse().find((e) => e.direction === d)?.category ?? (d === "debit" ? "an_uong" : "thu_nhap_phu");
+  const [amount, setAmountRaw] = useState(preset.amount ?? 0);
+  const [amountLocked, setAmountLocked] = useState(false);   // người dùng tự nhập số tiền (ô số, chip, "Hay ghi")
+  const setAmount = (v: number) => { setAmountRaw(v); setAmountLocked(v > 0); };
   const [category, setCategory] = useState<string | null>(preset.category ?? lastCat(preset.direction ?? "debit"));
   const [note, setNote] = useState(preset.note ?? "");
   const [date, setDate] = useState((preset.date ?? todayKey).slice(0, 10));
@@ -107,14 +110,18 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
     const g = parseQuick(text, entries);
     if (!g) { setHeard(text.trim() ? `${Me} chưa thấy số tiền, gõ kiểu “phở 45k” nha.` : null); return; }
     if (g.transfer) { setHeard(`Đây là ${vnd(g.amount)} chuyển sang ví điện tử của ${you}: tiền chỉ đổi ví nên không cần ghi là khoản chi nha.`); return; }
-    const cats = manualChoices(data!.taxonomy, g.direction).map((c) => c.code);
-    const cat = g.category && cats.includes(g.category) ? g.category : g.direction === direction ? category : lastCat(g.direction);
-    setDirection(g.direction);
-    setAmount(g.amount);
+    // Chữ gõ tay chỉ đổi sang "Tiền vào" khi có dấu hiệu (+, lương, thưởng…); không có dấu hiệu thì giữ tab đang chọn.
+    // Tin nhắn ngân hàng thì có dấu +/− thật nên theo tin nhắn.
+    const dir: Direction = g.fromSms || g.direction === "credit" ? g.direction : direction;
+    const cats = manualChoices(data!.taxonomy, dir).map((c) => c.code);
+    const cat = g.category && cats.includes(g.category) ? g.category : dir === direction ? category : lastCat(dir);
+    const money = amountLocked && amount > 0 ? amount : g.amount;   // số tiền người dùng đã tự nhập thì giữ nguyên
+    setDirection(dir);
+    setAmountRaw(money);
     setCategory(cat);
     setNote(g.note.slice(0, 80));
     if (g.date && g.date <= todayKey) setDate(g.date);
-    setHeard(`${Me} hiểu: ${g.direction === "credit" ? "tiền vào" : "khoản chi"} ${vnd(g.amount)}${cat ? ` · ${catName(data!.taxonomy, cat)}` : ""}${g.date ? ` · ngày ${dateShort(g.date)}` : ""}. ${you.charAt(0).toUpperCase() + you.slice(1)} xem lại rồi lưu nha.`);
+    setHeard(`${Me} hiểu: ${dir === "credit" ? "tiền vào" : "khoản chi"} ${vnd(money)}${cat ? ` · ${catName(data!.taxonomy, cat)}` : ""}${g.date ? ` · ngày ${dateShort(g.date)}` : ""}. ${you.charAt(0).toUpperCase() + you.slice(1)} xem lại rồi lưu nha.`);
   };
   const valid = amount > 0 && !!category && date <= todayKey;
 
@@ -191,6 +198,13 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
       )}
 
       <CategoryPicker direction={direction} value={category} onChange={setCategory} />
+      {direction === "credit" && plan && (
+        <p className="hint-line" style={{ margin: 0 }}>
+          {category === "luong"
+            ? `Lương đã tính trong kế hoạch tháng nên ${Me.toLowerCase()} không cộng thêm vào tiền tiêu.`
+            : `Khoản này cộng vào tiền ${you} tiêu được tháng này${date === todayKey ? ", dùng được ngay hôm nay" : ""}.`}
+        </p>
+      )}
 
       <div className="field">
         <label htmlFor="qa-note">Ghi chú <span className="muted">(không bắt buộc)</span></label>
