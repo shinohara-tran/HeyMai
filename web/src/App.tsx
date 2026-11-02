@@ -58,7 +58,7 @@ function Shell() {
   // Thanh trạng thái điện thoại cùng màu với đầu trang: khối màu ở Hôm nay / Giao dịch, nền kem ở trang khác.
   useEffect(() => {
     const top = document.querySelector(".pagetop");
-    const color = (top && getComputedStyle(top).getPropertyValue("--field-bg-solid").trim()) || getComputedStyle(document.body).backgroundColor;
+    const color = (top && getComputedStyle(top).backgroundColor) || getComputedStyle(document.body).backgroundColor;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
   }, [route, resolvedTheme, data]);
   // Chưa làm quen (và không xem dữ liệu mẫu): chỉ có màn hình chào và các bước làm quen.

@@ -39,6 +39,41 @@
 [data-accent="la"]   { --accent: #11806A; --accent-text-l: #0E6D5A; --accent-text-d: #7ADBC3; }
 [data-accent="cam"]  { --accent: #BC5216; --accent-text-l: #A34512; --accent-text-d: #FFB48C; }
 
+/* Màu chủ đạo khác Tím Mai thì đổi cả bộ màu: nền, thẻ phụ, viền, bong bóng Mai, thanh dưới đều ngả theo màu đó.
+   Tím Mai giữ bộ gốc kem + mực của logo. Khối vàng "Hôm nay" giữ vàng hoa mai ở mọi màu (dấu hiệu của HeyMai). */
+[data-theme="light"]:not([data-accent="tim"]) {
+  --bg: color-mix(in oklab, var(--accent) 6%, #FFFCF7);
+  --surface-2: color-mix(in oklab, var(--accent) 8%, #FFFFFF);
+  --surface-3: color-mix(in oklab, var(--accent) 14%, #FFFFFF);
+  --line: color-mix(in oklab, var(--accent) 14%, #FFFFFF);
+  --border-strong: color-mix(in oklab, var(--accent) 38%, #FFFFFF);
+  --shade: color-mix(in oklab, var(--accent) 22%, #FFFFFF);
+  --lilac: color-mix(in oklab, var(--accent) 12%, #FFFFFF);
+  --lilac-text: color-mix(in oklab, var(--accent) 55%, #120A1C);
+  --nav-pill: color-mix(in oklab, var(--accent) 14%, #FFFFFF);
+  --sel-bg: color-mix(in oklab, var(--accent) 10%, #FFFFFF);
+  --qa-tile: color-mix(in oklab, var(--accent) 10%, #FFFFFF);
+  --grid: color-mix(in oklab, var(--accent) 12%, #FFFFFF);
+  --viz-bar: color-mix(in oklab, var(--accent) 18%, #FFFFFF); --viz-bar-on: color-mix(in oklab, var(--accent) 45%, #FFFFFF);
+  --viz-2: var(--accent); --viz-other-pocket: color-mix(in oklab, var(--accent) 30%, #FFFFFF);
+}
+[data-theme="dark"]:not([data-accent="tim"]) {
+  --bg: color-mix(in oklab, var(--accent) 14%, #131316);
+  --surface: color-mix(in oklab, var(--accent) 20%, #1A1A1E);
+  --surface-2: color-mix(in oklab, var(--accent) 24%, #1E1E23);
+  --surface-3: color-mix(in oklab, var(--accent) 30%, #1E1E23);
+  --line: color-mix(in oklab, var(--accent) 32%, #1E1E23);
+  --border-strong: color-mix(in oklab, var(--accent) 50%, #1E1E23);
+  --field-border: var(--border-strong);
+  --lilac: color-mix(in oklab, var(--accent) 40%, #1A1A1E);
+  --nav-bg: color-mix(in oklab, var(--accent) 18%, #18181C);
+  --field: color-mix(in oklab, var(--accent) 36%, #1A1A1E); --field-chip: color-mix(in oklab, var(--accent) 48%, #1A1A1E);
+  --grid: color-mix(in oklab, var(--accent) 26%, #1A1A1E);
+  --viz-bar: color-mix(in oklab, var(--accent) 34%, #1A1A1E); --viz-bar-on: color-mix(in oklab, var(--accent) 60%, #1A1A1E);
+  --viz-2: var(--accent-text-d); --viz-5: color-mix(in oklab, var(--accent) 70%, #1A1A1E);
+  --viz-other-pocket: color-mix(in oklab, var(--accent) 46%, #1A1A1E);
+}
+
 :root, [data-theme="light"] {
   color-scheme: light;
   --bg: #FFF7E7;
@@ -75,7 +110,7 @@
   --badge-bg: var(--ink); --badge-fg: var(--cream);
   --sel-bg: #FFF4CC; --qa-tile: #FFF4D6; --qa-ink: var(--ink);
   /* khối màu đầu trang */
-  --field: #FFD13F; --field-bg-solid: #FFD13F;
+  --field: #FFD13F;
   --field-ink: var(--ink); --field-num: var(--ink); --field-sub: #4A3A12; --field-tail: #6B5A1C; --field-chip: #FFF1C2;
   --field-shadow: 0 2px 4px rgb(224 161 0 / 0.16), 0 16px 36px rgb(224 161 0 / 0.20);
   --petal: #FFE985;
@@ -127,7 +162,7 @@
   --badge-bg: var(--yellow); --badge-fg: var(--ink);
   --sel-bg: #3A3016; --qa-tile: #3A3016; --qa-ink: var(--yellow);
   /* ban đêm: mực ấm, con số là ánh đèn vàng */
-  --field: #2F2347; --field-bg-solid: #2F2347;
+  --field: #2F2347;
   --field-ink: #FFF7E7; --field-num: var(--yellow); --field-sub: #E6D9BF; --field-tail: #E8C766; --field-chip: #43345E;
   --field-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 36px rgb(0 0 0 / 0.35);
   --petal: var(--yellow);
@@ -987,31 +1022,37 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
   background: var(--field); color: var(--field-ink); border-radius: 0 0 32px 32px;
 }
 .pagetop.tone-over {
-  --field: #FFD2E0; --field-bg-solid: #FFD2E0;
+  --field: #FFD2E0;
   --field-sub: #5E2140; --field-tail: #86385A; --field-chip: #FFF1F5;
   --field-shadow: 0 2px 4px rgb(201 58 114 / 0.12), 0 16px 36px rgb(201 58 114 / 0.16);
 }
 [data-theme="dark"] .pagetop.tone-over {
-  --field: #3B1F31; --field-bg-solid: #3B1F31;
+  --field: #3B1F31;
   --field-num: #FFC2D6; --field-sub: #F3C6D6; --field-tail: #D9A3B8; --field-chip: #55304A;
 }
-/* Màu riêng của từng tab (Túi tiền tím Mai, Giao dịch tím nhạt, Báo cáo mực) */
+/* Màu riêng của từng tab: Túi tiền đậm màu chủ đạo, Giao dịch nhạt màu chủ đạo, Báo cáo mực (đổi màu chủ đạo là hai khối đầu đổi theo) */
 .pagetop.tone-tim, .pagetop.tone-oai, .pagetop.tone-muc { --field-shadow: none; }
 .pagetop.tone-tim {
-  --field: #6D4BE5; --field-bg-solid: #6D4BE5;
-  --field-ink: #FFF7E7; --field-num: #FFF7E7; --field-sub: #FFF7E7; --field-tail: #FFD13F; --field-chip: #5A3BCF;
+  --field: var(--accent);
+  --field-ink: #FFF7E7; --field-num: #FFF7E7; --field-sub: #FFF7E7; --field-tail: #FFD13F;
+  --field-chip: color-mix(in oklab, var(--accent) 80%, #000);
 }
 .pagetop.tone-oai {
-  --field: #E6DEFF; --field-bg-solid: #E6DEFF;
-  --field-ink: var(--ink); --field-num: var(--ink); --field-sub: #3E2896; --field-tail: #5B3FD0; --field-chip: #F4F0FF;
+  --field: color-mix(in oklab, var(--accent) 16%, #FFFFFF);
+  --field-ink: var(--ink); --field-num: var(--ink); --field-sub: var(--accent-text-l); --field-tail: var(--accent-text-l);
+  --field-chip: color-mix(in oklab, var(--accent) 6%, #FFFFFF);
 }
 .pagetop.tone-muc {
-  --field: #251C3B; --field-bg-solid: #251C3B;
+  --field: #251C3B;
   --field-ink: #FFF7E7; --field-num: #FFD13F; --field-sub: #E6D9BF; --field-tail: #E8C766; --field-chip: #3A2E52;
 }
-[data-theme="dark"] .pagetop.tone-tim { --field: #3B2C7E; --field-bg-solid: #3B2C7E; --field-chip: #4A3A92; }
-[data-theme="dark"] .pagetop.tone-oai { --field: #2C2650; --field-bg-solid: #2C2650; --field-ink: #FFF7E7; --field-num: #E9E1FF; --field-sub: #CDBFFF; --field-tail: #B9A8FF; --field-chip: #3A3266; }
-[data-theme="dark"] .pagetop.tone-muc { --field: #0F0A18; --field-bg-solid: #0F0A18; --field-chip: #241C36; }
+[data-theme="dark"] .pagetop.tone-tim { --field: color-mix(in oklab, var(--accent) 45%, #1B1428); --field-chip: color-mix(in oklab, var(--accent) 60%, #1B1428); }
+[data-theme="dark"] .pagetop.tone-oai {
+  --field: color-mix(in oklab, var(--accent) 20%, #1B1428); --field-ink: #FFF7E7;
+  --field-num: color-mix(in oklab, var(--accent) 20%, #FFFFFF); --field-sub: var(--accent-text-d); --field-tail: var(--accent-text-d);
+  --field-chip: color-mix(in oklab, var(--accent) 32%, #1B1428);
+}
+[data-theme="dark"] .pagetop.tone-muc { --field: #0F0A18; --field-chip: #241C36; }
 .field-body { display: flex; flex-direction: column; position: relative; }
 /* Mai ngồi ở góc phải khối số (Hôm nay); chữ và số chừa cột bên phải cho Mai */
 .hero-mai { position: absolute; right: -4px; top: 6px; width: 92px; height: auto; pointer-events: none; animation: mascot-pop 0.42s var(--ease-pop) backwards; }
@@ -1250,6 +1291,34 @@ button.ms-tile:hover { transform: translateY(-1px); }
 }
 @media (min-width: 1024px) { .bottom-nav { display: none; } }
 
+/* ---------- máy tính: khối đầu trang chia đôi, Giao dịch hai cột ----------
+   Màn rộng không kéo giãn bố cục điện thoại: nửa phải khối màu chứa nội dung thật (túi sắp hết, chi theo ngày, lời Mai). */
+.field-side { display: none; }
+.hs { display: flex; flex-direction: column; gap: var(--s3); }
+.hs-title { margin: 0; font-size: var(--fs-body); font-weight: 700; color: var(--field-sub); }
+.hs-bar { height: 12px; border-radius: var(--r-pill); background: var(--field-chip); overflow: hidden; }
+.hs-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--field-tail); }
+.hs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.hs-list li { display: flex; align-items: center; gap: var(--s3); padding: 10px 14px; border-radius: var(--r-md); background: var(--field-chip); font-weight: 600; }
+.hs-list li .icon-tile { width: 28px; height: 28px; color: inherit; }
+.hs-list li b { margin-left: auto; font-family: var(--font-display); font-size: var(--fs-head); font-weight: 700; }
+.field-side .chart { color: var(--field-ink); }
+@media (min-width: 1024px) {
+  .field-body.has-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 44%); column-gap: 40px; align-content: start; }
+  .field-body.has-side > * { grid-column: 1; }
+  .field-body.has-side > .field-row { grid-column: 1 / -1; }
+  .field-body.has-side > .field-side { display: block; grid-column: 2; grid-row: 2 / span 4; align-self: center; }
+  /* Mai ngồi to hơn trên màn rộng */
+  .hero-mai { width: 150px; right: 18px; top: 4px; }
+  .field-body:has(> .hero-mai) > :is(.hero-label, .big-money, .hero-cap, .field-row, .delta) { margin-right: 160px; }
+  /* Giao dịch: danh sách bên trái, ô tìm và bộ lọc dính bên phải */
+  .tx-list-page { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: var(--s5); align-items: start; grid-auto-flow: row dense; }
+  .tx-list-page > *, .tx-list-page > .pagetop > * { grid-column: 1 / -1; }
+  .tx-list-page > .tx-days { grid-column: 1; }
+  .tx-list-page > .tx-tools { grid-column: 2; position: sticky; top: var(--s5); }
+  .tx-list-page > .tx-tools .chips { flex-wrap: wrap; }
+}
+
 /* ---------- tổng kết tháng ---------- */
 .recap { display: flex; flex-direction: column; gap: var(--s4); }
 .recap .mini-h { margin-bottom: var(--s2); }
@@ -1260,7 +1329,6 @@ button.ms-tile:hover { transform: translateY(-1px); }
 .recap-hide { cursor: pointer; padding: 0; }
 .landing-profiles { width: 100%; max-width: 520px; justify-content: center; }
 .landing-profiles .profile-chip { flex: 0 1 240px; }
-.tx-page { max-width: 980px; }
 .page-head { flex-wrap: wrap; }
 .page-head h1 { white-space: nowrap; }
 /* biểu đồ dùng màu trong bộ màu của app (mực, tím, cát), không thêm xanh / cam lạ */

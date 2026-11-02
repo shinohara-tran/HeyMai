@@ -6,9 +6,10 @@ export const reducedMotion = () => typeof matchMedia === "function" && matchMedi
 
 /** Đổi trang có chuyển cảnh (View Transitions, mọi trình duyệt chính từ 10/2025). Không hỗ trợ / giảm chuyển động: đổi ngay. */
 export function withTransition(update: () => void) {
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
   if (!doc.startViewTransition || reducedMotion()) { update(); return; }
-  doc.startViewTransition(() => flushSync(update));
+  // chuyển trang dồn dập hoặc tab đang ẩn thì trình duyệt bỏ qua hiệu ứng: trang vẫn đổi, chỉ cần nuốt lỗi "Transition was skipped"
+  doc.startViewTransition(() => flushSync(update)).ready.catch(() => undefined);
 }
 
 /** Số chạy từ giá trị cũ tới giá trị mới (~600ms, chậm dần). Lần đầu hiện thì đứng yên, chỉ chạy khi số đổi. */

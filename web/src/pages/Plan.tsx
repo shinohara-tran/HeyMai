@@ -7,7 +7,7 @@ import { ChangeChip } from "../components/Recurring";
 import { catName } from "../components/Tx";
 import { PageTop, TopBar } from "../components/TopBar";
 import { BigMoney, MaiSays, SampleBanner, Sheet } from "../components/ui";
-import { dateShort, monthLabel, pct, vnd } from "../format";
+import { dateShort, monthLabel, pct, vnd, vndShort } from "../format";
 import { emptyPlan, suggestPlan } from "../planMath";
 import { recentChanges } from "../recurring";
 import { useStore } from "../store";
@@ -69,10 +69,24 @@ export function PlanPage() {
   for (const t of data.transactions)
     if (t.recurring_id && t.time.startsWith(monthKey) && t.time.slice(0, 10) <= todayKey) paidOn.set(t.recurring_id, t.time.slice(0, 10));
   const changed = new Map(recentChanges(data.recurring, today).map((x) => [x.s.id, x.c]));
+  // ba túi còn ít nhất (theo tỉ lệ), để nửa phải khối đầu trang trên máy tính
+  const lowPockets = (st?.categories ?? []).filter((c) => c.budget > 0)
+    .sort((a, b) => (a.budget - a.spent) / a.budget - (b.budget - b.spent) / b.budget).slice(0, 3);
 
   return (
     <div className="page tx-page">
-      <PageTop tone={st && st.leftMonth < 0 ? "over" : "tim"} title="Túi tiền" sub={st ? monthLabel(st.monthKey) : undefined}>
+      <PageTop tone={st && st.leftMonth < 0 ? "over" : "tim"} title="Túi tiền" sub={st ? monthLabel(st.monthKey) : undefined}
+        side={st && st.flexBudget > 0 && (
+          <div className="hs">
+            <h2 className="hs-title">Đã tiêu {pct(st.spentFlex, st.flexBudget)} tiền linh hoạt</h2>
+            <div className="hs-bar" aria-hidden="true"><span style={{ width: pct(Math.min(st.spentFlex, st.flexBudget), st.flexBudget) }} /></div>
+            <ul className="hs-list" aria-label="Túi sắp hết">
+              {lowPockets.map((c) => (
+                <li key={c.code}><CategoryIcon code={c.code} />{catName(data.taxonomy, c.code)}<b className="num">{c.spent > c.budget ? `lố ${vndShort(c.spent - c.budget)}` : `còn ${vndShort(c.budget - c.spent)}`}</b></li>
+              ))}
+            </ul>
+          </div>
+        )}>
         <div className="field-row">
           <h1 className="field-title">Túi tiền</h1>
           <button className="btn btn-secondary btn-sm" onClick={() => setEditing(plan)}><Pencil size={16} aria-hidden="true" /> Sửa</button>

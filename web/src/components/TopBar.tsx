@@ -307,24 +307,28 @@ export function TopBar({ title, sub }: { title?: ReactNode; sub?: ReactNode }) {
 }
 
 /** Đầu trang có khối màu: thanh trên nằm trong khối, nội dung khối bên dưới. Mỗi tab một màu:
- *  "sun" vàng (Hôm nay), "tim" tím Mai (Túi tiền), "oai" tím nhạt (Giao dịch), "muc" mực (Báo cáo).
- *  "over" hồng chỉ dành cho lỡ tiêu quá, không dùng làm màu tab. */
-export function PageTop({ title, sub, tone = "sun", children }: { title?: ReactNode; sub?: ReactNode; tone?: "sun" | "over" | "tim" | "oai" | "muc"; children: ReactNode }) {
-  const { resolvedTheme } = useStore();
+ *  "sun" vàng (Hôm nay), "tim" đậm màu chủ đạo (Túi tiền), "oai" nhạt màu chủ đạo (Giao dịch), "muc" mực (Báo cáo).
+ *  "over" hồng chỉ dành cho lỡ tiêu quá, không dùng làm màu tab.
+ *  ``side``: nửa phải của khối trên máy tính (điện thoại không hiện, khối đã vừa màn). */
+export function PageTop({ title, sub, tone = "sun", side, children }: { title?: ReactNode; sub?: ReactNode; tone?: "sun" | "over" | "tim" | "oai" | "muc"; side?: ReactNode; children: ReactNode }) {
+  const { resolvedTheme, settings } = useStore();
   const ref = useRef<HTMLElement>(null);
   // Thanh trạng thái điện thoại cùng màu khối (khối có thể hiện sau lúc App đặt màu, hoặc đổi sang hồng khi lỡ tiêu quá)
   useEffect(() => {
     // đợi một khung hình: store đặt data-theme trên <html> sau effect này
     const id = requestAnimationFrame(() => {
-      const c = ref.current && getComputedStyle(ref.current).getPropertyValue("--field-bg-solid").trim();
+      const c = ref.current && getComputedStyle(ref.current).backgroundColor;
       if (c) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", c);
     });
     return () => cancelAnimationFrame(id);
-  }, [tone, resolvedTheme]);
+  }, [tone, resolvedTheme, settings.accent]);
   return (
     <header ref={ref} className={`pagetop tone-${tone}`}>
       <TopBar title={title} sub={sub} />
-      <div className="field-body">{children}</div>
+      <div className={`field-body${side ? " has-side" : ""}`}>
+        {children}
+        {side && <div className="field-side">{side}</div>}
+      </div>
     </header>
   );
 }

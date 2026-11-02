@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { UNKNOWN } from "../categories";
+import { DailyBars } from "../components/Charts";
 import { PageTop, TopBar } from "../components/TopBar";
 import { catName, TxDetail, TxRow } from "../components/Tx";
 import { BigMoney, Empty, MonthPicker } from "../components/ui";
@@ -95,8 +96,9 @@ export function Transactions() {
   }
 
   return (
-    <div className="page tx-page">
-      <PageTop tone="oai" title="Giao dịch" sub={view === "all" ? "Mọi ví" : SOURCE_NAME[view]}>
+    <div className="page tx-page tx-list-page">
+      <PageTop tone="oai" title="Giao dịch" sub={view === "all" ? "Mọi ví" : SOURCE_NAME[view]}
+        side={<div className="hs"><h2 className="hs-title">Chi theo ngày</h2><DailyBars daily={current.daily} month={current.month} /></div>}>
         <div className="field-row">
           <h1 className="field-title">Giao dịch</h1>
           <MonthPicker onField />
