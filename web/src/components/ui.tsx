@@ -412,14 +412,17 @@ export function StepDots({ total, current, label }: { total: number; current: nu
 /* ------------------------------------------------------------------ số tiền lớn */
 
 /** Số tiền là tiêu điểm của màn: "334.000đ" → "334" to + ".000đ" nhỏ, dịu hơn. Đọc bằng máy đọc màn hình vẫn đủ số. */
-export function BigMoney({ value, size }: { value: number; size?: number }) {
+export function BigMoney({ value, size, narrow = false }: { value: number; size?: number; narrow?: boolean }) {
   const full = vnd(value);
   const shown = vnd(useCountUp(value));          // chữ số lăn tới số mới; trình đọc màn hình đọc ngay số cuối (aria-label)
   const m = shown.match(/^(.*?)(\.\d{3}đ)$/);
   const [main, tail] = m ? [m[1], m[2]] : [shown, ""];
   // số càng dài thì chữ càng nhỏ, để không tràn màn điện thoại (theo số cuối, để chữ không co giãn khi đang lăn)
   const len = (full.match(/^(.*?)(\.\d{3}đ)$/)?.[1] ?? full).length;
-  const bm = size ?? (len <= 3 ? 104 : len <= 5 ? 88 : len <= 7 ? 72 : 60);
+  // narrow: khối số chừa cột phải cho Mai ngồi (điện thoại còn ~270px cho số)
+  const bm = size ?? (narrow
+    ? (len <= 3 ? 104 : len <= 5 ? 80 : len <= 6 ? 68 : len <= 7 ? 60 : 52)
+    : (len <= 3 ? 104 : len <= 5 ? 88 : len <= 7 ? 72 : 60));
   return (
     <span className="big-money" style={{ "--bm": `${bm}px` } as React.CSSProperties} aria-label={full}>
       <span className="m" aria-hidden="true">{main}</span>

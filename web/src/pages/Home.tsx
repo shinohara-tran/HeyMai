@@ -16,6 +16,10 @@ import { suggestPlan } from "../planMath";
 import { useStore, type Mood } from "../store";
 import type { Transaction } from "../types";
 
+/** Mai ngồi ở góc khối số: ôm gối khi lỡ tiêu quá, vẫy tay khi đã chốt sổ hôm nay, còn lại ngồi bình thường. Chỉ trang trí, con số nói đủ. */
+const HeroMai = ({ pose }: { pose: string }) =>
+  <img key={pose} className="hero-mai" src={`${import.meta.env.BASE_URL}mascot/${pose}.png`} width={280} height={420} alt="" aria-hidden="true" draggable={false} />;
+
 /** Thứ tự trên điện thoại (máy tính chia hai cột) */
 const o = (n: number) => ({ "--o": n }) as CSSProperties;
 
@@ -62,8 +66,9 @@ function HomePlan() {
     <div className="page home-b">
       <PageTop tone={over ? "over" : "sun"} title={<>{greet(hour)}, {name ? `${you} ${name}` : you}</>}
         sub={`${weekdayName(today)}, ${today.getDate()} tháng ${today.getMonth() + 1}`}>
+        <HeroMai pose={over ? "ngoi-om-goi" : lastCheckin === todayKey ? "ngoi-vui-ve" : "ngoi-co-ban"} />
         <div className="hero-label" id="hero-label">{over ? "Hôm nay lỡ tiêu quá" : "Hôm nay còn tiêu được"}</div>
-        <BigMoney value={Math.abs(st.remainingToday)} />
+        <BigMoney value={Math.abs(st.remainingToday)} narrow />
         <p className="hero-cap">
           Mức hôm nay {vndShort(st.allowanceToday)} · đã chi {st.spentTodayFlex ? vndShort(st.spentTodayFlex) : "0đ"}
           {over ? " · chuỗi vẫn giữ" : st.leftMonth <= 0 ? " · tiền linh hoạt tháng này đã hết" : ""}
@@ -172,11 +177,12 @@ function HomeMonth() {
   return (
     <div className="page home-m">
       <PageTop title={<>Chào {you}{name ? ` ${name}` : ""}!</>} sub={`Tháng ${Number(cur.month.slice(5))} của ${you}`}>
+        <HeroMai pose="ngoi-co-ban" />
         <div className="field-row">
           <div className="hero-label" id="hero-label">Đã chi{cur.partial ? ` (${dateShort(cur.covered_from)}–${dateShort(cur.covered_to)})` : ""}</div>
           <MonthPicker onField />
         </div>
-        <BigMoney value={cur.spending} />
+        <BigMoney value={cur.spending} narrow />
         {delta !== null && prev && (
           <span className="delta">
             {delta <= 0 ? <TrendingDown size={15} aria-hidden="true" /> : <TrendingUp size={15} aria-hidden="true" />}

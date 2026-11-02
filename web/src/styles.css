@@ -405,8 +405,8 @@ input[type="date"] {
   font-family: var(--font-display); font-weight: 800; line-height: 0.92; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums lining-nums; white-space: nowrap;
 }
-.big-money .m { font-size: var(--bm, 96px); }
-.big-money .t { font-size: calc(var(--bm, 96px) * 0.5); font-weight: 700; color: var(--hero-tail, var(--text-3)); letter-spacing: -0.01em; }
+.big-money .m { font-size: calc(var(--bm, 96px) * var(--bm-k, 1)); }
+.big-money .t { font-size: calc(var(--bm, 96px) * var(--bm-k, 1) * 0.5); font-weight: 700; color: var(--hero-tail, var(--text-3)); letter-spacing: -0.01em; }
 
 /* ==========================================================================
    Nhắc việc, danh sách
@@ -1012,13 +1012,23 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 [data-theme="dark"] .pagetop.tone-tim { --field: #3B2C7E; --field-bg-solid: #3B2C7E; --field-chip: #4A3A92; }
 [data-theme="dark"] .pagetop.tone-oai { --field: #2C2650; --field-bg-solid: #2C2650; --field-ink: #FFF7E7; --field-num: #E9E1FF; --field-sub: #CDBFFF; --field-tail: #B9A8FF; --field-chip: #3A3266; }
 [data-theme="dark"] .pagetop.tone-muc { --field: #0F0A18; --field-bg-solid: #0F0A18; --field-chip: #241C36; }
-.field-body { display: flex; flex-direction: column; }
+.field-body { display: flex; flex-direction: column; position: relative; }
+/* Mai ngồi ở góc phải khối số (Hôm nay); chữ và số chừa cột bên phải cho Mai */
+.hero-mai { position: absolute; right: -4px; top: 6px; width: 92px; height: auto; pointer-events: none; animation: mascot-pop 0.42s var(--ease-pop) backwards; }
+.field-body:has(> .hero-mai) > :is(.hero-label, .big-money, .hero-cap, .field-row, .delta) { margin-right: 92px; }
+/* Điện thoại hẹp (360–379px): Mai nhỏ lại, số co 10% để không chạm Mai */
+@media (max-width: 379px) {
+  .hero-mai { width: 80px; }
+  .field-body:has(> .hero-mai) > :is(.hero-label, .big-money, .hero-cap, .field-row, .delta) { margin-right: 80px; }
+  .field-body:has(> .hero-mai) .big-money { --bm-k: 0.9; }
+}
 .field-body .hero-label { margin-top: var(--s3); font-size: var(--fs-body); font-weight: 700; color: var(--field-sub); line-height: 1.4; }
 .field-body .big-money { margin-top: 6px; color: var(--field-num); }
 .hero-cap { margin: 10px 0 0; font-size: var(--fs-meta); font-weight: 600; color: var(--field-sub); line-height: 1.5; }
 .hero-cap .link-inline { color: inherit; }
 .field-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
 .field-row .hero-label { margin-top: 0; }
+.field-row > :last-child { margin-left: auto; }   /* máy tính ẩn tiêu đề trong khối: nút / ô tháng vẫn nằm bên phải */
 .field-title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: var(--fs-display); line-height: 1; letter-spacing: -0.01em; }
 .field-body .delta {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-top: var(--s2);
