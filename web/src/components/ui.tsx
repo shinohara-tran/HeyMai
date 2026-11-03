@@ -405,8 +405,17 @@ export function PageHero({ title, stat, statLabel, tone = "lilac", mood = "huong
         {stat !== undefined && <p className="ph-stat"><b className="num">{stat}</b> <span>{statLabel}</span></p>}
         {children && <p className="ph-text">{children}</p>}
       </div>
-      <Mascot mood={mood} size={96} decorative className="ph-mai" />
+      <MaiFrame shape="tron" size={128} className="ph-mai"><Mascot mood={mood} size={84} decorative /></MaiFrame>
     </header>
+  );
+}
+
+/** Khung tròn / vuông Alice vẽ: Mai đặt trong khung thì không trôi lơ lửng trên nền thẻ. */
+export function MaiFrame({ shape, size, className = "", children }: { shape: "tron" | "vuong"; size: number; className?: string; children: ReactNode }) {
+  return (
+    <span className={`mai-frame mf-${shape} ${className}`} style={{ width: size, height: size, backgroundImage: `url(${mascotSrc(`khung-${shape}`)})` }} aria-hidden="true">
+      {children}
+    </span>
   );
 }
 
@@ -415,10 +424,11 @@ export function MaiScene({ name, size = 120 }: { name: string; size?: number }) 
   return <img className="mai-scene" src={`${import.meta.env.BASE_URL}mascot/${name}.png`} width={Math.round(size * 0.91)} height={size} alt="" aria-hidden="true" draggable={false} loading="lazy" />;
 }
 
-export function MaiSays({ mood, size = 96, scene, children, className = "" }: { mood: Mood; size?: number; scene?: string; children: ReactNode; className?: string }) {
+export function MaiSays({ mood, size = 96, scene, framed, children, className = "" }: { mood: Mood; size?: number; scene?: string; framed?: string; children: ReactNode; className?: string }) {
   return (
     <div className={`mascot-row mai-says ${className}`}>
-      {scene ? <MaiScene name={scene} size={Math.round(size * 1.35)} /> : <Mascot mood={mood} size={size} />}
+      {framed ? <MaiFrame shape="vuong" size={Math.round(size * 1.5)}><img src={mascotSrc(framed)} alt="" draggable={false} /></MaiFrame>
+        : scene ? <MaiScene name={scene} size={Math.round(size * 1.35)} /> : <Mascot mood={mood} size={size} />}
       <div className="bubble tail-left" style={{ flex: 1 }}>{children}</div>
     </div>
   );

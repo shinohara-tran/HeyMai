@@ -89,9 +89,9 @@ const MODE_KEY = "heymai.envelopes";
 const ENVELOPE = (
   <svg className="env-art" viewBox="104 134 816 684" preserveAspectRatio="none" aria-hidden="true">
     <rect className="env-paper" x="112" y="210" width="800" height="600" rx="66" />
-    <path className="env-flap" d="M128 276 V230 Q128 226 130 220 Q145 142 220 142 H804 Q879 142 894 220 Q896 226 896 230 V276 L512 420Z" />
+    <path className="env-flap" d="M128 276 V230 Q128 226 130 220 Q145 142 220 142 H804 Q879 142 894 220 Q896 226 896 230 V276 L512 350Z" />
     <path className="env-shine" d="M190 226 Q206 180 260 180 H764" />
-    <path className="env-seam" d="M130 276 L512 420 L894 276" />
+    <path className="env-seam" d="M130 276 L512 350 L894 276" />
   </svg>
 );
 
@@ -109,7 +109,7 @@ export function Envelopes({ style }: { style?: CSSProperties }) {
   const rest = [...named.slice(MAX_SHOWN - 1), ...st.pockets.filter((p) => p.code === OTHER_POCKET)];
   const rows = [...shown.map((p) => ({ code: p.code, left: p.left, share: p.share })),
     ...(rest.length ? [{ code: OTHER_POCKET, left: rest.reduce((a, p) => a + p.left, 0), share: rest.reduce((a, p) => a + p.share, 0) }] : [])]
-    .filter((r) => r.code !== OTHER_POCKET || r.left > 0);
+    .filter((r) => r.code !== OTHER_POCKET || r.left !== 0);
   const month = new Map(st.categories.map((c) => [c.code, c]));
 
   return (
@@ -129,7 +129,7 @@ export function Envelopes({ style }: { style?: CSSProperties }) {
               <li key={r.code} className={`env tone-${lookOf(r.code).tone}`}>
                 {ENVELOPE}
                 <span className="env-name"><CategoryIcon code={r.code} />{name(r.code)}</span>
-                <span className="env-left"><b className="num">{vndShort(r.left)}</b>{low && <i className="env-tag">{r.left > 0 ? "sắp hết" : "hết rồi"}</i>}</span>
+                <span className="env-left"><b className="num">{vndShort(Math.abs(r.left))}</b>{low && <i className="env-tag">{r.left > 0 ? "sắp hết" : r.left < 0 ? "lố" : "hết rồi"}</i>}</span>
               </li>
             );
           })}
@@ -150,7 +150,7 @@ export function Envelopes({ style }: { style?: CSSProperties }) {
                   {c && c.budget > 0 && <span className={`env-bar${c.over ? " over" : ""}`} aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>}
                 </span>
                 <span className="env-row-num">
-                  <span>hôm nay <b className="num">{vndShort(r.left)}</b></span>
+                  <span>{r.left < 0 ? "lố" : "hôm nay"} <b className="num">{vndShort(Math.abs(r.left))}</b></span>
                   {c && c.budget > 0 && <small className="num">tháng {vndShort(c.spent)} / {vndShort(c.budget)}</small>}
                 </span>
               </li>

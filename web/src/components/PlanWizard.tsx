@@ -104,7 +104,7 @@ export function PlanWizard({ initial, onDone, onCancel, doneLabel = "Chốt kế
     <div className="card pad-lg wizard">
       <div className="wizard-head">
         {showDots && <StepDots total={4} current={step} label="Các bước lập kế hoạch" />}
-        <span className="muted" style={{ fontSize: "var(--fs-meta)", fontWeight: 600 }}>Bước {step + 1}/4 · {TITLES[step]}</span>
+        <span className="muted" style={{ fontSize: "var(--fs-meta)", fontWeight: 600 }}>{showDots ? `Bước ${step + 1}/4 · ` : "Lập kế hoạch · "}{TITLES[step]}</span>
       </div>
 
       {step === 0 && (

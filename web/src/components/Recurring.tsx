@@ -73,6 +73,7 @@ export function RecurringSection() {
             {totals.income > 0 && <>, bằng <b>{pct(totals.out, totals.income)}</b> thu nhập đều đặn của {you}</>}.
             {totals.saving > 0 && <> Ngoài ra {you} để dành đều <b className="num">{vnd(totals.saving)}</b> mỗi tháng.</>}
           </p>
+          <div className="rec-cols">
           {KIND_ORDER.map((kind) => {
             const items = recurring.filter((s) => s.kind === kind);
             if (!items.length) return null;
@@ -83,6 +84,7 @@ export function RecurringSection() {
               </div>
             );
           })}
+          </div>
           <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: "12px 0 0" }}>
             Khoản có dấu ~ là khoản lên xuống mỗi tháng (như tiền điện): {me} đoán theo 3 lần gần nhất và không báo đổi giá cho mấy khoản này.
             {" "}{You} thấy khoản nào không đúng thì cứ bỏ qua, {me} chỉ dùng để gợi ý khi lập kế hoạch.

@@ -24,6 +24,12 @@ bảng `LOOK` cùng file.
 | `buon-ngu`, `phong-ma`, `om-heo`, `like`, `che-mat`, `ngai-ngung`, `mat-tim` | | xem bảng `LOOK` (hỏi thăm khuya, chuỗi đứt, để dành, tổng kết tốt, giấu số tiền, sửa khoản đoán sai, cảm ơn) |
 | `avatar` | Mai vẫy tay trong khung tròn tím (Alice vẽ, `mai-avatar-chao-don-trai.png`), 192×192 | ảnh tròn nhỏ (36–64px) |
 | `chao-vay` | cùng ảnh, 480×480 | trang chào |
+| `tro-vui`, `tro-lo` | Mai trỏ tay sang trái, cười / gãi đầu lo (Alice vẽ, `mai-tro-*.png`), cao 420 | khối số trang chủ: còn tiền / lỡ tiêu quá |
+| `canh-vuon` | cành mai nở, Mai tưới cây (`canh-vuon-mai.png`), 720×242 | thẻ Vườn mai trang chủ |
+| `cam-so` | Mai cầm sổ, bong bóng biểu đồ (`mai-cam-so-tai-chinh.png`), cao 420 | trong `khung-vuong`: Báo cáo, cột phải Giao dịch |
+| `khung-tron`, `khung-vuong` | khung hoa tím, lòng trong suốt (`frame-*.png`), 360 | `MaiFrame` trong `ui.tsx`: khối đầu trang phụ, lời Mai |
+
+Ảnh ở bảng trên làm sạch chấm mờ ở mép và thu nhỏ bằng script một lần (giữ mảng lớn, bỏ mảng < 0,05% ảnh), không qua `build_mascot.py`.
 | `chau-lon`, `chau-no`, `chau-heo` | chậu mai đang lớn / trổ bông / héo, 384×384 | ví tiết kiệm ở thanh trên (Hoàng vẽ; đặt `chau-*.png` vào thư mục ảnh gốc, script tự đưa về cùng cỡ chậu) |
 
 Chớp mắt / nhép miệng: đặt thêm `mac-dinh-chop.png` (nhắm mắt) và `mac-dinh-mo.png` (hé miệng) vào thư mục ảnh gốc. Không cần trùng

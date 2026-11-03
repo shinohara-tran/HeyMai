@@ -8,7 +8,7 @@ import { Garden, GardenCard, RepairCard } from "../components/Streak";
 import { Envelopes, QuickActions } from "../components/Today";
 import { PageTop, TopBar } from "../components/TopBar";
 import { catName, TxDetail, TxRow } from "../components/Tx";
-import { BigMoney, Empty, Mascot, MonthPicker, SampleBanner, Sheet } from "../components/ui";
+import { BigMoney, Empty, Mascot, mascotSrc, MonthPicker, SampleBanner, Sheet } from "../components/ui";
 import { WeekBranch } from "../components/WeekBranch";
 import { AskParty } from "../components/AskParty";
 import { dateShort, monthKeyOf, monthName, pct, pctValue, vnd, vndShort, weekdayName } from "../format";
@@ -16,9 +16,9 @@ import { suggestPlan } from "../planMath";
 import { useStore, type Mood } from "../store";
 import type { Transaction } from "../types";
 
-/** Mai ngồi ở góc khối số: ôm gối khi lỡ tiêu quá, vẫy tay khi đã chốt sổ hôm nay, còn lại ngồi bình thường. Chỉ trang trí, con số nói đủ. */
-const HeroMai = ({ pose }: { pose: string }) =>
-  <img key={pose} className="hero-mai" src={`${import.meta.env.BASE_URL}mascot/${pose}.png`} width={280} height={420} alt="" aria-hidden="true" draggable={false} />;
+/** Mai bên phải khối số, tay trỏ vào con số: cười khi còn tiền, gãi đầu khi lỡ tiêu quá. Chỉ trang trí, con số nói đủ. */
+const HeroMai = ({ pose }: { pose: "tro-vui" | "tro-lo" }) =>
+  <img key={pose} className="hero-mai" src={mascotSrc(pose)} width={410} height={420} alt="" aria-hidden="true" draggable={false} />;
 
 /** Thứ tự trên điện thoại (máy tính chia hai cột) */
 const o = (n: number) => ({ "--o": n }) as CSSProperties;
@@ -58,7 +58,7 @@ function HeroCheckin({ onOver }: { onOver: () => void }) {
 }
 
 function HomePlan() {
-  const { data, status: st, plan, today, todayKey, lastCheckin, you, name, navigate, openQuickAdd, bloom } = useStore();
+  const { data, status: st, plan, today, todayKey, you, name, navigate, openQuickAdd, bloom } = useStore();
   const [open, setOpen] = useState<Transaction | null>(null);
   const [checkinOver, setCheckinOver] = useState(false);
   const [garden, setGarden] = useState(false);
@@ -81,7 +81,7 @@ function HomePlan() {
     <div className="page home-b">
       <PageTop tone={over ? "over" : "sun"} title={<>{greet(hour)}, {name ? `${you} ${name}` : you}</>}
         sub={`${weekdayName(today)}, ${today.getDate()} tháng ${today.getMonth() + 1}`}>
-        <HeroMai pose={over ? "ngoi-om-goi" : lastCheckin === todayKey ? "ngoi-vui-ve" : "ngoi-co-ban"} />
+        <HeroMai pose={over ? "tro-lo" : "tro-vui"} />
         <div className="hero-label" id="hero-label">{over ? "Hôm nay lỡ tiêu quá" : "Hôm nay còn tiêu được"}</div>
         <BigMoney value={Math.abs(st.remainingToday)} narrow />
         <div className="hero-chips">
@@ -188,7 +188,7 @@ function HomeMonth() {
   return (
     <div className="page home-m">
       <PageTop title={<>Chào {you}{name ? ` ${name}` : ""}!</>} sub={`Tháng ${Number(cur.month.slice(5))} của ${you}`}>
-        <HeroMai pose="ngoi-co-ban" />
+        <HeroMai pose="tro-vui" />
         <div className="field-row">
           <div className="hero-label" id="hero-label">Đã chi{cur.partial ? ` (${dateShort(cur.covered_from)}–${dateShort(cur.covered_to)})` : ""}</div>
           <MonthPicker onField />

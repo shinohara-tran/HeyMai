@@ -57,7 +57,7 @@ def test_tong_hop_thang_tach_dung_cac_dong_tien():
     assert m["saved"] == 1_500_000
     assert (m["transfer_out"], m["transfer_count"]) == (1_000_000, 1)
     assert (m["unknown_count"], m["unknown_amount"]) == (1, 30_000)
-    assert m["essential"] == 3_500_000 and m["discretionary"] == 45_000 and m["unclassified"] == 30_000
+    assert m["essential"] == 3_545_000 and m["discretionary"] == 0 and m["unclassified"] == 30_000   # ăn uống là thiết yếu
     assert m["by_category"] == {"nha_o": 3_500_000, "an_uong": 45_000, "chua_ro_chi": 30_000}
     assert m["daily"][7] == 3_500_000 and len(m["daily"]) == 31
 

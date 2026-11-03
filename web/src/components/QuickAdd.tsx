@@ -91,7 +91,7 @@ export function CategoryPicker({ direction, value, onChange }: { direction: Dire
 }
 
 function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
-  const { data, entries, saveEntry, removeEntry, closeQuickAdd, todayKey, today, status, plan, toast, you, markActive, Me } = useStore();
+  const { data, entries, saveEntry, removeEntry, closeQuickAdd, todayKey, today, status, plan, toast, you, markActive, me, Me } = useStore();
   const editing = !!preset.id && entries.some((e) => e.id === preset.id);
   const [direction, setDirection] = useState<Direction>(preset.direction ?? "debit");
   // tiền vào mặc định "Thu nhập phụ": lương đã nằm trong kế hoạch nên ghi là lương thì không cộng thêm tiền tiêu
@@ -201,7 +201,9 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
 
       <MoneyInput big value={amount} onChange={setAmount} label="Số tiền" autoFocus={!editing && !!preset.amount}
         hint="Gõ tắt được: 50k = 50.000đ, 1tr5 = 1.500.000đ" />
-      {pocketLeft !== null && <p className="pocket-left">Phong bì {catName(data.taxonomy, category!)} còn {vndShort(pocketLeft)} hôm nay</p>}
+      {pocketLeft !== null && (amount > Math.max(0, pocketLeft)
+        ? <p className="pocket-left warn">Khoản này làm phong bì {catName(data.taxonomy, category!)} lố {vndShort(amount - Math.max(0, pocketLeft))} hôm nay. Vẫn lưu được, {me} chia lại các ngày sau cho.</p>
+        : <p className="pocket-left">Phong bì {catName(data.taxonomy, category!)} còn {vndShort(pocketLeft)} hôm nay</p>)}
       <Keypad onKey={(k) => { setAmountRaw((v) => keypadPress(v, k)); setAmountLocked(true); }} />
       <AmountChips amounts={direction === "debit" ? [20_000, 30_000, 50_000, 100_000, 200_000, 500_000] : [100_000, 500_000, 1_000_000, 2_000_000, 5_000_000]}
         value={amount} onPick={setAmount} />

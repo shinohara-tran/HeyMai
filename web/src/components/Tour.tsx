@@ -16,7 +16,7 @@ const TOURS: Partial<Record<Route, Step[]>> = {
     { at: ".nav-fab button, .side-actions .btn-yellow", title: "Ghi chi", say: (you) => `Tiêu gì thì bấm nút này, gõ kiểu “phở 45k” là xong. ${you.charAt(0).toUpperCase() + you.slice(1)} ghi càng đều, con số càng đúng.` },
     { at: ".quick-actions", title: "Làm nhanh", say: (_you, me) => `Tải sao kê mới, ghi tiền vào, dạy ${me} xếp các khoản lạ, hay thử xem mua một món có kham nổi không.` },
     { at: ".pot-chip", title: "Ví tiết kiệm", say: (you, me) => `Chậu mai này là ví tiết kiệm của ${you}. Để dành đều thì cây lớn, đủ mục tiêu thì trổ bông. Bấm vào để đặt mục tiêu nha, ${me} giữ giùm cho.` },
-    { at: ".streak-chip", title: "Chuỗi ngày", say: (you) => `Số ngày liền ${you} chốt sổ. Lỡ quên một hôm thì có hạt mai giữ chuỗi giúp.` },
+    { at: ".streak-chip", title: "Chuỗi ngày", say: (you) => `Số ngày liền ${you} ghi sổ: ghi một khoản hay bấm chốt sổ đều tính. Lỡ quên một hôm thì có hạt mai giữ chuỗi giúp.` },
     { at: ".topbar .bell", title: "Việc đang chờ", say: (you, me) => `Khoản nào ${me} chưa rõ, file nào thiếu, ${me} để hết ở đây cho ${you} xem lúc rảnh.` },
   ],
   "ke-hoach": [

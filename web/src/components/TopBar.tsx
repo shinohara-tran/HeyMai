@@ -1,6 +1,6 @@
 /* Thanh trên cùng (B+): một nút đổi cả hồ sơ lẫn ví đang xem, chuỗi chốt sổ, chuông gom việc đang chờ.
    Trên máy tính: tiêu đề trang bên trái, ô tìm giao dịch + chuỗi + chuông bên phải (nút đổi hồ sơ nằm ở thanh bên). */
-import { ArrowLeftRight, Bell, CalendarCheck, ChevronDown, ChevronRight, CircleAlert, FileUp, LayoutGrid, Moon, Pencil, Plus, Search, Settings, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, Bell, CalendarCheck, ChevronDown, ChevronRight, CircleAlert, FileUp, LayoutGrid, Moon, Pencil, Plus, Search, Settings, Sparkles, TrendingDown, TrendingUp, User } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { dateFull, dateShort, isoDay, monthKeyOf, monthName, pct, SOURCE_NAME, vnd, vndShort } from "../format";
 import { createProfile, readRegistry, renameProfile, switchProfile, type ProfileInfo } from "../persist";
@@ -112,8 +112,8 @@ const TONES = ["ink", "pink", "teal", "violet", "amber"];
 const WALLET_ORDER = ["MB", "BIDV", "TCB", "VCB", "MOMO", "MANUAL"];
 
 export function ProfileAvatar({ name, tone = "ink", size = 40 }: { name: string; tone?: string; size?: number }) {
-  const letter = (name.trim()[0] ?? "?").toUpperCase();
-  return <span className={`p-avatar av-${tone}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }} aria-hidden="true">{letter}</span>;
+  const letter = name.trim()[0]?.toUpperCase();   // chưa đặt tên: hình người, không lấy chữ "B" của "bạn"
+  return <span className={`p-avatar av-${tone}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }} aria-hidden="true">{letter ?? <User size={Math.round(size * 0.5)} strokeWidth={2.4} />}</span>;
 }
 
 export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -154,7 +154,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <Sheet open={open} onClose={onClose} title="Hồ sơ và ví" className="account-sheet">
       <div className="me-card">
-        <ProfileAvatar name={name || you} tone={me?.tone} size={52} />
+        <ProfileAvatar name={name} tone={me?.tone} size={52} />
         <span className="main-col">
           <b>{name || "Hồ sơ của " + you}</b>
           <span>Mai gọi là “{settings.pronoun}” · lưu trong trình duyệt này</span>
@@ -262,7 +262,7 @@ export function Switcher({ onOpen, block = false }: { onOpen: () => void; block?
   return (
     <button className={`switcher${block ? " block" : ""}`} onClick={onOpen} aria-haspopup="dialog"
       aria-label={`Đổi hồ sơ hoặc ví. Đang xem: ${name || you}, ${wallet}`}>
-      <ProfileAvatar name={name || you} tone={me?.tone} size={40} />
+      <ProfileAvatar name={name} tone={me?.tone} size={40} />
       <span className="sw-text"><b>{name || you}</b><span>{wallet}</span></span>
       <ChevronDown size={18} strokeWidth={2.4} aria-hidden="true" />
     </button>

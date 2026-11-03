@@ -103,90 +103,96 @@ export function PlanPage() {
           <button className="btn btn-secondary btn-sm" onClick={() => setEditing(plan)}><Pencil size={16} aria-hidden="true" /> Sửa</button>
         </div>
         {st && <>
+          <div className="hero-key">
           <div className="hero-label">{st.leftMonth >= 0 ? `Còn để tiêu ${monthLabel(st.monthKey).toLowerCase()}` : "Đã tiêu lố so với kế hoạch"}</div>
           <BigMoney value={Math.abs(st.leftMonth)} size={64} />
-          {st.leftMonth >= 0 && <p className="hero-cap">trong {st.daysLeft} ngày, mỗi ngày khoảng {vnd(Math.floor(st.leftMonth / st.daysLeft / 1000) * 1000)}</p>}
+          {st.leftMonth >= 0 && <p className="hero-cap">mỗi ngày khoảng {vnd(st.allowanceToday)}, còn {st.daysLeft} ngày</p>}
+          </div>
           <MonthDays today={today} daysLeft={st.daysLeft} />
         </>}
       </PageTop>
       <SampleBanner />
 
-      <div className="reports-grid">
-        {st && (
-          <section className="card pad-lg" aria-labelledby="pm-h">
-            <h2 id="pm-h" style={{ margin: 0 }}>Tiền linh hoạt tháng này</h2>
-            <div className="progress big-progress" style={{ margin: "12px 0" }} aria-hidden="true">
-              <span style={{ width: pct(Math.min(st.spentFlex, st.flexBudget), st.flexBudget || 1), background: st.leftMonth < 0 ? "var(--danger)" : undefined }} />
+      {/* hai cột cao gần bằng nhau: tiền tháng + khoản cố định | phong bì + làm lại kế hoạch */}
+      <div className="plan-cols">
+        <div className="stack">
+          {st && (
+            <section className="card pad-lg" aria-labelledby="pm-h">
+              <h2 id="pm-h" style={{ margin: 0 }}>Tiền linh hoạt tháng này</h2>
+              <div className="progress big-progress" style={{ margin: "12px 0" }} aria-hidden="true">
+                <span style={{ width: pct(Math.min(st.spentFlex, st.flexBudget), st.flexBudget || 1), background: st.leftMonth < 0 ? "var(--danger)" : undefined }} />
+              </div>
+              <div className="breakdown">
+                <div><span>Thu nhập{plan.irregular ? " (tháng thấp nhất)" : ""}</span><span className="num">{vnd(plan.income)}</span></div>
+                {extra > 0 && <div><span>Thu nhập thêm tháng này</span><span className="num">+{vnd(extra)}</span></div>}
+                <div><span>Khoản cố định</span><span className="num">{fixedTotal > 0 ? "−" : ""}{vnd(fixedTotal)}</span></div>
+                <div><span>Để dành</span><span className="num">{plan.savings > 0 ? "−" : ""}{vnd(plan.savings)}</span></div>
+                <div className="total"><span>Tiêu linh hoạt</span><b className="num">{vnd(st.flexBudget)}</b></div>
+                <div><span>Đã tiêu tới hôm nay ({today.getDate()}/{st.monthKey.slice(5)})</span><span className="num">{vnd(st.spentFlex)}</span></div>
+              </div>
+              <div className="row-actions" style={{ marginTop: 12 }}>
+                <button className="btn btn-secondary btn-sm" onClick={() => setExtraOpen(true)}><Coins size={16} aria-hidden="true" /> Có thêm thu nhập</button>
+              </div>
+            </section>
+          )}
+
+          <section className="card" aria-labelledby="pf-h">
+            <div className="section-head" style={{ marginTop: 0 }}>
+              <h2 id="pf-h">Khoản cố định</h2>
+              <span className="num" style={{ fontWeight: 700 }}>{vnd(fixedTotal)}</span>
             </div>
-            <div className="breakdown">
-              <div><span>Thu nhập{plan.irregular ? " (tháng thấp nhất)" : ""}</span><span className="num">{vnd(plan.income)}</span></div>
-              {extra > 0 && <div><span>Thu nhập thêm tháng này</span><span className="num">+{vnd(extra)}</span></div>}
-              <div><span>Khoản cố định</span><span className="num">−{vnd(fixedTotal)}</span></div>
-              <div><span>Để dành</span><span className="num">−{vnd(plan.savings)}</span></div>
-              <div className="total"><span>Tiêu linh hoạt</span><b className="num">{vnd(st.flexBudget)}</b></div>
-              <div><span>Đã tiêu tới hôm nay ({today.getDate()}/{st.monthKey.slice(5)})</span><span className="num">{vnd(st.spentFlex)}</span></div>
+            {plan.fixed.length === 0 ? (
+              <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>Chưa có khoản cố định nào.</p>
+            ) : (
+              <div className="list">
+                {plan.fixed.map((f) => (
+                  <div key={f.id} className="row">
+                    <CategoryIcon code={f.category} />
+                    <span className="main-col">
+                      <span className="title">{f.name}</span>
+                      <span className="sub">
+                        <span>{catName(data.taxonomy, f.category)}</span>
+                        {f.day ? <span>· ngày {f.day}</span> : null}
+                      </span>
+                      {f.recurring && changed.get(f.recurring) && <span className="rec-chips"><ChangeChip c={changed.get(f.recurring)!} /></span>}
+                    </span>
+                    <span className="right-col">
+                      <span className="amount num">{vnd(f.amount)}</span>
+                      {f.recurring && paidOn.get(f.recurring) && <span className="chip success">Đã trừ {dateShort(paidOn.get(f.recurring)!)}</span>}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {st && st.spentFixed > 0 && <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: "8px 0 0" }}>Tháng này đã trả {vnd(st.spentFixed)} trong các mục cố định.</p>}
+          </section>
+        </div>
+        <div className="stack">
+          <section aria-labelledby="pc-h">
+            <div className="section-head" style={{ marginTop: 0 }}>
+              <h2 id="pc-h">Từng phong bì</h2>
+              <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>đã chi / hạn mức</span>
             </div>
-            <div className="row-actions" style={{ marginTop: 12 }}>
-              <button className="btn btn-secondary btn-sm" onClick={() => setExtraOpen(true)}><Coins size={16} aria-hidden="true" /> Có thêm thu nhập</button>
+            <BudgetRows onAdjust={setAdjust} />
+            {st && st.allocated !== st.flexBudget && (
+              <p className="callout warning" style={{ marginTop: 12 }}>
+                {st.allocated < st.flexBudget ? `Còn ${vnd(st.flexBudget - st.allocated)} chưa chia cho mục nào.` : `Các mục đang chia lố ${vnd(st.allocated - st.flexBudget)}.`}{" "}
+                <button className="link-inline" onClick={() => setEditing(plan)}>Chia lại</button>
+              </p>
+            )}
+          </section>
+
+          <section className="card" aria-labelledby="po-h">
+            <h2 id="po-h" style={{ fontSize: "var(--fs-body)", margin: "0 0 8px" }}>Làm lại kế hoạch</h2>
+            <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: "0 0 12px" }}>
+              Kế hoạch áp dụng cho mọi tháng. Tháng nào có thêm thu nhập thì {you} bấm “Có thêm thu nhập”, không cần sửa cả kế hoạch.
+            </p>
+            <div className="row-actions wrap">
+              {suggestion && <button className="btn btn-secondary btn-sm" onClick={() => setEditing({ ...suggestion, extra: plan.extra })}><RotateCcw size={16} aria-hidden="true" /> Gợi ý lại từ sao kê</button>}
+              <button className="btn btn-danger btn-sm" onClick={() => setConfirmDel(true)}><Trash2 size={16} aria-hidden="true" /> Xoá kế hoạch</button>
             </div>
           </section>
-        )}
-
-        <section aria-labelledby="pc-h">
-          <div className="section-head" style={{ marginTop: 0 }}>
-            <h2 id="pc-h">Từng phong bì</h2>
-            <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>đã chi / hạn mức</span>
-          </div>
-          <BudgetRows onAdjust={setAdjust} />
-          {st && st.allocated !== st.flexBudget && (
-            <p className="callout warning" style={{ marginTop: 12 }}>
-              {st.allocated < st.flexBudget ? `Còn ${vnd(st.flexBudget - st.allocated)} chưa chia cho mục nào.` : `Các mục đang chia lố ${vnd(st.allocated - st.flexBudget)}.`}{" "}
-              <button className="link-inline" onClick={() => setEditing(plan)}>Chia lại</button>
-            </p>
-          )}
-        </section>
-
-        <section className="card" aria-labelledby="pf-h">
-          <div className="section-head" style={{ marginTop: 0 }}>
-            <h2 id="pf-h">Khoản cố định</h2>
-            <span className="num" style={{ fontWeight: 700 }}>{vnd(fixedTotal)}</span>
-          </div>
-          {plan.fixed.length === 0 ? (
-            <p className="text-2" style={{ margin: 0, fontSize: "var(--fs-body)" }}>Chưa có khoản cố định nào.</p>
-          ) : (
-            <div className="list">
-              {plan.fixed.map((f) => (
-                <div key={f.id} className="row">
-                  <CategoryIcon code={f.category} />
-                  <span className="main-col">
-                    <span className="title">{f.name}</span>
-                    <span className="sub">
-                      <span>{catName(data.taxonomy, f.category)}</span>
-                      {f.day ? <span>· ngày {f.day}</span> : null}
-                    </span>
-                    {f.recurring && changed.get(f.recurring) && <span className="rec-chips"><ChangeChip c={changed.get(f.recurring)!} /></span>}
-                  </span>
-                  <span className="right-col">
-                    <span className="amount num">{vnd(f.amount)}</span>
-                    {f.recurring && paidOn.get(f.recurring) && <span className="chip success">Đã trừ {dateShort(paidOn.get(f.recurring)!)}</span>}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-          {st && st.spentFixed > 0 && <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: "8px 0 0" }}>Tháng này đã trả {vnd(st.spentFixed)} trong các mục cố định.</p>}
-        </section>
-
-        <section className="card" aria-labelledby="po-h">
-          <h2 id="po-h" style={{ fontSize: "var(--fs-body)", margin: "0 0 8px" }}>Làm lại kế hoạch</h2>
-          <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: "0 0 12px" }}>
-            Kế hoạch áp dụng cho mọi tháng. Tháng nào có thêm thu nhập thì {you} bấm “Có thêm thu nhập”, không cần sửa cả kế hoạch.
-          </p>
-          <div className="row-actions wrap">
-            {suggestion && <button className="btn btn-secondary btn-sm" onClick={() => setEditing({ ...suggestion, extra: plan.extra })}><RotateCcw size={16} aria-hidden="true" /> Gợi ý lại từ sao kê</button>}
-            <button className="btn btn-danger btn-sm" onClick={() => setConfirmDel(true)}><Trash2 size={16} aria-hidden="true" /> Xoá kế hoạch</button>
-          </div>
-        </section>
+        </div>
       </div>
 
       <Sheet open={adjust !== null} onClose={() => setAdjust(null)} title="Điều chỉnh kế hoạch">

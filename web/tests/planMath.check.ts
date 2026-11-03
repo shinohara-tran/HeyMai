@@ -72,7 +72,7 @@ assert(Object.values(defaultBudgets(1_234_567, ["an_uong", "di_chuyen"])).reduce
   assert(maiStories({ ...cur, partial: true }, prev, [], (c) => c).every((x) => !x.includes("so với tháng trước")), "Mai kể: tháng chưa đủ thì không so");
 }
 const tax = [
-  { code: "an_uong", name: "Ăn uống", group: "chi_tieu", essential: "khong" },
+  { code: "an_uong", name: "Ăn uống", group: "chi_tieu", essential: "co" },
   { code: "nha_o", name: "Nhà ở", group: "chi_tieu", essential: "co" },
   { code: "chua_ro_chi", name: "Chưa rõ", group: "chi_tieu", essential: null },
   { code: "luong", name: "Lương", group: "tien_vao", essential: null },
@@ -264,9 +264,12 @@ assert(wb2.days[6].state === "bloom" && wb2.streak === 4, "chốt sổ hôm nay 
   assert(sum("left") === Math.round(st3.remainingToday / 1000) * 1000, `tổng còn lại theo túi = còn tiêu được (${sum("left")} / ${st3.remainingToday})`);
   assert(!st3.pockets.some((x) => x.code === "giai_tri" && x.share > 0), "túi đã lố cả tháng không còn phần hôm nay");
   assert(st3.pockets[st3.pockets.length - 1].code === "khac", "phần chưa chia đứng cuối");
-  assert(st3.pockets.every((x) => x.share % 1000 === 0 && x.left >= 0), "làm tròn 1.000đ, không âm");
+  assert(st3.pockets.every((x) => x.share % 1000 === 0 && x.left % 1000 === 0), "làm tròn 1.000đ");
   const stOver = planStatus(p3, [tx("2026-10-11T12:00:00", 900_000, "an_uong")], tax2, today);
-  assert(stOver.remainingToday < 0 && stOver.pockets.every((x) => x.left === 0), "lố hôm nay: mọi túi còn 0");
+  const overAn = stOver.pockets.find((x) => x.code === "an_uong")!;
+  assert(stOver.remainingToday < 0 && overAn.left < 0, "lố hôm nay: túi ăn uống âm");
+  assert(stOver.pockets.filter((x) => x.code !== "an_uong" && x.share > 0).every((x) => x.left === x.share), "lố một túi: túi khác giữ nguyên phần của mình");
+  assert(stOver.pockets.reduce((a, x) => a + x.left, 0) === Math.round(stOver.remainingToday / 1000) * 1000, "lố: tổng các túi vẫn bằng số to");
 }
 
 // ---- số liệu tháng tính lại khi xem một ví ----
@@ -284,7 +287,7 @@ import { summarizeMonths } from "../src/summary";
   assert(ms.map((m) => m.month).join() === "2026-09,2026-10", "tháng cũ trước mới sau");
   assert(sep.spending === 3_065_000 && sep.income === 16_000_000 && sep.saved === 1_000_000, "chi, thu, để dành");
   assert(sep.transfer_out === 500_000 && sep.transfer_count === 1, "tự chuyển không tính là chi");
-  assert(sep.essential === 3_000_000 && sep.discretionary === 45_000 && sep.unclassified === 20_000, "thiết yếu / tuỳ ý / khác");
+  assert(sep.essential === 3_045_000 && sep.discretionary === 0 && sep.unclassified === 20_000, "thiết yếu / tuỳ ý / khác");
   assert(sep.daily[2] === 3_045_000 && sep.daily.length === 30 && sep.unknown_count === 1, "chi theo ngày, đếm chưa rõ");
   assert(sep.partial && sep.covered_from === "2026-09-03" && ms[1].covered_to === "2026-10-02", "tháng thiếu dữ liệu được đánh dấu");
   assert(Object.keys(sep.by_category)[0] === "nha_o", "danh mục xếp theo số tiền");
@@ -371,7 +374,7 @@ import sample from "./fixtures/sample-analysis.json";
   for (let day = 1; day <= 28; day++) {
     const st = planStatus(plan, d.transactions, d.taxonomy, new Date(Number(last.slice(0, 4)), Number(last.slice(5)) - 1, day, 20));
     const share = st.pockets.reduce((a, p) => a + p.share, 0), left = st.pockets.reduce((a, p) => a + p.left, 0);
-    if (share !== st.allowanceToday || left !== Math.max(0, Math.round(st.remainingToday / 1000) * 1000)) bad++;
+    if (share !== st.allowanceToday || left !== Math.round(st.remainingToday / 1000) * 1000) bad++;
   }
   assert(bad === 0, `dữ liệu mẫu: 28 ngày, ngày nào tổng các túi cũng bằng số to (lệch ${bad} ngày)`);
 }

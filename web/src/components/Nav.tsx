@@ -33,7 +33,7 @@ function countFor(r: Route, pending: { teach: number; review: number }) {
 
 /** Máy tính: thanh bên có nút đổi hồ sơ / ví ở trên cùng, rồi tới các trang. */
 export function Sidebar() {
-  const { route, navigate, setUploadOpen, openQuickAdd, you } = useStore();
+  const { route, navigate, setUploadOpen, openQuickAdd, you, settings } = useStore();
   const pending = usePending();
   const [account, setAccount] = useState(false);
   return (
@@ -44,7 +44,8 @@ export function Sidebar() {
       </div>
       <Switcher block onOpen={() => setAccount(true)} />
       <nav aria-label="Trang">
-        {ITEMS.map(({ route: r, label, icon: Icon }) => {
+        {/* chỉ lập kế hoạch thì chưa có ví nào để chuyển qua lại */}
+        {ITEMS.filter((it) => it.route !== "chuyen-vi" || settings.mode !== "plan").map(({ route: r, label, icon: Icon }) => {
           const n = countFor(r, pending);
           return (
             <button key={r} className="side-item" aria-current={route === r ? "page" : undefined} onClick={() => navigate(r)}>

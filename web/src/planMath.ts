@@ -160,8 +160,10 @@ function splitToday(categories: CategoryStatus[], byCat: Record<string, number>,
 
   const pool = flexBudget - (spentFlex - spentTodayFlex);
   const shares = round1k(absorb(rows.map((r) => r.left), pool).map((v) => v / Math.max(1, daysLeft)), allowance);
-  const remaining = allowance - spentTodayFlex;
-  const lefts = round1k(absorb(shares.map((sh, i) => sh - rows[i].today), remaining), Math.max(0, Math.round(remaining / 1000) * 1000));
+  // Mỗi túi giữ phần của riêng nó: túi nào lố thì âm, túi khác không bị kéo về 0. Tổng vẫn đúng bằng phần còn lại hôm nay.
+  const lefts = shares.map((sh, i) => Math.round((sh - rows[i].today) / 1000) * 1000);
+  const big = shares.indexOf(Math.max(...shares));
+  if (big >= 0) lefts[big] += Math.round((allowance - spentTodayFlex) / 1000) * 1000 - lefts.reduce((a, b) => a + b, 0);
   return rows
     .map((r, i) => ({ code: r.code, share: shares[i], spentToday: r.today, left: lefts[i] }))
     .filter((p) => p.share > 0 || p.spentToday > 0)

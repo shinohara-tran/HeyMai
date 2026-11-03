@@ -11,7 +11,7 @@ import { dateShort, monthLabel, monthName, pct, pctValue, vnd } from "../format"
 import { useStore } from "../store";
 
 export function Reports() {
-  const { data, months, current: cur, previous: prev, setMonth, you, routeParams, me } = useStore();
+  const { data, months, current: cur, previous: prev, setMonth, you, routeParams, me, settings, status } = useStore();
   const [recap, setRecap] = useState<string | null>(null);
   useEffect(() => {
     if (routeParams.recap && months.some((m) => m.month === routeParams.recap)) { setMonth(routeParams.recap); setRecap(routeParams.recap); }
@@ -28,6 +28,9 @@ export function Reports() {
   }
 
   const comparable = prev && !cur.partial && !prev.partial && prev.spending > 0;
+  // Chỉ lập kế hoạch (không sao kê): tiền vào không có trong giao dịch, lấy thu nhập của kế hoạch tháng này.
+  const planOnly = settings.mode === "plan";
+  const income = planOnly && status && status.monthKey === cur.month ? status.income : cur.income;
   const delta = comparable ? (cur.spending - prev!.spending) / prev!.spending : null;
   const codes = [...new Set([...Object.keys(cur.by_category), ...Object.keys(prev?.by_category ?? {})])]
     .sort((a, b) => (cur.by_category[b] ?? 0) - (cur.by_category[a] ?? 0));
@@ -36,8 +39,8 @@ export function Reports() {
   const stories = maiStories(cur, prev, data.recurring, (c) => catName(data.taxonomy, c));
 
   const slices = [
-    { key: "essential", label: "Thiết yếu", hint: "nhà, hoá đơn, đi lại, sức khoẻ", value: cur.essential, color: "var(--viz-essential)" },
-    { key: "discretionary", label: "Tuỳ ý", hint: "ăn uống, giải trí, mua sắm", value: cur.discretionary, color: "var(--viz-discretionary)" },
+    { key: "essential", label: "Thiết yếu", hint: "nhà, hoá đơn, ăn uống, đi lại", value: cur.essential, color: "var(--viz-essential)" },
+    { key: "discretionary", label: "Tuỳ ý", hint: "giải trí, mua sắm, cho đi", value: cur.discretionary, color: "var(--viz-discretionary)" },
     { key: "other", label: "Khác", hint: "chưa rõ, chuyển người khác", value: cur.unclassified, color: "var(--viz-other)" },
   ];
 
@@ -45,7 +48,7 @@ export function Reports() {
     <div className="page tx-page">
       <PageTop tone="muc" title="Báo cáo" sub={monthLabel(cur.month)}
         side={stories.length > 0 && (
-          <MaiSays mood="huong-dan" size={96} scene="canh-hoa-don">
+          <MaiSays mood="huong-dan" size={96} framed="cam-so">
             {stories[0]}
             {stories.slice(1).map((s) => <span key={s} style={{ display: "block", marginTop: 6, fontSize: "var(--fs-meta)" }}>{s}</span>)}
           </MaiSays>
@@ -54,12 +57,14 @@ export function Reports() {
           <h1 className="field-title">Báo cáo</h1>
           <MonthPicker onField />
         </div>
+        <div className="hero-key">
         <div className="hero-label">Tổng chi tiêu {monthLabel(cur.month).toLowerCase()}</div>
         <BigMoney value={cur.spending} size={64} />
         <p className="hero-cap">
           {delta !== null && prev ? <>{delta <= 0 ? "Giảm" : "Tăng"} {pctValue(Math.abs(delta))} so với {monthName(prev.month)} · </> : null}
           <button className="link-inline" onClick={() => setRecap(cur.month)}>Xem tổng kết tháng</button>
         </p>
+        </div>
       </PageTop>
       <Sheet open={recap !== null} onClose={() => setRecap(null)} title={`Tổng kết tháng ${Number((recap ?? cur.month).slice(5))}`}>
         {recap && <MonthRecap month={recap} />}
@@ -77,16 +82,16 @@ export function Reports() {
         )}
         <section className="card pad-lg" aria-labelledby="sum-h">
           <h2 id="sum-h" style={{ margin: 0 }}>Tiền vào và ra</h2>
-          {cur.partial && (
+          {cur.partial && !planOnly && (
             <div className="chip warning" style={{ marginTop: 4 }}>
               Sao kê chỉ có {dateShort(cur.covered_from)}–{dateShort(cur.covered_to)}, chưa đủ cả tháng
             </div>
           )}
           <div className="kv" style={{ marginTop: 16 }}>
-            <dt>Tiền vào</dt><dd className="num">{vnd(cur.income)}</dd>
+            <dt>{planOnly ? "Thu nhập theo kế hoạch" : "Tiền vào"}</dt><dd className="num">{vnd(income)}</dd>
             <dt>Để dành</dt><dd className="num">{vnd(cur.saved)}</dd>
-            <dt>Còn lại sau chi tiêu và để dành</dt><dd className="num">{vnd(cur.income - cur.spending - cur.saved)}</dd>
-            <dt>Tự chuyển giữa các ví (không tính)</dt><dd className="num">{vnd(cur.transfer_out)}</dd>
+            <dt>Còn lại sau chi tiêu và để dành</dt><dd className="num">{vnd(income - cur.spending - cur.saved)}</dd>
+            {!planOnly && <><dt>Tự chuyển giữa các ví (không tính)</dt><dd className="num">{vnd(cur.transfer_out)}</dd></>}
           </div>
         </section>
 
@@ -129,7 +134,7 @@ export function Reports() {
             <h2 id="bycat-h">Theo danh mục</h2>
             {comparable && prev && <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>So với {monthName(prev.month)}</span>}
           </div>
-          <div>
+          <div className="cat-cols">
             {codes.map((code) => {
               const v = cur.by_category[code] ?? 0;
               const before = prev?.by_category[code] ?? 0;

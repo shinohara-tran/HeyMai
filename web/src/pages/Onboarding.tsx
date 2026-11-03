@@ -4,6 +4,7 @@ import { CategoryIcon, UNKNOWN } from "../categories";
 import { AccentPicker, PronounPicker, ThemePicker } from "../components/Appearance";
 import { usePending } from "../components/Nav";
 import { PlanWizard } from "../components/PlanWizard";
+import { resetTour } from "../components/Tour";
 import { Analyzing, FilePicker } from "../components/Upload";
 import { catName } from "../components/Tx";
 import { MaiSays, Mascot, StepDots } from "../components/ui";
@@ -59,6 +60,7 @@ export function Onboarding() {
 
   const finish = (to: "tong-quan" | "day-em" = "tong-quan") => {
     updateSettings({ onboarded: true });
+    resetTour();   // dấu "đã xem" có thể còn từ lúc xem dữ liệu mẫu: người dùng thật xem lại từ đầu
     navigate(to);
     toast({ text: `Chào mừng ${you} đến với HeyMai! Có gì cứ bấm nút + để ghi nhanh nha.`, mood: "an-mung" });
   };

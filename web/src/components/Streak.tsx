@@ -7,7 +7,7 @@ import { addDays, MILESTONES, REPAIR_DAYS, SEED_MAX } from "../streak";
 import { Bloom } from "./Flower";
 import { TxRow } from "./Tx";
 import { Flower } from "./WeekBranch";
-import { MaiSays, Sheet } from "./ui";
+import { MaiSays, mascotSrc, Sheet } from "./ui";
 
 /* ------------------------------------------------------------------ hình vẽ */
 
@@ -71,12 +71,15 @@ export function GardenCard({ style }: { style?: CSSProperties }) {
   const sub = s.seeds > 0 ? `còn ${s.seeds} hạt mai giữ chuỗi` : s.nextSeedIn > 0 ? `còn ${s.nextSeedIn} ngày nữa được hạt mai` : "";
   return (
     <>
-      <button className="garden-card" style={style} onClick={() => setOpen(true)} aria-label={`Vườn mai: ${s.current} ngày liền chốt sổ${sub ? `, ${sub}` : ""}. Mở vườn mai`}>
-        <span>
-          <b>Vườn mai tháng {today.getMonth() + 1}</b>
-          <small>ngày liền chốt sổ{sub ? ` · ${sub}` : ""}</small>
+      <button className="garden-card" style={style} onClick={() => setOpen(true)} aria-label={`Vườn mai: ${s.current} ngày liền ghi sổ${sub ? `, ${sub}` : ""}. Mở vườn mai`}>
+        <img className="garden-art" src={mascotSrc("canh-vuon")} width={720} height={242} alt="" draggable={false} />
+        <span className="garden-row">
+          <span>
+            <b>Vườn mai tháng {today.getMonth() + 1}</b>
+            <small><b className="num">{s.current}</b> ngày liền ghi sổ{sub ? ` · ${sub}` : ""}</small>
+          </span>
+          <ChevronRight size={22} aria-hidden="true" />
         </span>
-        <span className="garden-num num">{s.current}</span>
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={`Vườn mai của ${you}`}>
         <Garden />
@@ -104,7 +107,7 @@ export function Garden() {
   return (
     <div className="garden">
       <div className="garden-stats">
-        <div className="hot"><b className="num">{s.current}</b><span>ngày liền chốt sổ</span></div>
+        <div className="hot"><b className="num">{s.current}</b><span>ngày liền ghi sổ</span></div>
         <div><b className="num">{count("bloom")}</b><span>bông nở tháng này</span></div>
         <div><b className="num">{s.seeds}/{SEED_MAX}</b><span>hạt mai giữ chuỗi</span></div>
       </div>

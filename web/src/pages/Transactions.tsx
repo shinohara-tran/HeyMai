@@ -4,7 +4,7 @@ import { UNKNOWN } from "../categories";
 import { DailyBars } from "../components/Charts";
 import { PageTop, TopBar } from "../components/TopBar";
 import { catName, TxDetail, TxRow } from "../components/Tx";
-import { BigMoney, Empty, MonthPicker, SourceBadge } from "../components/ui";
+import { BigMoney, Empty, MaiSays, MonthPicker, SourceBadge } from "../components/ui";
 import { AskParty } from "../components/AskParty";
 import { dateFull, dateShort, dayHeading, dayKey, SOURCE_NAME, vnd, weekdayName } from "../format";
 import { useStore } from "../store";
@@ -29,7 +29,7 @@ function keepInUrl(params: Record<string, string>) {
 }
 
 export function Transactions() {
-  const { data, viewTx, view, current, routeParams, you, You, openQuickAdd, setUploadOpen, Me } = useStore();
+  const { data, viewTx, view, current, routeParams, you, You, openQuickAdd, setUploadOpen, me, Me } = useStore();
   const [filter, setFilter] = useState<Filter>((routeParams.filter as Filter) || "all");
   const [q, setQ] = useState(routeParams.q ?? "");
   const [open, setOpen] = useState<Transaction | null>(null);
@@ -110,12 +110,14 @@ export function Transactions() {
           <h1 className="field-title">Giao dịch</h1>
           <MonthPicker onField />
         </div>
+        <div className="hero-key">
         <div className="hero-label">Đã chi {current.partial ? `(${dateShort(current.covered_from)}–${dateShort(current.covered_to)})` : "tháng này"}</div>
         <BigMoney value={current.spending} size={64} />
         <p className="hero-cap">
           Thu {vnd(current.income)}
           {current.transfer_count > 0 && <> · {current.transfer_count} lần tự chuyển không tính</>}
         </p>
+        </div>
       </PageTop>
 
       <aside className="tx-aside">
@@ -144,6 +146,9 @@ export function Transactions() {
             </ul>
           </section>
         )}
+        <MaiSays mood="huong-dan" size={72} framed="cam-so" className="tx-mai">
+          Bấm vào một giao dịch để xem vì sao {me} xếp nó vào mục đó. Xếp sai thì {you} đổi mục, {me} nhớ cho lần sau.
+        </MaiSays>
       </div>
       </aside>
 
