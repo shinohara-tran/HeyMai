@@ -91,8 +91,8 @@ export function maiStories(m: MonthSummary, prev: MonthSummary | null, recurring
 
 async function drawCard(r: RecapData, names: (c: string) => string, hide: boolean, who: string): Promise<Blob | null> {
   await Promise.all([
-    document.fonts.load('800 160px "Barlow Condensed"'), document.fonts.load('700 40px "Be Vietnam Pro"'),
-    document.fonts.load('500 32px "Be Vietnam Pro"'),
+    document.fonts.load('800 160px "Baloo 2 Variable"'), document.fonts.load('700 40px "SN Pro Variable"'),
+    document.fonts.load('500 32px "SN Pro Variable"'),
   ]).catch(() => undefined);
   const W = 1080, H = 1350, c = document.createElement("canvas");
   c.width = W; c.height = H;
@@ -105,29 +105,29 @@ async function drawCard(r: RecapData, names: (c: string) => string, hide: boolea
   g.fillStyle = grad; g.beginPath(); g.roundRect(0, 0, W, 640, [0, 0, 64, 64]); g.fill();
 
   const [y, mo] = r.month.month.split("-");
-  g.fillStyle = ink; g.font = '800 64px "Barlow Condensed"'; g.fillText("HeyMai", 80, 120);
-  g.fillStyle = sub; g.font = '700 36px "Be Vietnam Pro"'; g.fillText(`Tổng kết tháng ${Number(mo)}/${y} của ${who}`, 80, 196);
-  g.font = '700 34px "Be Vietnam Pro"';
+  g.fillStyle = ink; g.font = '800 64px "Baloo 2 Variable"'; g.fillText("HeyMai", 80, 120);
+  g.fillStyle = sub; g.font = '700 36px "SN Pro Variable"'; g.fillText(`Tổng kết tháng ${Number(mo)}/${y} của ${who}`, 80, 196);
+  g.font = '700 34px "SN Pro Variable"';
   const delta = r.prev && !r.prev.partial && !r.month.partial && r.prev.spending > 0 ? (r.month.spending - r.prev.spending) / r.prev.spending : null;
   g.fillText(hide ? "Chi tiêu so với tháng trước" : "Đã chi", 80, 300);
-  g.fillStyle = ink; g.font = '800 170px "Barlow Condensed"';
+  g.fillStyle = ink; g.font = '800 170px "Baloo 2 Variable"';
   const big = hide ? (delta === null ? "—" : `${delta <= 0 ? "−" : "+"}${Math.round(Math.abs(delta) * 100)}%`) : vndShort(r.month.spending);
   g.fillText(big, 72, 470);
-  g.fillStyle = sub; g.font = '600 32px "Be Vietnam Pro"';
+  g.fillStyle = sub; g.font = '600 32px "SN Pro Variable"';
   if (!hide && delta !== null) g.fillText(`${delta <= 0 ? "Giảm" : "Tăng"} ${pctValue(Math.abs(delta))} so với tháng trước`, 80, 540);
   if (r.tracked > 0) g.fillText(`${r.bloom}/${r.tracked} ngày tiêu trong mức`, 80, hide ? 540 : 590);
 
-  g.fillStyle = ink; g.font = '800 40px "Be Vietnam Pro"'; g.fillText("Tiền đi đâu nhiều nhất", 80, 750);
+  g.fillStyle = ink; g.font = '800 40px "SN Pro Variable"'; g.fillText("Tiền đi đâu nhiều nhất", 80, 750);
   const max = r.top[0]?.[1] ?? 1;
   r.top.forEach(([code, v], k) => {
     const top = 810 + k * 150;
-    g.fillStyle = ink; g.font = '700 36px "Be Vietnam Pro"'; g.fillText(names(code), 80, top + 40);
-    g.textAlign = "right"; g.font = '800 48px "Barlow Condensed"';
+    g.fillStyle = ink; g.font = '700 36px "SN Pro Variable"'; g.fillText(names(code), 80, top + 40);
+    g.textAlign = "right"; g.font = '800 48px "Baloo 2 Variable"';
     g.fillText(hide ? pct(v, r.month.spending) : vndShort(v), W - 80, top + 44); g.textAlign = "left";
     g.fillStyle = "#F0E5CF"; g.beginPath(); g.roundRect(80, top + 70, W - 160, 22, 11); g.fill();
     g.fillStyle = ["#251C3B", "#6D4BE5", "#FF8FB3"][k]; g.beginPath(); g.roundRect(80, top + 70, Math.max(22, (W - 160) * (v / max)), 22, 11); g.fill();
   });
-  g.fillStyle = "#6B6478"; g.font = '600 30px "Be Vietnam Pro"'; g.fillText("Tiền đi đâu, Mai kể nghe.", 80, H - 80);
+  g.fillStyle = "#6B6478"; g.font = '600 30px "SN Pro Variable"'; g.fillText("Tiền đi đâu, Mai kể nghe.", 80, H - 80);
   return new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
 }
 

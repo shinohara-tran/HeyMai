@@ -1,23 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-/* Chữ: Be Vietnam Pro cho mọi chữ giao diện, Barlow Condensed cho số tiền lớn và tiêu đề ngắn.
-   Tự chứa trong app (không gọi Google Fonts), nạp cả phần chữ Latin lẫn phần dấu tiếng Việt. */
-import "@fontsource/be-vietnam-pro/vietnamese-400.css";
-import "@fontsource/be-vietnam-pro/latin-400.css";
-import "@fontsource/be-vietnam-pro/vietnamese-500.css";
-import "@fontsource/be-vietnam-pro/latin-500.css";
-import "@fontsource/be-vietnam-pro/vietnamese-600.css";
-import "@fontsource/be-vietnam-pro/latin-600.css";
-import "@fontsource/be-vietnam-pro/vietnamese-700.css";
-import "@fontsource/be-vietnam-pro/latin-700.css";
-import "@fontsource/be-vietnam-pro/vietnamese-800.css";
-import "@fontsource/be-vietnam-pro/latin-800.css";
-import "@fontsource/barlow-condensed/vietnamese-600.css";
-import "@fontsource/barlow-condensed/latin-600.css";
-import "@fontsource/barlow-condensed/vietnamese-700.css";
-import "@fontsource/barlow-condensed/latin-700.css";
-import "@fontsource/barlow-condensed/vietnamese-800.css";
-import "@fontsource/barlow-condensed/latin-800.css";
+/* Chữ: SN Pro cho chữ giao diện (đầu nét bo tròn, dễ đọc), Baloo 2 cho số tiền lớn và tiêu đề (tròn, mềm, hợp với Mai).
+   Tự chứa trong app (không gọi Google Fonts); bản biến thiên một file mỗi bảng chữ, trình duyệt chỉ tải phần dấu tiếng Việt khi cần. */
+import "@fontsource-variable/sn-pro/wght.css";
+import "@fontsource-variable/baloo-2/wght.css";
 import "./styles.css";
 import App from "./App";
 

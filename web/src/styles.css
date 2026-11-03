@@ -15,8 +15,8 @@
    ========================================================================== */
 
 :root {
-  --font-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Barlow Condensed", "Be Vietnam Pro", "Arial Narrow", sans-serif;
+  --font-ui: "SN Pro Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Baloo 2 Variable", "SN Pro Variable", system-ui, sans-serif;
   --font-body: var(--font-ui);
   /* Bốn cỡ chữ cho cả app (ngoài số to của khối chính và số đếm trong huy hiệu) */
   --fs-meta: 13px; --fs-body: 16px; --fs-head: 22px; --fs-display: 36px;
@@ -445,6 +445,7 @@ input[type="date"] {
   font-family: var(--font-display); font-weight: 800; line-height: 0.92; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums lining-nums; white-space: nowrap;
 }
+.big-money { --bm-k: 0.84; }   /* Baloo 2 rộng hơn chữ hẹp cũ: thu cỡ để số dài không chạm Mai, không xuống dòng */
 .big-money .m { font-size: calc(var(--bm, 96px) * var(--bm-k, 1)); }
 .big-money .t { font-size: calc(var(--bm, 96px) * var(--bm-k, 1) * 0.5); font-weight: 700; color: var(--hero-tail, var(--text-3)); letter-spacing: -0.01em; }
 
@@ -1071,7 +1072,7 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 @media (max-width: 379px) {
   .hero-mai { width: 96px; }
   .field-body:has(> .hero-mai) > :is(.hero-label, .big-money, .hero-cap, .field-row, .delta) { margin-right: 84px; }
-  .field-body:has(> .hero-mai) .big-money { --bm-k: 0.9; }
+  .field-body:has(> .hero-mai) .big-money { --bm-k: 0.76; }
 }
 .field-body .hero-label { margin-top: var(--s3); font-size: var(--fs-body); font-weight: 700; color: var(--field-sub); line-height: 1.4; }
 .field-body .big-money { margin-top: 6px; color: var(--field-num); }
@@ -1292,7 +1293,7 @@ button.ms-tile:hover { transform: translateY(-1px); }
     box-shadow: var(--field-shadow);
   }
   .pagetop.tone-over .field-body { background: var(--field); }
-  .field-body .big-money .m { font-size: max(var(--bm, 96px), 120px); }
+  .field-body .big-money .m { font-size: calc(max(var(--bm, 96px), 120px) * var(--bm-k, 1)); }
   .tx-page .field-body .big-money .m { font-size: 72px; }
   .lift { margin-top: 0; }
   .week-branch { margin-top: var(--s5); }
