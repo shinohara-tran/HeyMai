@@ -85,6 +85,15 @@ function TryBeforeBuy({ onDone }: { onDone: () => void }) {
 
 const MAX_SHOWN = 5;
 const MODE_KEY = "heymai.envelopes";
+// Phong bì Alice vẽ (phong-bi-mai-base.svg), nắp nông lại để không đè chữ; màu lấy theo danh mục qua CSS.
+const ENVELOPE = (
+  <svg className="env-art" viewBox="104 134 816 684" preserveAspectRatio="none" aria-hidden="true">
+    <rect className="env-paper" x="112" y="210" width="800" height="600" rx="66" />
+    <path className="env-flap" d="M128 276 V230 Q128 226 130 220 Q145 142 220 142 H804 Q879 142 894 220 Q896 226 896 230 V276 L512 420Z" />
+    <path className="env-shine" d="M190 226 Q206 180 260 180 H764" />
+    <path className="env-seam" d="M130 276 L512 420 L894 276" />
+  </svg>
+);
 
 /** "Hôm nay còn tiêu được" chia thành phong bì: các phong bì cộng lại đúng bằng số to.
  *  Gọn: phong bì to, mỗi cái một số. Chi tiết: thêm tiến độ cả tháng của từng túi. Chọn chế độ nào thì nhớ trong máy. */
@@ -118,6 +127,7 @@ export function Envelopes({ style }: { style?: CSSProperties }) {
             const low = r.share > 0 && r.left < r.share * 0.2;
             return (
               <li key={r.code} className={`env tone-${lookOf(r.code).tone}`}>
+                {ENVELOPE}
                 <span className="env-name"><CategoryIcon code={r.code} />{name(r.code)}</span>
                 <span className="env-left"><b className="num">{vndShort(r.left)}</b>{low && <i className="env-tag">{r.left > 0 ? "sắp hết" : "hết rồi"}</i>}</span>
               </li>

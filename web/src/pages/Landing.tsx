@@ -1,6 +1,6 @@
 import { ChevronRight, FileSpreadsheet, Lock, Target } from "lucide-react";
 import { ProfileAvatar } from "../components/TopBar";
-import { Mascot } from "../components/ui";
+import { MascotImg } from "../components/ui";
 import { PROFILE_ID, readRegistry, switchProfile } from "../persist";
 import { useStore } from "../store";
 
@@ -21,7 +21,7 @@ export function Landing() {
             <span>Không cần tài khoản</span>
           </div>
           <div className="lh-mai">
-            <Mascot mood="chao-don" size={150} className="bob" />
+            <MascotImg name="chao-vay" alt="Mai vẫy tay chào" className="lh-face bob" width={150} height={150} draggable={false} />
             <p>Chào {hi}! Mình là Mai. Tiền đi đâu, Mai kể {you} nghe ✿</p>
           </div>
           <h1 className="landing-title">Mỗi ngày biết mình còn tiêu được bao nhiêu.</h1>

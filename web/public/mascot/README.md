@@ -22,7 +22,8 @@ bảng `LOOK` cùng file.
 | `suy-nghi` | chống cằm | đang phân tích (+ kính lúp) |
 | `ngac-nhien` | tròn mắt | tìm thấy (+ bóng đèn) |
 | `buon-ngu`, `phong-ma`, `om-heo`, `like`, `che-mat`, `ngai-ngung`, `mat-tim` | | xem bảng `LOOK` (hỏi thăm khuya, chuỗi đứt, để dành, tổng kết tốt, giấu số tiền, sửa khoản đoán sai, cảm ơn) |
-| `avatar` | mặt cắt từ `mac-dinh`, 256×256, không viền | ảnh tròn nhỏ (36–64px) |
+| `avatar` | Mai vẫy tay trong khung tròn tím (Alice vẽ, `mai-avatar-chao-don-trai.png`), 192×192 | ảnh tròn nhỏ (36–64px) |
+| `chao-vay` | cùng ảnh, 480×480 | trang chào |
 | `chau-lon`, `chau-no`, `chau-heo` | chậu mai đang lớn / trổ bông / héo, 384×384 | ví tiết kiệm ở thanh trên (Hoàng vẽ; đặt `chau-*.png` vào thư mục ảnh gốc, script tự đưa về cùng cỡ chậu) |
 
 Chớp mắt / nhép miệng: đặt thêm `mac-dinh-chop.png` (nhắm mắt) và `mac-dinh-mo.png` (hé miệng) vào thư mục ảnh gốc. Không cần trùng
