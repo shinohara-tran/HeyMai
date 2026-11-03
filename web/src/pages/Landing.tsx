@@ -14,20 +14,20 @@ export function Landing() {
   return (
     <div className="landing">
       <div className="landing-inner">
+        {/* Màn chào kiểu mockup: khối vàng có logo, Mai chào, một câu nói rõ app làm gì */}
         <div className="landing-hero">
-          <Mascot mood="chao-don" size={180} className="bob" />
-          <div>
-            <h1 className="landing-title">
-              <img className="landing-logo only-light" src={`${import.meta.env.BASE_URL}brand/logo.svg`} alt="HeyMai" />
-              <img className="landing-logo only-dark" src={`${import.meta.env.BASE_URL}brand/logo-dark.svg`} alt="HeyMai" />
-            </h1>
-            <p className="landing-tag">Tiền đi đâu, Mai kể bạn nghe.</p>
-            <p className="text-2 landing-lead">
-              Chào {hi}! Mình là Mai, trợ lý chi tiêu của {you} nè ✿ Mình đọc sao kê giúp {you} xem tiền đi đâu,
-              rồi mỗi ngày nhắc {you} còn tiêu được bao nhiêu. {you.charAt(0).toUpperCase() + you.slice(1)} muốn bắt đầu kiểu nào?
-            </p>
+          <div className="lh-top">
+            <img className="landing-logo" src={`${import.meta.env.BASE_URL}brand/logo.svg`} alt="HeyMai" />
+            <span>Không cần tài khoản</span>
           </div>
+          <div className="lh-mai">
+            <Mascot mood="chao-don" size={150} className="bob" />
+            <p>Chào {hi}! Mình là Mai. Tiền đi đâu, Mai kể {you} nghe ✿</p>
+          </div>
+          <h1 className="landing-title">Mỗi ngày biết mình còn tiêu được bao nhiêu.</h1>
+          <p className="landing-lead">Mai đọc sao kê, gạt bỏ tiền tự chuyển giữa các ví, rồi chia phần còn lại vào từng phong bì cho {you}.</p>
         </div>
+        <p className="landing-ask">{you.charAt(0).toUpperCase() + you.slice(1)} muốn bắt đầu kiểu nào?</p>
 
         <div className="door-grid">
           <button className="door" onClick={() => navigate("lam-quen", { path: "statement" })}>

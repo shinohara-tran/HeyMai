@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
 import { catName, CategoryGrid, isPartyRule, partyLabel, RuleBox } from "../components/Tx";
-import { Empty, MaiScene, Mascot, SourceBadge } from "../components/ui";
+import { Empty, MaiScene, Mascot, PageHero, SourceBadge } from "../components/ui";
 import { dateFull, dateShort, pct, timeOf, vnd } from "../format";
 import { useStore } from "../store";
 import type { Transaction } from "../types";
@@ -123,10 +123,9 @@ export function Teach() {
   const t = group?.latest;
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>Dạy Mai một lần</h1>
-        <span className="muted num" style={{ fontWeight: 600, fontSize: "var(--fs-body)" }}>còn {groups.length} nhóm</span>
-      </div>
+      <PageHero title="Dạy Mai một lần" stat={groups.length} statLabel={`nhóm ${me} chưa rõ`} mood="tim-thay">
+        Mấy khoản này chữ trong sao kê không nói là gì. {You} chỉ {me} một lần, lần sau {me} tự xếp.
+      </PageHero>
       <div className="tabs" role="tablist" aria-label="Nhóm cần dạy">
         <button className="tab" role="tab" aria-selected={activeTab === "debit"} onClick={() => { setTab("debit"); setSelected(null); }}>
           Khoản chi <span className="tab-count">{byDir.debit.length}</span>

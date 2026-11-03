@@ -2,6 +2,7 @@ import { ArrowLeftRight, ChartColumn, List, Plus, Settings, Sparkles, Sun, Uploa
 import { useMemo, useState } from "react";
 import { useStore, type Route } from "../store";
 import { AccountSheet, Switcher } from "./TopBar";
+import { Avatar } from "./ui";
 
 export const APP_NAME = "HeyMai";
 
@@ -62,9 +63,9 @@ export function Sidebar() {
           <Upload size={18} aria-hidden="true" /> Tải sao kê
         </button>
       </div>
-      <div className="side-foot muted" style={{ fontSize: "var(--fs-meta)" }}>
-        <span>Tiền đi đâu, Mai kể {you} nghe.</span>
-        <span>Dữ liệu lưu trong trình duyệt này.</span>
+      <div className="side-foot">
+        <Avatar />
+        <span><b>Tiền đi đâu, Mai kể {you} nghe.</b> Dữ liệu lưu trong trình duyệt này.</span>
       </div>
       <AccountSheet open={account} onClose={() => setAccount(false)} />
     </aside>

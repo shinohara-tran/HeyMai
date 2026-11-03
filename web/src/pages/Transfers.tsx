@@ -1,6 +1,6 @@
 import { ArrowRight, CircleCheck, CircleAlert, ThumbsDown, ThumbsUp, UserCheck } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Avatar, Empty, MaiSays, MonthPicker, SourceBadge } from "../components/ui";
+import { Avatar, Empty, MaiSays, MonthPicker, PageHero, SourceBadge } from "../components/ui";
 import { dateFull, dateShort, dayHeading, dayKey, monthName, SOURCE_NAME, timeOf, vnd } from "../format";
 import { useStore } from "../store";
 import type { Transfer } from "../types";
@@ -82,11 +82,11 @@ export function Transfers() {
   const fees = pairs.reduce((a, p) => a + p.fee, 0);
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <h1>Chuyển giữa các ví</h1>
-        <MonthPicker />
-      </div>
+    <div className="page narrow">
+      <PageHero title="Chuyển giữa các ví" tone="mint" stat={`${pairs.length} cặp`} statLabel="tự chuyển, không tính là chi tiêu"
+        mood={review.length ? "nhac-nho" : "thanh-cong"} aside={<MonthPicker />}>
+        {review.length > 0 && `Còn ${review.length} cặp ${me} chưa chắc. ${You} xem giúp nha, chạm một cái là xong.`}
+      </PageHero>
 
       {review.length > 0 && (
         <section aria-labelledby="review-h" className="stack">

@@ -39,7 +39,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="page">
+    <div className="page narrow">
       <div className="page-head"><h1>Cài đặt</h1></div>
 
       <section className="card pad-lg" aria-labelledby="look-h">
