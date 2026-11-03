@@ -172,7 +172,7 @@ export function MonthRecap({ month }: { month: string }) {
       {stories.length > 0 && (
         <div>
           <h3 className="mini-h">Mai để ý thấy</h3>
-          {stories.map((s) => <p key={s} className="hint-line">{s}</p>)}
+          {stories.map((s) => <p key={s} className="story-bubble">{s}</p>)}
         </div>
       )}
       <dl className="kv">

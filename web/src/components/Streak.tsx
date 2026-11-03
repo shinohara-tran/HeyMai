@@ -1,11 +1,10 @@
-import { BellRing, CalendarCheck, ChevronRight, Sprout } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useMemo, useState, type CSSProperties } from "react";
 import { dateShort, dayHeading } from "../format";
 import { pastWeeks, type BloomDay } from "../planMath";
 import { useStore } from "../store";
-import { addDays, MILESTONES, REPAIR_DAYS, SEED_EVERY, SEED_MAX } from "../streak";
+import { addDays, MILESTONES, REPAIR_DAYS, SEED_MAX } from "../streak";
 import { Bloom } from "./Flower";
-import { ReminderSetup } from "./Reminder";
 import { TxRow } from "./Tx";
 import { MaiSays, Sheet } from "./ui";
 
@@ -61,68 +60,27 @@ export function Branch({ days, width = 168 }: { days: BloomDay[]; width?: number
   );
 }
 
-/* ------------------------------------------------------------------ thẻ chuỗi trên trang chủ */
+/* ------------------------------------------------------------------ thẻ vườn mai trên trang chủ */
 
-/** Chuỗi chốt sổ + cành mai tuần này. Chuỗi đo thói quen nhìn tiền; bông nở hay nụ mới nói chuyện tiêu trong mức. */
-export function StreakCard({ onCheckinNow, style }: { onCheckinNow: () => void; style?: CSSProperties }) {
-  const { streak: s, settings, today, you, me } = useStore();
-  const [sheet, setSheet] = useState<null | "garden" | "remind">(null);
+/** Thẻ gọn: số ngày liền chốt sổ, hạt mai đang giữ. Bấm mở vườn mai (các tuần trước, huy hiệu). Nhắc mỗi tối ở Cài đặt. */
+export function GardenCard({ style }: { style?: CSSProperties }) {
+  const { streak: s, today, you } = useStore();
+  const [open, setOpen] = useState(false);
   if (!s) return null;
-
-  const hour = today.getHours();
-  let msg: string;
-  if (s.doneToday) msg = `Hôm nay ${you} giữ chuỗi rồi ✓ Mai gặp lại nha!`;
-  else if (s.current === 0) msg = s.best > 0
-    ? `Bắt đầu chuỗi mới nha! Kỷ lục của ${you} là ${s.best} ngày, mình phá kỷ lục thôi.`
-    : `Chốt sổ hôm nay để bắt đầu chuỗi đầu tiên. Chỉ cần xem con số rồi bấm “Đủ rồi”, chưa tới 10 giây.`;
-  else msg = (hour < 17 ? `Hôm nay chưa chốt sổ. Tối ${me} nhắc, hoặc ${you} chốt luôn bây giờ cũng được.` : `Chốt sổ hôm nay để giữ chuỗi ${s.current} ngày nha!`)
-    + (s.seeds > 0 ? " Lỡ quên thì có hạt mai giữ giúp." : "");
-  const toSeed = SEED_EVERY - s.nextSeedIn;
-
+  const sub = s.seeds > 0 ? `còn ${s.seeds} hạt mai giữ chuỗi` : s.nextSeedIn > 0 ? `còn ${s.nextSeedIn} ngày nữa được hạt mai` : "";
   return (
-    <section className="card streak-card" id="canh-mai" aria-labelledby="streak-h" style={style}>
-      <div className="streak-top">
-        <div className="streak-count">
-          <Bloom size={44} dashed={!s.doneToday && s.current === 0} />
-          <div>
-            <h2 id="streak-h" className="sr-only">Chuỗi chốt sổ</h2>
-            <b className="num">{s.current}</b>
-            <span>ngày liền chốt sổ</span>
-          </div>
-        </div>
-        <div className="seed-slots" aria-label={`Đang giữ ${s.seeds} hạt mai, tối đa ${SEED_MAX}`}>
-          <span className="seed-row">{Array.from({ length: SEED_MAX }, (_, i) => <SeedIcon key={i} filled={i < s.seeds} />)}</span>
-          <small>hạt mai</small>
-        </div>
-      </div>
-
-      <p className="streak-msg">{msg}</p>
-      {!s.doneToday && (
-        <button className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }} onClick={onCheckinNow}>
-          <CalendarCheck size={16} aria-hidden="true" /> Chốt sổ ngay
-        </button>
-      )}
-      {s.seeds < SEED_MAX && (
-        <div className="seed-progress">
-          <span>Còn <b>{s.nextSeedIn}</b> ngày nữa được hạt mai</span>
-          <span className="seed-steps" aria-hidden="true">
-            {Array.from({ length: SEED_EVERY }, (_, i) => <i key={i} className={i < toSeed ? "on" : ""} />)}
-          </span>
-        </div>
-      )}
-
-      <div className="row-actions wrap">
-        <button className="link-btn small" onClick={() => setSheet("garden")}><Sprout size={15} aria-hidden="true" /> Vườn mai của {you}</button>
-        {!settings.reminderAt && <button className="link-btn small" onClick={() => setSheet("remind")}><BellRing size={15} aria-hidden="true" /> Mai nhắc mỗi tối</button>}
-      </div>
-
-      <Sheet open={sheet === "garden"} onClose={() => setSheet(null)} title={`Vườn mai của ${you}`}>
+    <>
+      <button className="garden-card" style={style} onClick={() => setOpen(true)} aria-label={`Vườn mai: ${s.current} ngày liền chốt sổ${sub ? `, ${sub}` : ""}. Mở vườn mai`}>
+        <span>
+          <b>Vườn mai tháng {today.getMonth() + 1}</b>
+          <small>ngày liền chốt sổ{sub ? ` · ${sub}` : ""}</small>
+        </span>
+        <span className="garden-num num">{s.current}</span>
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={`Vườn mai của ${you}`}>
         <Garden />
       </Sheet>
-      <Sheet open={sheet === "remind"} onClose={() => setSheet(null)} title="Nhắc chốt sổ mỗi tối">
-        <ReminderSetup onDone={() => setSheet(null)} />
-      </Sheet>
-    </section>
+    </>
   );
 }
 

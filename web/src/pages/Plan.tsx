@@ -13,6 +13,17 @@ import { recentChanges } from "../recurring";
 import { useStore } from "../store";
 import type { Plan } from "../types";
 
+/** Các ngày trong tháng thành một hàng ô: đã qua, hôm nay (vàng), còn lại. Nhìn là biết tháng đi được bao nhiêu. */
+function MonthDays({ today, daysLeft }: { today: Date; daysLeft: number }) {
+  const d = today.getDate(), total = d + daysLeft - 1, m = today.getMonth() + 1;
+  return (
+    <div className="month-days" role="img" aria-label={`Hôm nay ngày ${d}/${m}, còn ${daysLeft - 1} ngày nữa hết tháng`}>
+      <div className="md-cells">{Array.from({ length: total }, (_, i) => <i key={i} className={i + 1 < d ? "past" : i + 1 === d ? "now" : ""} />)}</div>
+      <div className="md-legend" aria-hidden="true"><span>1/{m}</span><span>Hôm nay {d}/{m}</span><span>{total}/{m}</span></div>
+    </div>
+  );
+}
+
 export function PlanPage() {
   const { plan, setPlan, data, status: st, toast, you, You, today, todayKey, me, Me } = useStore();
   const [editing, setEditing] = useState<Plan | null>(null);
@@ -95,6 +106,7 @@ export function PlanPage() {
           <div className="hero-label">{st.leftMonth >= 0 ? `Còn để tiêu ${monthLabel(st.monthKey).toLowerCase()}` : "Đã tiêu lố so với kế hoạch"}</div>
           <BigMoney value={Math.abs(st.leftMonth)} size={64} />
           {st.leftMonth >= 0 && <p className="hero-cap">trong {st.daysLeft} ngày, mỗi ngày khoảng {vnd(Math.floor(st.leftMonth / st.daysLeft / 1000) * 1000)}</p>}
+          <MonthDays today={today} daysLeft={st.daysLeft} />
         </>}
       </PageTop>
       <SampleBanner />
@@ -122,7 +134,7 @@ export function PlanPage() {
 
         <section aria-labelledby="pc-h">
           <div className="section-head" style={{ marginTop: 0 }}>
-            <h2 id="pc-h">Từng túi</h2>
+            <h2 id="pc-h">Từng phong bì</h2>
             <span className="muted" style={{ fontSize: "var(--fs-meta)" }}>đã chi / hạn mức</span>
           </div>
           <BudgetRows onAdjust={setAdjust} />

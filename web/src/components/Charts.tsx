@@ -152,39 +152,3 @@ export function MonthlyBars({ months, selected, onSelect }: {
 
 /* ------------------------------------------------------------------ vành khuyên (≤ 3 phần) */
 
-export interface Slice { key: string; label: string; value: number; color: string }
-
-export function Donut({ slices, centerLabel }: { slices: Slice[]; centerLabel: string }) {
-  const [active, setActive] = useState<string | null>(null);
-  const total = slices.reduce((a, s) => a + s.value, 0);
-  const R = 60, SW = 18, C = 2 * Math.PI * R, GAP = 3;
-  let offset = 0;
-  const shown = slices.find((s) => s.key === active);
-
-  return (
-    <div className="chart" style={{ width: 148, height: 148 }}>
-      <svg viewBox="0 0 148 148" role="img" aria-label={slices.map((s) => `${s.label} ${vnd(s.value)}`).join(", ")}>
-        <g transform="rotate(-90 74 74)">
-          {slices.filter((s) => s.value > 0).map((s) => {
-            const len = (s.value / total) * C;
-            const dash = Math.max(0, len - GAP);
-            const el = (
-              <circle key={s.key} cx={74} cy={74} r={R} fill="none" stroke={s.color} strokeWidth={active === s.key ? SW + 4 : SW}
-                strokeDasharray={`${dash} ${C - dash}`} strokeDashoffset={-offset}
-                onMouseEnter={() => setActive(s.key)} onMouseLeave={() => setActive(null)}
-                onPointerDown={() => setActive(s.key)} style={{ transition: "stroke-width .15s" }} />
-            );
-            offset += len;
-            return el;
-          })}
-        </g>
-        <text x={74} y={70} textAnchor="middle" style={{ fontSize: "var(--fs-meta)", fill: "var(--text-3)", fontWeight: 600 }}>
-          {shown ? shown.label : centerLabel}
-        </text>
-        <text x={74} y={90} textAnchor="middle" style={{ fontSize: "var(--fs-body)", fill: "var(--text)", fontWeight: 800, fontFamily: "var(--font-display)" }}>
-          {vndShort(shown ? shown.value : total, 2)}
-        </text>
-      </svg>
-    </div>
-  );
-}

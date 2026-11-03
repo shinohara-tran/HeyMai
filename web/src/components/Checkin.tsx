@@ -173,16 +173,16 @@ export function OverOptions({ category, onDone }: { category?: string; onDone: (
 export const CHECKIN_HOUR = 17;
 
 /** Buổi tối Mai hỏi: còn khoản nào chưa ghi? Vượt thì đưa ba cách xử lý. */
-export function CheckinCard({ force = false }: { force?: boolean }) {
-  const { status: st, plan, lastCheckin, todayKey, today, markCheckin, openQuickAdd, toast, streak, you, You, me } = useStore();
-  const [step, setStep] = useState<"ask" | "over">("ask");
-  if (!st || !plan || lastCheckin === todayKey || (!force && today.getHours() < CHECKIN_HOUR)) return null;
-  // Chuỗi sau khi chốt sổ hôm nay (nếu hôm nay đã giữ chuỗi bằng cách ghi một khoản thì giữ nguyên)
-  const days = streak ? streak.current + (streak.doneToday ? 0 : 1) : 0;
-  const keep = days > 1 ? ` Chuỗi ${days} ngày rồi đó!` : " Chuỗi bắt đầu từ hôm nay nha!";
-
-  const done = () => {
-    if (st.remainingToday < 0 || st.over.length > 0) { setStep("over"); return; }
+/** Bấm "Đủ rồi" / "Chốt sổ": không lố thì chốt luôn kèm lời khen và trả true; lố (hôm nay hoặc một túi) thì trả false
+ *  để nơi gọi hiện ba cách bù trước. Dùng chung cho thẻ hỏi thăm buổi tối và nút Chốt sổ trong khối Hôm nay. */
+export function useFinishCheckin() {
+  const { status: st, markCheckin, toast, streak, you, me } = useStore();
+  return () => {
+    if (!st) return false;
+    if (st.remainingToday < 0 || st.over.length > 0) return false;
+    // Chuỗi sau khi chốt sổ hôm nay (nếu hôm nay đã giữ chuỗi bằng cách ghi một khoản thì giữ nguyên)
+    const days = streak ? streak.current + (streak.doneToday ? 0 : 1) : 0;
+    const keep = days > 1 ? ` Chuỗi ${days} ngày rồi đó!` : " Chuỗi bắt đầu từ hôm nay nha!";
     markCheckin();
     toast({
       text: (st.remainingToday > 0
@@ -190,7 +190,16 @@ export function CheckinCard({ force = false }: { force?: boolean }) {
         : `Hôm nay vừa khít kế hoạch luôn, ${you} giỏi ghê!`) + keep,
       mood: "an-mung",
     });
+    return true;
   };
+}
+
+export function CheckinCard({ force = false, startOver = false }: { force?: boolean; startOver?: boolean }) {
+  const { status: st, plan, lastCheckin, todayKey, today, markCheckin, openQuickAdd, you, You, me } = useStore();
+  const [step, setStep] = useState<"ask" | "over">(startOver ? "over" : "ask");
+  const finish = useFinishCheckin();
+  if (!st || !plan || lastCheckin === todayKey || (!force && today.getHours() < CHECKIN_HOUR)) return null;
+  const done = () => { if (!finish()) setStep("over"); };
 
   return (
     <section className="card checkin" aria-labelledby="checkin-h">

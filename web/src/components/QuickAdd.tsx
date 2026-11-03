@@ -12,6 +12,25 @@ import { Sheet } from "./ui";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"];
+/** Một lần bấm bàn phím số: thêm chữ số vào cuối, ⌫ bỏ chữ số cuối. Tối đa 12 chữ số (dưới 1.000 tỷ). */
+export function keypadPress(value: number, key: string): number {
+  if (key === "⌫") return Math.floor(value / 10);
+  const next = Number(`${value || ""}${key}`);
+  return next < 1e12 ? next : value;
+}
+
+/** Bàn phím số trên điện thoại: bấm là ra số, không bật bàn phím máy. Máy tính gõ bằng bàn phím thật nên ẩn. */
+function Keypad({ onKey }: { onKey: (key: string) => void }) {
+  return (
+    <div className="keypad" role="group" aria-label="Bàn phím số">
+      {KEYS.map((k) => (
+        <button key={k} type="button" onClick={() => onKey(k)} aria-label={k === "⌫" ? "Xoá một số" : k}>{k}</button>
+      ))}
+    </div>
+  );
+}
+
 /** Danh mục dùng được cho khoản ghi tay: tiền ra thì chi tiêu + để dành, tiền vào thì các mục tiền vào. */
 export function manualChoices(taxonomy: Category[], direction: Direction) {
   return taxonomy.filter((c) => !UNKNOWN.has(c.code) &&
@@ -124,6 +143,8 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
     setHeard(`${Me} hiểu: ${dir === "credit" ? "tiền vào" : "khoản chi"} ${vnd(money)}${cat ? ` · ${catName(data!.taxonomy, cat)}` : ""}${g.date ? ` · ngày ${dateShort(g.date)}` : ""}. ${you.charAt(0).toUpperCase() + you.slice(1)} xem lại rồi lưu nha.`);
   };
   const valid = amount > 0 && !!category && date <= todayKey;
+  // phong bì của danh mục đang chọn còn bao nhiêu hôm nay (chỉ khoản chi hôm nay, có kế hoạch)
+  const pocketLeft = direction === "debit" && date === todayKey ? status?.pockets.find((p) => p.code === category)?.left ?? null : null;
 
   const save = async () => {
     if (!valid || !category) return;
@@ -180,6 +201,8 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
 
       <MoneyInput big value={amount} onChange={setAmount} label="Số tiền" autoFocus={!editing && !!preset.amount}
         hint="Gõ tắt được: 50k = 50.000đ, 1tr5 = 1.500.000đ" />
+      {pocketLeft !== null && <p className="pocket-left">Phong bì {catName(data.taxonomy, category!)} còn {vndShort(pocketLeft)} hôm nay</p>}
+      <Keypad onKey={(k) => { setAmountRaw((v) => keypadPress(v, k)); setAmountLocked(true); }} />
       <AmountChips amounts={direction === "debit" ? [20_000, 30_000, 50_000, 100_000, 200_000, 500_000] : [100_000, 500_000, 1_000_000, 2_000_000, 5_000_000]}
         value={amount} onPick={setAmount} />
 

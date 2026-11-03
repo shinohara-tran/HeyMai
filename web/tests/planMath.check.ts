@@ -8,7 +8,14 @@ import { selfWord } from "../src/store";
 import { savingsStatus } from "../src/savings";
 import { repeatParties } from "../src/components/AskParty";
 import { maiStories } from "../src/components/Recap";
+import { keypadPress } from "../src/components/QuickAdd";
 const assert = (c: boolean, m: string) => { if (!c) { console.error("FAIL", m); process.exitCode = 1; } else console.log("ok", m); };
+{ // bàn phím số khi ghi khoản chi
+  const seq = (keys: string[]) => keys.reduce((v, k) => keypadPress(v, k), 0);
+  assert(seq(["4", "5", "000"]) === 45_000 && seq(["4", "5", "000", "⌫"]) === 4_500, "bàn phím: 45 + 000 = 45.000, xoá một số còn 4.500");
+  assert(seq(["0", "000", "7"]) === 7 && seq(["⌫"]) === 0, "bàn phím: số 0 đầu không tính, xoá khi trống vẫn là 0");
+  assert(keypadPress(999_999_999_999, "9") === 999_999_999_999, "bàn phím: không vượt 12 chữ số");
+}
 const b = defaultBudgets(5_700_000, ["an_uong", "nhu_yeu_pham", "di_chuyen", "mua_sam", "giai_tri", "suc_khoe", "rieng_meo"]);
 assert(Object.values(b).reduce((a, x) => a + x, 0) === 5_700_000, "chia vừa hết " + JSON.stringify(b));
 assert(Object.values(defaultBudgets(1_234_567, ["an_uong", "di_chuyen"])).reduce((a, x) => a + x, 0) === 1_234_567, "số lẻ vẫn vừa hết");

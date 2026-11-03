@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
-import { DailyBars, Donut, MonthlyBars } from "../components/Charts";
+import { DailyBars, MonthlyBars } from "../components/Charts";
 import { maiStories, MonthRecap } from "../components/Recap";
 import { RecurringSection } from "../components/Recurring";
 import { catName } from "../components/Tx";
@@ -36,9 +36,9 @@ export function Reports() {
   const stories = maiStories(cur, prev, data.recurring, (c) => catName(data.taxonomy, c));
 
   const slices = [
-    { key: "essential", label: "Thiết yếu", value: cur.essential, color: "var(--viz-essential)" },
-    { key: "discretionary", label: "Tuỳ ý", value: cur.discretionary, color: "var(--viz-discretionary)" },
-    { key: "other", label: "Khác", value: cur.unclassified, color: "var(--viz-other)" },
+    { key: "essential", label: "Thiết yếu", hint: "nhà, hoá đơn, đi lại, sức khoẻ", value: cur.essential, color: "var(--viz-essential)" },
+    { key: "discretionary", label: "Tuỳ ý", hint: "ăn uống, giải trí, mua sắm", value: cur.discretionary, color: "var(--viz-discretionary)" },
+    { key: "other", label: "Khác", hint: "chưa rõ, chuyển người khác", value: cur.unclassified, color: "var(--viz-other)" },
   ];
 
   return (
@@ -91,20 +91,18 @@ export function Reports() {
         </section>
 
         <section className="card pad-lg" aria-labelledby="split-h">
-          <h2 id="split-h" style={{ fontSize: "var(--fs-body)", margin: "0 0 12px" }}>Thiết yếu hay tuỳ ý?</h2>
-          <div className="donut-wrap">
-            <Donut slices={slices} centerLabel="Tổng chi" />
-            <div className="legend">
-              {slices.map((s) => (
-                <div key={s.key} className="legend-item">
-                  <i className="sw" style={{ background: s.color }} />
-                  <span>{s.label}</span>
-                  <span className="lv num">{vnd(s.value)}</span>
-                  <span className="lp num">{pct(s.value, cur.spending)}</span>
-                </div>
-              ))}
-              <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: 0 }}>Khác: khoản chưa rõ và tiền chuyển cho người khác.</p>
-            </div>
+          <h2 id="split-h" style={{ margin: "0 0 12px" }}>Thiết yếu hay tuỳ ý?</h2>
+          <div className="split-bar" role="img" aria-label={slices.map((s) => `${s.label} ${pct(s.value, cur.spending)}`).join(", ")}>
+            {slices.map((s) => s.value > 0 && <span key={s.key} style={{ flexGrow: s.value, background: s.color }} />)}
+          </div>
+          <div className="split-cols">
+            {slices.map((s) => (
+              <div key={s.key}>
+                <b className="num">{pct(s.value, cur.spending)}</b>
+                <span className="t"><i className="sw" style={{ background: s.color }} aria-hidden="true" />{s.label}</span>
+                <small>{s.hint} · {vnd(s.value)}</small>
+              </div>
+            ))}
           </div>
         </section>
 

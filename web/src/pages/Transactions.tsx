@@ -4,7 +4,8 @@ import { UNKNOWN } from "../categories";
 import { DailyBars } from "../components/Charts";
 import { PageTop, TopBar } from "../components/TopBar";
 import { catName, TxDetail, TxRow } from "../components/Tx";
-import { BigMoney, Empty, MonthPicker } from "../components/ui";
+import { BigMoney, Empty, MonthPicker, SourceBadge } from "../components/ui";
+import { AskParty } from "../components/AskParty";
 import { dateFull, dateShort, dayHeading, dayKey, SOURCE_NAME, vnd, weekdayName } from "../format";
 import { useStore } from "../store";
 import type { Transaction } from "../types";
@@ -49,6 +50,12 @@ export function Transactions() {
       if (UNKNOWN.has(t.category)) c.unknown++;
     }
     return c;
+  }, [inMonth, groups]);
+  // "Theo nguồn": chi tiêu tháng này theo từng ví / ngân hàng (cột phải trên máy tính)
+  const bySource = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of inMonth) if (t.direction === "debit" && groupOf(t, groups) === "chi_tieu") m.set(t.source, (m.get(t.source) ?? 0) + t.amount);
+    return [...m].sort((a, b) => b[1] - a[1]);
   }, [inMonth, groups]);
 
   const shown = useMemo(() => {
@@ -111,6 +118,7 @@ export function Transactions() {
         </p>
       </PageTop>
 
+      <aside className="tx-aside">
       <div className="card tx-tools lift">
         <div className="search">
           <Search size={18} aria-hidden="true" />
@@ -125,6 +133,19 @@ export function Transactions() {
           ))}
         </div>
       </div>
+
+      <div className="desktop-only tx-aside-more">
+        <AskParty />
+        {bySource.length > 1 && (
+          <section className="card" aria-labelledby="src-h">
+            <h2 id="src-h" style={{ margin: "0 0 var(--s2)" }}>Theo nguồn</h2>
+            <ul className="src-list">
+              {bySource.map(([s, v]) => <li key={s}><SourceBadge source={s} /><b className="num">{vnd(v)}</b></li>)}
+            </ul>
+          </section>
+        )}
+      </div>
+      </aside>
 
       <div className="tx-days">
         {days.length === 0 ? (

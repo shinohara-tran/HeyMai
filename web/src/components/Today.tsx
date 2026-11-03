@@ -1,5 +1,6 @@
 /* Các khối của màn Hôm nay (B+): hàng phím tắt, "còn lại theo túi", thử trước khi mua. */
-import { ChevronRight, Download, ShoppingCart, Tag, Upload } from "lucide-react";
+import { Download, ShoppingCart, Tag, Upload, Wallet } from "lucide-react";
+import { CategoryIcon, lookOf } from "../categories";
 import { useState, type CSSProperties } from "react";
 import { vnd, vndShort } from "../format";
 import { OTHER_POCKET, whatIf } from "../planMath";
@@ -80,44 +81,73 @@ function TryBeforeBuy({ onDone }: { onDone: () => void }) {
   );
 }
 
-/* ------------------------------------------------------------------ còn lại theo túi */
+/* ------------------------------------------------------------------ phong bì hôm nay */
 
-const SERIES = ["var(--viz-1)", "var(--viz-2)", "var(--viz-3)", "var(--viz-4)", "var(--viz-5)"];
 const MAX_SHOWN = 5;
+const MODE_KEY = "heymai.envelopes";
 
-/** "Hôm nay còn tiêu được" giải thích bằng túi tiền: các phần cộng lại đúng bằng số to. */
-export function TodayPockets({ style }: { style?: CSSProperties }) {
-  const { status: st, data, navigate } = useStore();
+/** "Hôm nay còn tiêu được" chia thành phong bì: các phong bì cộng lại đúng bằng số to.
+ *  Gọn: phong bì to, mỗi cái một số. Chi tiết: thêm tiến độ cả tháng của từng túi. Chọn chế độ nào thì nhớ trong máy. */
+export function Envelopes({ style }: { style?: CSSProperties }) {
+  const { status: st, data, openQuickAdd } = useStore();
+  const [mode, setMode] = useState<"gon" | "chi-tiet">(() => { try { return localStorage.getItem(MODE_KEY) === "chi-tiet" ? "chi-tiet" : "gon"; } catch { return "gon"; } });
   if (!st || !data || st.pockets.length === 0) return null;
+  const pick = (m: "gon" | "chi-tiet") => { setMode(m); try { localStorage.setItem(MODE_KEY, m); } catch { /* chế độ riêng tư: không nhớ cũng được */ } };
   const name = (code: string) => (code === OTHER_POCKET ? "Khác" : catName(data.taxonomy, code));
   // Nhiều túi quá thì gộp phần nhỏ vào "Khác" cho dễ đọc; tổng vẫn giữ nguyên.
   const named = st.pockets.filter((p) => p.code !== OTHER_POCKET);
   const shown = named.slice(0, MAX_SHOWN - 1);
   const rest = [...named.slice(MAX_SHOWN - 1), ...st.pockets.filter((p) => p.code === OTHER_POCKET)];
-  const rows = [...shown.map((p) => ({ code: p.code, left: p.left })), ...(rest.length ? [{ code: OTHER_POCKET, left: rest.reduce((a, p) => a + p.left, 0) }] : [])]
+  const rows = [...shown.map((p) => ({ code: p.code, left: p.left, share: p.share })),
+    ...(rest.length ? [{ code: OTHER_POCKET, left: rest.reduce((a, p) => a + p.left, 0), share: rest.reduce((a, p) => a + p.share, 0) }] : [])]
     .filter((r) => r.code !== OTHER_POCKET || r.left > 0);
-  const spent = st.spentTodayFlex;
-  const label = rows.map((r) => `${name(r.code)} ${vnd(r.left)}`).join(", ") + (spent ? `; đã chi hôm nay ${vnd(spent)}` : "");
+  const month = new Map(st.categories.map((c) => [c.code, c]));
+
   return (
-    <section className="card today-pockets" aria-labelledby="tp-h" style={style}>
-      <div className="card-head">
-        <h2 id="tp-h">Còn lại theo túi</h2>
-        <button className="link-btn small" onClick={() => navigate("ke-hoach")}>Túi tiền <ChevronRight size={16} aria-hidden="true" /></button>
+    <section className="envelopes" aria-labelledby="env-h" style={style}>
+      <div className="env-head">
+        <h2 id="env-h">Phong bì hôm nay</h2>
+        <div className="segmented" role="group" aria-label="Cách xem phong bì">
+          <button aria-pressed={mode === "gon"} onClick={() => pick("gon")}>Gọn</button>
+          <button aria-pressed={mode === "chi-tiet"} onClick={() => pick("chi-tiet")}>Chi tiết</button>
+        </div>
       </div>
-      <div className="seg-bar" role="img" aria-label={label}>
-        {rows.map((r, i) => r.left > 0 && <span key={r.code} style={{ flexGrow: r.left, background: r.code === OTHER_POCKET ? "var(--viz-other-pocket)" : SERIES[i % SERIES.length] }} />)}
-        {spent > 0 && <span className="spent" style={{ flexGrow: spent }} />}
-      </div>
-      <ul className="seg-legend">
-        {rows.map((r, i) => (
-          <li key={r.code}>
-            <i style={{ background: r.code === OTHER_POCKET ? "var(--viz-other-pocket)" : SERIES[i % SERIES.length] }} aria-hidden="true" />
-            <span>{name(r.code)}</span>
-            <b className="num">{vndShort(r.left)}</b>
+      {mode === "gon" ? (
+        <ul className="env-grid">
+          {rows.map((r) => {
+            const low = r.share > 0 && r.left < r.share * 0.2;
+            return (
+              <li key={r.code} className={`env tone-${lookOf(r.code).tone}`}>
+                <span className="env-name"><CategoryIcon code={r.code} />{name(r.code)}</span>
+                <span className="env-left"><b className="num">{vndShort(r.left)}</b>{low && <i className="env-tag">{r.left > 0 ? "sắp hết" : "hết rồi"}</i>}</span>
+              </li>
+            );
+          })}
+          <li className="env env-add">
+            <button onClick={() => openQuickAdd({ direction: "credit" })}><Wallet size={20} aria-hidden="true" /> Có tiền vào</button>
           </li>
-        ))}
-        {spent > 0 && <li className="is-spent"><i className="spent" aria-hidden="true" /><span>Đã chi hôm nay</span><b className="num">{vndShort(spent)}</b></li>}
-      </ul>
+        </ul>
+      ) : (
+        <ul className="env-list card">
+          {rows.map((r) => {
+            const c = month.get(r.code);
+            const pct = c && c.budget > 0 ? Math.min(100, (c.spent / c.budget) * 100) : 0;
+            return (
+              <li key={r.code} className={`tone-${lookOf(r.code).tone}`}>
+                <CategoryIcon code={r.code} />
+                <span className="env-row-main">
+                  <b>{name(r.code)}</b>
+                  {c && c.budget > 0 && <span className={`env-bar${c.over ? " over" : ""}`} aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>}
+                </span>
+                <span className="env-row-num">
+                  <span>hôm nay <b className="num">{vndShort(r.left)}</b></span>
+                  {c && c.budget > 0 && <small className="num">tháng {vndShort(c.spent)} / {vndShort(c.budget)}</small>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }
