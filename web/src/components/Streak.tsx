@@ -1,11 +1,12 @@
 import { ChevronRight } from "lucide-react";
 import { useMemo, useState, type CSSProperties } from "react";
 import { dateShort, dayHeading } from "../format";
-import { pastWeeks, type BloomDay } from "../planMath";
+import { dayBloom, pastWeeks, type BloomDay } from "../planMath";
 import { useStore } from "../store";
 import { addDays, MILESTONES, REPAIR_DAYS, SEED_MAX } from "../streak";
 import { Bloom } from "./Flower";
 import { TxRow } from "./Tx";
+import { Flower } from "./WeekBranch";
 import { MaiSays, Sheet } from "./ui";
 
 /* ------------------------------------------------------------------ hình vẽ */
@@ -89,19 +90,39 @@ export function GardenCard({ style }: { style?: CSSProperties }) {
 export function Garden() {
   const { streak: s, plan, data, today, checkinDays, you } = useStore();
   const weeks = useMemo(() => (plan && data ? pastWeeks(plan, data.transactions, data.taxonomy, today, checkinDays) : []), [plan, data, today, checkinDays]);
+  // Lịch tháng này: mỗi ngày một bông (nở / rơi cánh / nụ / hôm nay nét đứt / chưa tới)
+  const month = useMemo(() => {
+    if (!plan || !data) return [];
+    const checkins = new Set(checkinDays), active = new Set(data.transactions.map((t) => t.time.slice(0, 10)));
+    const y = today.getFullYear(), m = today.getMonth(), n = new Date(y, m + 1, 0).getDate();
+    return Array.from({ length: n }, (_, i) => dayBloom(plan, data.transactions, data.taxonomy, new Date(y, m, i + 1, 12), today, checkins, active, plan.createdAt ?? null));
+  }, [plan, data, today, checkinDays]);
   if (!s) return null;
   const full = weeks.filter((w) => w.blooms === 7).length;
+  const count = (st: string) => month.filter((d) => d.state === st).length;
+  const lead = (new Date(today.getFullYear(), today.getMonth(), 1).getDay() + 6) % 7;   // tuần bắt đầu thứ Hai
   return (
     <div className="garden">
-      <p className="bloom-note">
-        Bông nở là ngày tiêu trong mức, lỡ vượt thì hoa rơi hai cánh, ngày chưa ghi gì còn là nụ, hôm nay chờ chốt sổ là nét đứt.
-        Tiêu lố không làm mất chuỗi đâu, chỉ cần {you} chốt sổ mỗi ngày.
-      </p>
       <div className="garden-stats">
-        <div><b className="num">{s.current}</b><span>chuỗi hiện tại</span></div>
-        <div><b className="num">{s.best}</b><span>kỷ lục</span></div>
-        <div><b className="num">{s.seeds}/{SEED_MAX}</b><span>hạt mai</span></div>
+        <div className="hot"><b className="num">{s.current}</b><span>ngày liền chốt sổ</span></div>
+        <div><b className="num">{count("bloom")}</b><span>bông nở tháng này</span></div>
+        <div><b className="num">{s.seeds}/{SEED_MAX}</b><span>hạt mai giữ chuỗi</span></div>
       </div>
+      {month.length > 0 && (
+        <div className="card garden-cal">
+          <div className="gc-grid" role="list" aria-label={`Tháng ${today.getMonth() + 1}: ${count("bloom")} ngày nở, ${count("over")} ngày rơi cánh, ${count("empty")} ngày chưa ghi`}>
+            {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w) => <span key={w} className="gc-wd" aria-hidden="true">{w}</span>)}
+            {Array.from({ length: lead }, (_, i) => <span key={`x${i}`} />)}
+            {month.map((d, i) => (
+              <span key={d.key} role="listitem" className={`gc-day${d.state === "today" ? " now" : ""}`}>
+                <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><Flower state={d.state} x={15} y={15} s={24} /></svg>
+                <small>{i + 1}</small>
+              </span>
+            ))}
+          </div>
+          <p className="gc-legend">Nở: trong mức · Rơi cánh: lỡ vượt, vẫn giữ chuỗi ({count("over")}) · Nụ: chưa ghi ({count("empty")})</p>
+        </div>
+      )}
 
       <h3 className="mini-h">Huy hiệu</h3>
       <div className="award-grid">

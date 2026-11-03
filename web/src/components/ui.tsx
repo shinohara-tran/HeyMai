@@ -5,6 +5,7 @@ import { SOURCE_TONE } from "../categories";
 import { dateFull, dateShort, isoDay, SOURCE_NAME, vnd, vndShort } from "../format";
 import { useStore, type Mood } from "../store";
 import { BranchBuds } from "./Art";
+import { Flower } from "./WeekBranch";
 import { reducedMotion, useCountUp } from "../motion";
 
 /* ------------------------------------------------------------------ linh vật */
@@ -427,8 +428,11 @@ export function MaiSays({ mood, size = 96, scene, children, className = "" }: { 
 export function StepDots({ total, current, label }: { total: number; current: number; label: string }) {
   return (
     <div className="step-dots" role="progressbar" aria-label={label} aria-valuemin={1} aria-valuemax={total} aria-valuenow={current + 1}>
+      {/* mỗi bước một bông: xong thì nở, bước đang làm nét đứt, còn lại là nụ (như cành mai) */}
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={i < current ? "done" : i === current ? "on" : ""} />
+        <svg key={i} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <Flower state={i < current ? "bloom" : i === current ? "today" : "empty"} x={12} y={12} s={i === current ? 22 : 18} />
+        </svg>
       ))}
     </div>
   );

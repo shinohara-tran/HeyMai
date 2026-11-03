@@ -23,9 +23,9 @@ function Petals({ angles, fill, dashed = false }: { angles: number[]; fill: stri
   );
 }
 
-function Flower({ state, x, y, s }: { state: BloomState; x: number; y: number; s: number }) {
+export function Flower({ state, x, y, s }: { state: BloomState; x: number; y: number; s: number }) {
   const t = `translate(${x - s / 2} ${y - s / 2}) scale(${s / 24})`;
-  if (state === "future") return <circle cx={x} cy={y} r={3.2} fill="var(--field-bg-solid, #FFD13F)" stroke="currentColor" strokeWidth={1.4} />;
+  if (state === "future") return <circle cx={x} cy={y} r={3.2} fill="var(--field, #FFD13F)" stroke="currentColor" strokeWidth={1.4} />;
   return (
     <g transform={t}>
       {state === "bloom" && <><Petals angles={[0, 72, 144, 216, 288]} fill={GOLD} /><circle cx="12" cy="12" r="2.6" fill={PINK} stroke="currentColor" strokeWidth="1" /></>}
