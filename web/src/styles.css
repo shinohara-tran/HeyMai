@@ -771,7 +771,7 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 .landing-title { font-family: var(--font-display); font-weight: 800; font-size: 56px; line-height: 1; margin: 0; letter-spacing: -0.02em; color: var(--ink); }
 .landing-lead { margin: 0; max-width: 560px; font-size: var(--fs-body); color: #4A3A12; line-height: 1.5; }
 .landing-ask { align-self: flex-start; margin: 0; font-weight: 700; color: var(--text-2); }
-@media (max-width: 559px) { .landing-title { font-size: 44px; } .lh-mai .mascot { width: 110px !important; height: 110px !important; } }
+@media (max-width: 559px) { .landing-title { font-size: 44px; } .lh-top .landing-logo { height: 40px; } .lh-mai .mascot { width: 110px !important; height: 110px !important; } }
 .door-grid { display: grid; gap: var(--s3); width: 100%; }
 @media (min-width: 720px) { .door-grid { grid-template-columns: 1fr 1fr; } }
 .door {
