@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
 import { catName, CategoryGrid, isPartyRule, partyLabel, RuleBox } from "../components/Tx";
 import { Empty, MaiScene, Mascot, PageHero, SourceBadge } from "../components/ui";
-import { dateFull, dateShort, pct, timeOf, vnd } from "../format";
+import { dateFull, dateShort, pct, timeOf, vnd, vndShort } from "../format";
 import { useStore } from "../store";
 import type { Transaction } from "../types";
 
@@ -123,7 +123,11 @@ export function Teach() {
   const t = group?.latest;
   return (
     <div className="page">
-      <PageHero title="Dạy Mai một lần" stat={groups.length} statLabel={`nhóm ${me} chưa rõ`} mood="tim-thay">
+      <PageHero title="Dạy Mai một lần" stat={groups.length} statLabel={`nhóm ${me} chưa rõ`} mood="tim-thay"
+        stats={groups.length > 0 && <>
+          <li><b className="num">{groups.reduce((a, g) => a + g.items.length, 0)}</b><span>khoản</span></li>
+          <li><b className="num">{vndShort(groups.reduce((a, g) => a + g.total, 0))}</b><span>chưa rõ đi đâu</span></li>
+        </>}>
         Mấy khoản này chữ trong sao kê không nói là gì. {You} chỉ {me} một lần, lần sau {me} tự xếp.
       </PageHero>
       <div className="tabs" role="tablist" aria-label="Nhóm cần dạy">

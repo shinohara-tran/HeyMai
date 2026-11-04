@@ -108,6 +108,11 @@ export function PlanPage() {
           <BigMoney value={Math.abs(st.leftMonth)} size={64} />
           {st.leftMonth >= 0 && <p className="hero-cap">mỗi ngày khoảng {vnd(st.allowanceToday)}, còn {st.daysLeft} ngày</p>}
           </div>
+          <ul className="hero-stats">
+            <li><b className="num">{vndShort(st.spentFlex)}</b><span>đã tiêu</span></li>
+            <li><b className="num">{vndShort(plan.savings)}</b><span>để dành</span></li>
+            <li><b className="num">{st.over.length}</b><span>túi lố</span></li>
+          </ul>
           <MonthDays today={today} daysLeft={st.daysLeft} />
         </>}
       </PageTop>

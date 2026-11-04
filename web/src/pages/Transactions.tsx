@@ -6,7 +6,7 @@ import { PageTop, TopBar } from "../components/TopBar";
 import { catName, TxDetail, TxRow } from "../components/Tx";
 import { BigMoney, Empty, MaiSays, MonthPicker, SourceBadge } from "../components/ui";
 import { AskParty } from "../components/AskParty";
-import { dateFull, dateShort, dayHeading, dayKey, SOURCE_NAME, vnd, weekdayName } from "../format";
+import { dateFull, dateShort, dayHeading, dayKey, SOURCE_NAME, vnd, vndShort, weekdayName } from "../format";
 import { useStore } from "../store";
 import type { Transaction } from "../types";
 import { normalize } from "../text";
@@ -118,6 +118,18 @@ export function Transactions() {
           {current.transfer_count > 0 && <> · {current.transfer_count} lần tự chuyển không tính</>}
         </p>
         </div>
+        {(() => {
+          // vài con số nhanh dưới ô chính: lấp chỗ trống bằng thông tin, không bằng trang trí
+          const days = Number(current.covered_to.slice(8)) - Number(current.covered_from.slice(8)) + 1;
+          const peak = current.daily.indexOf(Math.max(...current.daily));
+          return (
+            <ul className="hero-stats">
+              <li><b className="num">{current.transactions}</b><span>giao dịch</span></li>
+              <li><b className="num">{vndShort(Math.round(current.spending / Math.max(1, days)))}</b><span>mỗi ngày</span></li>
+              {current.daily[peak] > 0 && <li><b className="num">{vndShort(current.daily[peak])}</b><span>nhiều nhất · {peak + 1}/{Number(current.month.slice(5))}</span></li>}
+            </ul>
+          );
+        })()}
       </PageTop>
 
       <aside className="tx-aside">

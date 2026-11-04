@@ -1,6 +1,7 @@
 import { ArrowRightLeft, CalendarMinus, ChevronRight, Coins, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { CategoryIcon, lookOf } from "../categories";
+import { petalRain } from "../motion";
 import { vnd } from "../format";
 import type { CategoryStatus, PlanStatus } from "../planMath";
 import { useStore } from "../store";
@@ -184,6 +185,7 @@ export function useFinishCheckin() {
     const days = streak ? streak.current + (streak.doneToday ? 0 : 1) : 0;
     const keep = days > 1 ? ` Chuỗi ${days} ngày rồi đó!` : " Chuỗi bắt đầu từ hôm nay nha!";
     markCheckin();
+    petalRain(18);   // chốt sổ trong mức: vài cánh mai rơi
     toast({
       text: (st.remainingToday > 0
         ? `Giỏi quá! Hôm nay ${you} còn dư ${vnd(st.remainingToday)}, ${me} dồn sang mấy ngày sau. Từ mai mỗi ngày được ${vnd(st.fromTomorrow)} nha.`

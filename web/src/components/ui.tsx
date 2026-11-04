@@ -395,8 +395,8 @@ export function SampleBanner() {
 
 /** Mai nói: linh vật + bong bóng thoại */
 /** Khối đầu trang cho trang phụ (Dạy Mai, Chuyển giữa ví, Cài đặt): tiêu đề, một con số to, một câu, Mai bên phải. */
-export function PageHero({ title, stat, statLabel, tone = "lilac", mood = "huong-dan", aside, children }: {
-  title: string; stat?: number | string; statLabel?: string; tone?: "lilac" | "mint" | "cream"; mood?: Mood; aside?: ReactNode; children?: ReactNode;
+export function PageHero({ title, stat, statLabel, tone = "lilac", mood = "huong-dan", aside, stats, children }: {
+  title: string; stat?: number | string; statLabel?: string; tone?: "lilac" | "mint" | "cream"; mood?: Mood; aside?: ReactNode; stats?: ReactNode; children?: ReactNode;
 }) {
   return (
     <header className={`page-hero ph-${tone}`}>
@@ -404,6 +404,7 @@ export function PageHero({ title, stat, statLabel, tone = "lilac", mood = "huong
         <div className="ph-title"><h1>{title}</h1>{aside}</div>
         {stat !== undefined && <p className="ph-stat"><b className="num">{stat}</b> <span>{statLabel}</span></p>}
         {children && <p className="ph-text">{children}</p>}
+        {stats && <ul className="hero-stats">{stats}</ul>}
       </div>
       <MaiFrame shape="tron" size={128} className="ph-mai"><Mascot mood={mood} size={84} decorative /></MaiFrame>
     </header>
@@ -413,7 +414,7 @@ export function PageHero({ title, stat, statLabel, tone = "lilac", mood = "huong
 /** Khung tròn / vuông Alice vẽ: Mai đặt trong khung thì không trôi lơ lửng trên nền thẻ. */
 export function MaiFrame({ shape, size, className = "", children }: { shape: "tron" | "vuong"; size: number; className?: string; children: ReactNode }) {
   return (
-    <span className={`mai-frame mf-${shape} ${className}`} style={{ width: size, height: size, backgroundImage: `url(${mascotSrc(`khung-${shape}`)})` }} aria-hidden="true">
+    <span className={`mai-frame mf-${shape} ${className}`} style={{ width: size, height: size, "--frame": `url(${mascotSrc(`khung-${shape}`)})` } as React.CSSProperties} aria-hidden="true">
       {children}
     </span>
   );
