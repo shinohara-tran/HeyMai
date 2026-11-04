@@ -2,6 +2,7 @@ import { Check, Download, FileSpreadsheet, RotateCcw, Trash2, Upload } from "luc
 import { useState } from "react";
 import { CategoryIcon } from "../categories";
 import { AccentPicker, PronounPicker, ThemePicker } from "../components/Appearance";
+import { BackupCreate, BackupRestore } from "../components/Backup";
 import { ReminderSetup } from "../components/Reminder";
 import { resetTour } from "../components/Tour";
 import { catName, isPartyRule, partyRuleText } from "../components/Tx";
@@ -15,6 +16,7 @@ export function SettingsPage() {
     entries, plan, navigate, decisions, clearDecisions, customCategories, resetAll, exitSample, setView, profileId,
   } = useStore();
   const [confirm, setConfirm] = useState<null | "rules" | "all">(null);
+  const [restoring, setRestoring] = useState(false);
   const ruleList = Object.entries(rules).sort(([a], [b]) => a.localeCompare(b));
   const sample = settings.mode === "sample";
   const decided = decisions.confirm.length + decisions.reject.length;
@@ -165,6 +167,16 @@ export function SettingsPage() {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="card pad-lg" id="sao-luu" aria-labelledby="backup-h">
+        <h2 id="backup-h" className="card-title">Sao lưu và chuyển máy</h2>
+        {sample ? <p className="text-2" style={{ margin: 0 }}>Đang xem dữ liệu mẫu nên chưa có gì để sao lưu.</p> : <BackupCreate />}
+        <div className="settings-row">
+          <div><div className="t">Có file sao lưu rồi?</div><div className="d">Mở trên máy mới để có lại kế hoạch, khoản ghi tay, quy tắc dạy {me}…</div></div>
+          <button className="btn btn-secondary btn-sm" onClick={() => setRestoring(true)}>Khôi phục từ file</button>
+        </div>
+        <Sheet open={restoring} onClose={() => setRestoring(false)} title="Khôi phục từ file sao lưu"><BackupRestore /></Sheet>
       </section>
 
       <section className="card pad-lg" aria-labelledby="data-h">

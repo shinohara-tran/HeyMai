@@ -1,6 +1,7 @@
 /* Thanh trên cùng (B+): một nút đổi cả hồ sơ lẫn ví đang xem, chuỗi chốt sổ, chuông gom việc đang chờ.
    Trên máy tính: tiêu đề trang bên trái, ô tìm giao dịch + chuỗi + chuông bên phải (nút đổi hồ sơ nằm ở thanh bên). */
-import { ArrowLeftRight, Bell, CalendarCheck, ChevronDown, ChevronRight, CircleAlert, FileUp, LayoutGrid, Moon, Pencil, Plus, Search, Settings, Sparkles, TrendingDown, TrendingUp, User } from "lucide-react";
+import { ArrowLeftRight, Bell, CalendarCheck, ChevronDown, ChevronRight, CircleAlert, FileUp, LayoutGrid, Moon, Pencil, Plus, Search, Settings, Sparkles, TrendingDown, TrendingUp, ShieldCheck, User } from "lucide-react";
+import { lastBackupAt } from "./Backup";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { dateFull, dateShort, isoDay, monthKeyOf, monthName, pct, SOURCE_NAME, vnd, vndShort } from "../format";
 import { createProfile, readRegistry, renameProfile, switchProfile, type ProfileInfo } from "../persist";
@@ -69,6 +70,14 @@ export function useTasks(): Task[] {
     key: "recap", tone: "neutral", icon: tile("violet", <Sparkles size={20} />),
     title: `Tổng kết ${monthName(prevMonth)} đã có`, detail: "Bao nhiêu ngày nở hoa, túi nào lố, tháng này chỉnh gì.",
     go: () => navigate("bao-cao", { recap: prevMonth }),
+  });
+  // Chưa sao lưu, hoặc lần gần nhất đã quá 7 ngày, mà trên máy có thứ đáng giữ: nhắc trước khi lỡ hỏng máy.
+  const backedUp = lastBackupAt();
+  if (settings.mode !== "sample" && (plan || entries.length > 0) && (!backedUp || Date.now() - Date.parse(backedUp) > 7 * 86_400_000)) items.push({
+    key: "backup", tone: "neutral", icon: tile("teal", <ShieldCheck size={20} />),
+    title: backedUp ? "Đã hơn một tuần chưa sao lưu" : "Sao lưu dữ liệu kẻo mất",
+    detail: `Dữ liệu chỉ nằm trên máy này. Một file có mật khẩu gửi vào Zalo hay Drive là hỏng máy cũng không mất.`,
+    go: go("cai-dat", () => document.getElementById("sao-luu")?.scrollIntoView({ behavior: "smooth", block: "start" })),
   });
   if (pending.review > 0) items.push({
     key: "review", tone: "neutral", icon: tile("violet", <ArrowLeftRight size={20} />),

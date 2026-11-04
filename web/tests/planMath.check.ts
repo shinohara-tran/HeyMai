@@ -400,3 +400,21 @@ import { demoAnalyze } from "../src/demo";
   try { await demoAnalyze({ ...none, sample: false, files: [new File(["x"], "a.csv")] }); } catch { refused = true; }
   assert(refused, "demo: tải sao kê thì báo không đọc được, không treo");
 })();
+
+// ---- sao lưu: mã hoá bằng mật khẩu, sai mật khẩu hay file bị sửa thì không mở được ----
+import { BackupError, decryptBackup, encryptBackup, type BackupPayload } from "../src/backup";
+(async () => {
+  const p: BackupPayload = { app: "heymai-sao-luu", version: 1, createdAt: "2026-11-05T10:00:00Z",
+    local: { "heymai.plan": JSON.stringify({ income: 8_000_000 }), "vnfin.settings": "{\"nickname\":\"An\"}" }, idb: [["analysis:main", { months: [] }]] };
+  const file = await encryptBackup(p, "mai-oi-123");
+  assert(!file.includes("8000000") && !file.includes("nickname"), "sao lưu: file không lộ số tiền hay tên");
+  const back = await decryptBackup(file, "mai-oi-123");
+  assert(JSON.stringify(back) === JSON.stringify(p), "sao lưu: mở lại đúng y nguyên");
+  const fails = async (text: string, pw: string) => { try { await decryptBackup(text, pw); return false; } catch (e) { return e instanceof BackupError; } };
+  assert(await fails(file, "mai-oi-124"), "sao lưu: sai mật khẩu thì báo lỗi");
+  const f = JSON.parse(file); f.data = f.data.slice(0, -8) + (f.data.endsWith("AAAAAAAA") ? "BBBBBBBB" : "AAAAAAAA");
+  assert(await fails(JSON.stringify(f), "mai-oi-123"), "sao lưu: file bị sửa thì báo lỗi");
+  assert(await fails("{\"hello\":1}", "x"), "sao lưu: file lạ thì báo lỗi");
+  const bad = await encryptBackup({ ...p, local: { "khac.key": "x" } }, "pw-123456");
+  assert(await fails(bad, "pw-123456"), "sao lưu: không ghi khoá ngoài HeyMai");
+})();

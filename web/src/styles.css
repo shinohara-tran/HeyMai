@@ -391,6 +391,8 @@ input::placeholder { color: #8B8296; font-weight: 500; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label, .field .label { font-size: var(--fs-body); font-weight: 700; }
 .field .hint { font-size: var(--fs-meta); color: var(--text-3); }
+.check-line { display: flex; gap: var(--s2); align-items: flex-start; font-size: var(--fs-body); font-weight: 600; cursor: pointer; }
+.check-line input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
 .search { position: relative; }
 .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
 .search input { padding-left: 42px; }

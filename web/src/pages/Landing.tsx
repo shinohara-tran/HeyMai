@@ -1,12 +1,15 @@
 import { ChevronRight, FileSpreadsheet, Lock, Target } from "lucide-react";
 import { ProfileAvatar } from "../components/TopBar";
-import { MascotImg } from "../components/ui";
+import { useState } from "react";
+import { BackupRestore } from "../components/Backup";
+import { MascotImg, Sheet } from "../components/ui";
 import { PROFILE_ID, readRegistry, switchProfile } from "../persist";
 import { useStore } from "../store";
 
 /** Trang chào: hai cửa vào (có sao kê / lập kế hoạch) và xem thử dữ liệu mẫu. */
 export function Landing() {
   const { navigate, useSample, loading, settings } = useStore();
+  const [restoring, setRestoring] = useState(false);
   // Hồ sơ mới chưa làm quen vẫn quay về được hồ sơ khác trên máy.
   const others = readRegistry().list.filter((p) => p.id !== PROFILE_ID);
   const you = settings.nickname ? settings.pronoun : "bạn";
@@ -51,6 +54,8 @@ export function Landing() {
         <button className="btn btn-ghost" onClick={() => { void useSample(); navigate("tong-quan"); }} disabled={loading}>
           {loading ? "Đang mở…" : "Xem thử với dữ liệu mẫu trước"}
         </button>
+        <button className="btn btn-ghost" onClick={() => setRestoring(true)}>Mình có file sao lưu từ máy khác</button>
+        <Sheet open={restoring} onClose={() => setRestoring(false)} title="Khôi phục từ file sao lưu"><BackupRestore /></Sheet>
 
         {others.length > 0 && (
           <div className="profile-row landing-profiles" role="group" aria-label="Chuyển sang hồ sơ khác">

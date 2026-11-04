@@ -116,7 +116,7 @@ cd web; npm run build               # chỉ cần khi sửa giao diện
 **Hạn chế đã biết:**
 - Tiền tự chuyển sang một ví chưa tải sao kê sẽ bị tính là chi tiêu. Đã giảm bằng cảnh báo thiếu ví, và cho người dùng chọn "Tự chuyển giữa tài khoản" khi dạy.
 - Hai khoản cùng số tiền trong vòng 4 ngày có thể khớp chéo khi đối chiếu ghi tay với sao kê. Tổng tiền vẫn đúng, chỉ có thể lệch ghi chú.
-- Dữ liệu chỉ ở một trình duyệt, xoá dữ liệu duyệt web là mất. Hồ sơ không có mật khẩu.
+- Dữ liệu chỉ ở một trình duyệt, xoá dữ liệu duyệt web là mất (đã có **sao lưu ra file có mật khẩu**, 05/11: Cài đặt → "Sao lưu và chuyển máy", màn chào có "Mình có file sao lưu", chuông nhắc khi quá 7 ngày; chưa đồng bộ tự động giữa 2 máy). Hồ sơ không có mật khẩu.
 - Tên hiển thị từ sao kê không dấu vẫn không dấu ("Tra Gop"); đã bỏ hậu tố pháp nhân nước ngoài và mã hợp đồng / dãy số ở cuối.
 - Rút tiền mặt tính là chi tiêu ngay lúc rút; nếu ghi tay thêm các khoản chi bằng tiền mặt thì bị đếm hai lần (chờ phong bì tiền mặt).
 - Bản demo tĩnh: chưa khớp ghi tay với dòng sao kê, chưa tính lại khoản định kỳ sau khi dạy em (bản chạy trên máy thì làm đủ). Lập kế hoạch từ đầu trên demo chạy được (không cần máy chủ), tải sao kê thì báo không đọc được.

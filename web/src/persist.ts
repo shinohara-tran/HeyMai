@@ -179,3 +179,34 @@ export async function clearAll(dropProfile = false): Promise<void> {
     writeRegistry({ active: MAIN_PROFILE, list: reg.list.filter((p) => p.id !== PROFILE_ID) });
   }
 }
+
+/* ------------------------------------------------------------------ sao lưu: đọc / ghi đè cả kho */
+
+/** Mọi mục trong kho IndexedDB (file sao kê, kết quả phân tích của mọi hồ sơ). */
+export async function idbEntries(): Promise<[string, unknown][]> {
+  const db = await open();
+  return new Promise<[string, unknown][]>((resolve, reject) => {
+    const out: [string, unknown][] = [];
+    const req = db.transaction(STORE, "readonly").objectStore(STORE).openCursor();
+    req.onsuccess = () => {
+      const c = req.result;
+      if (!c) { resolve(out); return; }
+      out.push([String(c.key), c.value]);
+      c.continue();
+    };
+    req.onerror = () => reject(req.error);
+  }).finally(() => db.close());
+}
+
+/** Xoá sạch kho rồi ghi lại các mục (khôi phục bản sao lưu). */
+export async function idbReplace(entries: [string, unknown][]): Promise<void> {
+  const db = await open();
+  await new Promise<void>((resolve, reject) => {
+    const t = db.transaction(STORE, "readwrite");
+    const s = t.objectStore(STORE);
+    s.clear();
+    for (const [k, v] of entries) s.put(v, k);
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error);
+  }).finally(() => db.close());
+}
