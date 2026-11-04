@@ -74,7 +74,7 @@ export function Reports() {
         {stories.length > 0 && (
           <section className="card pad-lg span-2 mobile-only" aria-labelledby="mai-h">
             <h2 id="mai-h" className="sr-only">Mai để ý thấy</h2>
-            <MaiSays mood="huong-dan" size={76} scene="canh-hoa-don">
+            <MaiSays mood="huong-dan" size={76} framed="cam-so">
               {stories[0]}
               {stories.slice(1).map((s) => <span key={s} style={{ display: "block", marginTop: 6, fontSize: "var(--fs-meta)" }}>{s}</span>)}
             </MaiSays>

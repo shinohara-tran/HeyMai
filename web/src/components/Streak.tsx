@@ -106,6 +106,7 @@ export function Garden() {
   const lead = (new Date(today.getFullYear(), today.getMonth(), 1).getDay() + 6) % 7;   // tuần bắt đầu thứ Hai
   return (
     <div className="garden">
+      <img className="garden-banner" src={`${import.meta.env.BASE_URL}decor/canh-ru-2.webp`} width={218} height={300} alt="" />
       <div className="garden-stats">
         <div className="hot"><b className="num">{s.current}</b><span>ngày liền ghi sổ</span></div>
         <div><b className="num">{count("bloom")}</b><span>bông nở tháng này</span></div>

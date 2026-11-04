@@ -6,7 +6,7 @@ import { PageTop, TopBar } from "../components/TopBar";
 import { catName, TxDetail, TxRow } from "../components/Tx";
 import { BigMoney, Empty, MaiSays, MonthPicker, SourceBadge } from "../components/ui";
 import { AskParty } from "../components/AskParty";
-import { dateFull, dateShort, dayHeading, dayKey, SOURCE_NAME, vnd, vndShort, weekdayName } from "../format";
+import { dateShort, dayHeading, dayKey, SOURCE_NAME, vnd, vndShort, weekdayName } from "../format";
 import { useStore } from "../store";
 import type { Transaction } from "../types";
 import { normalize } from "../text";
@@ -177,7 +177,7 @@ export function Transactions() {
                 <span className="day-num" aria-hidden="true">{day.slice(8, 10)}</span>
                 <span className="day-meta">
                   <b>{weekdayName(new Date(`${day}T12:00:00`))}</b>
-                  <span>{dateFull(day)} · {list.length} giao dịch</span>
+                  <span>{dateShort(day)} · {list.length} giao dịch</span>
                 </span>
                 {out > 0 && <span className="day-out num" aria-label={`Chi ${vnd(out)}`}>−{vnd(out)}</span>}
               </div>

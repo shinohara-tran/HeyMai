@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { SOURCE_TONE } from "../categories";
 import { dateFull, dateShort, isoDay, SOURCE_NAME, vnd, vndShort } from "../format";
 import { useStore, type Mood } from "../store";
-import { BranchBuds } from "./Art";
 import { Flower } from "./WeekBranch";
 import { reducedMotion, useCountUp } from "../motion";
 
@@ -350,7 +349,7 @@ export function Empty({ mood, title, children, action }: {
   return (
     <div className="empty">
       <div className="empty-art">
-        <BranchBuds />
+        <img className="branch-art" src={`${import.meta.env.BASE_URL}decor/canh-lat-phat.webp`} width={360} height={244} alt="" />
         <Mascot mood={mood} size={150} />
       </div>
       <div className="t">{title}</div>
@@ -412,9 +411,10 @@ export function PageHero({ title, stat, statLabel, tone = "lilac", mood = "huong
 }
 
 /** Khung tròn / vuông Alice vẽ: Mai đặt trong khung thì không trôi lơ lửng trên nền thẻ. */
+// url() trong biến CSS được tính theo file CSS (thư mục assets/), nên phải đưa đường dẫn đầy đủ
 export function MaiFrame({ shape, size, className = "", children }: { shape: "tron" | "vuong"; size: number; className?: string; children: ReactNode }) {
   return (
-    <span className={`mai-frame mf-${shape} ${className}`} style={{ width: size, height: size, "--frame": `url(${mascotSrc(`khung-${shape}`)})` } as React.CSSProperties} aria-hidden="true">
+    <span className={`mai-frame mf-${shape} ${className}`} style={{ width: size, height: size, "--frame": `url(${new URL(mascotSrc(`khung-${shape}`), document.baseURI).href})` } as React.CSSProperties} aria-hidden="true">
       {children}
     </span>
   );
