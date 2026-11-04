@@ -144,3 +144,7 @@ TIEN THUONG,luong,2,thưởng từ chỗ làm
 THUONG KPI,luong,2,sao kê thật — thưởng KPI
 THUONG KPIS,luong,2,sao kê thật — thưởng KPI
 WINCOMMERCE,nhu_yeu_pham,1,sao kê thật — công ty vận hành WinMart / WinMart+ (tên ở cột người nhận)
+TIEN LOI TUI THAN TAI,thu_nhap_phu,2,MoMo thật — lãi Túi Thần Tài cộng mỗi ngày
+NAP TIEN VAO TUI THAN TAI,tu_chuyen,2,MoMo thật — ví chuyển vào Túi Thần Tài (ví sinh lời của chính mình)
+NAP TIEN VAO VI TU,tu_chuyen,2,MoMo thật — nạp ví từ tài khoản ngân hàng của mình
+THANH TOAN DU NO VI TRA SAU,tra_no,2,MoMo thật — trả dư nợ Ví Trả Sau
