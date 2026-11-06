@@ -29,8 +29,9 @@
           var id = (reg && reg.active) || "main";
           var s = JSON.parse(localStorage.getItem(id === "main" ? "vnfin.settings" : "heymai.p." + id + ".vnfin.settings") || "{}");
           var mode = s.theme || "system";
-          var dark = mode === "dark" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+          var dark = mode === "dark" || mode === "amoled" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.dataset.theme = dark ? "dark" : "light";
+          if (mode === "amoled") document.documentElement.dataset.amoled = "";
           document.documentElement.dataset.accent = s.accent || "tim";
         } catch (e) {
           document.documentElement.dataset.theme = "light";

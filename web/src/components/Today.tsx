@@ -117,11 +117,14 @@ export function Envelopes({ style }: { style?: CSSProperties }) {
             const low = r.share > 0 && r.left < r.share * 0.2;
             return (
               <li key={r.code} className={`env tone-${lookOf(r.code).tone}`}>
-                {/* phong bì Alice vẽ: tên bên trái (xuống dòng được), số còn lại bên phải, màu danh mục ở ô icon */}
-                {low && <i className="env-tag">{r.left > 0 ? "sắp hết" : r.left < 0 ? "lố" : "hết rồi"}</i>}
+                {/* phong bì Alice vẽ: tên danh mục trên nắp, icon to bên trái con dấu, số còn lại trong khung bên phải */}
+                <span className="env-name">{name(r.code)}</span>
                 <span className="env-body">
-                  <span className="env-name"><CategoryIcon code={r.code} />{name(r.code)}</span>
-                  <b className={`env-left num${r.left < 0 ? " over" : ""}`}>{r.left < 0 ? "−" : ""}{vndShort(Math.abs(r.left))}</b>
+                  <CategoryIcon code={r.code} size="lg" />
+                  <span className={`env-left${r.left < 0 ? " over" : ""}`}>
+                    {low && <i className="env-tag">{r.left > 0 ? "sắp hết" : r.left < 0 ? "lố" : "hết rồi"}</i>}
+                    <b className="num">{r.left < 0 ? "−" : ""}{vndShort(Math.abs(r.left))}</b>
+                  </span>
                 </span>
               </li>
             );

@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, MoonStar, Sun } from "lucide-react";
 import { useState } from "react";
 import { PRONOUNS, useStore, type Accent, type ThemeMode } from "../store";
 
@@ -8,11 +8,15 @@ export const ACCENTS: { key: Accent; label: string; color: string }[] = [
   { key: "xanh", label: "Xanh biển", color: "#2C68D4" },
   { key: "la", label: "Xanh lá", color: "#11806A" },
   { key: "cam", label: "Cam", color: "#BC5216" },
+  { key: "do", label: "Đỏ", color: "#C42E2E" },
+  { key: "ngoc", label: "Ngọc", color: "#0B7474" },
+  { key: "nau", label: "Nâu cà phê", color: "#8A5634" },
 ];
 
 const THEMES: { key: ThemeMode; label: string; icon: typeof Sun }[] = [
   { key: "light", label: "Sáng", icon: Sun },
   { key: "dark", label: "Tối", icon: Moon },
+  { key: "amoled", label: "Đen tuyền", icon: MoonStar },
   { key: "system", label: "Theo máy", icon: Monitor },
 ];
 

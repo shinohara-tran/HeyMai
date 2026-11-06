@@ -12,8 +12,8 @@ import type { Analysis, CustomCategory, ManualEntry, MonthSummary, Plan, Rules, 
 
 /* ------------------------------------------------------------------ hồ sơ người dùng */
 
-export type ThemeMode = "light" | "dark" | "system";
-export type Accent = "tim" | "hong" | "xanh" | "la" | "cam";
+export type ThemeMode = "light" | "dark" | "amoled" | "system";
+export type Accent = "tim" | "hong" | "xanh" | "la" | "cam" | "do" | "ngoc" | "nau";
 export type Pronoun = string;   // cách Mai gọi người dùng: "bạn", "anh", "cô"… hoặc tự gõ
 
 /** Cặp xưng hô có sẵn: người dùng là `you`, Mai xưng `me`. Người lớn tuổi không thích bị gọi kiểu bạn bè. */
@@ -236,12 +236,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
-  const resolvedTheme = settings.theme === "system" ? (systemDark ? "dark" : "light") : settings.theme;
+  // AMOLED là chế độ tối nền đen tuyền: mọi chỗ khác vẫn coi như "dark"
+  const resolvedTheme = settings.theme === "system" ? (systemDark ? "dark" : "light") : settings.theme === "amoled" ? "dark" : settings.theme;
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = resolvedTheme;
+    if (settings.theme === "amoled") root.dataset.amoled = ""; else delete root.dataset.amoled;
     root.dataset.accent = settings.accent;
-  }, [resolvedTheme, settings.accent]);
+  }, [resolvedTheme, settings.accent, settings.theme]);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((s) => {

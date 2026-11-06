@@ -38,6 +38,9 @@
 [data-accent="xanh"] { --accent: #2C68D4; --accent-text-l: #2459BD; --accent-text-d: #9DC0FF; }
 [data-accent="la"]   { --accent: #11806A; --accent-text-l: #0E6D5A; --accent-text-d: #7ADBC3; }
 [data-accent="cam"]  { --accent: #BC5216; --accent-text-l: #A34512; --accent-text-d: #FFB48C; }
+[data-accent="do"]   { --accent: #C42E2E; --accent-text-l: #B42B2B; --accent-text-d: #FF9E9E; }
+[data-accent="ngoc"] { --accent: #0B7474; --accent-text-l: #0B6E6E; --accent-text-d: #74DEDA; }
+[data-accent="nau"]  { --accent: #8A5634; --accent-text-l: #7A4A2A; --accent-text-d: #EBB892; }
 
 /* Màu chủ đạo khác Tím Mai thì đổi cả bộ màu: nền, thẻ phụ, viền, bong bóng Mai, thanh dưới đều ngả theo màu đó.
    Tím Mai giữ bộ gốc kem + mực của logo. Khối vàng "Hôm nay" giữ vàng hoa mai ở mọi màu (dấu hiệu của HeyMai). */
@@ -1661,13 +1664,16 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
 .env.tone-amber { --env-hue: hue-rotate(125deg) saturate(1.3); }
 .env.tone-teal { --env-hue: hue-rotate(-125deg); }
 .env.tone-gray { --env-hue: saturate(0.2); }
-.env-body { position: absolute; inset: 40% 8% 14% 9%; display: grid; grid-template-columns: minmax(0, 1fr) 26% minmax(0, 1fr); align-items: center; }
-.env-name { grid-column: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-weight: 700; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
-.env-name .icon-tile { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--tone-bg); color: var(--tone-fg); box-shadow: 0 0 0 2px #FFFFFF; }
-.env-name .icon-tile svg { width: 16px; height: 16px; }
-.env-left { grid-column: 3; justify-self: end; font-family: var(--font-display); font-size: var(--fs-head); font-weight: 800; line-height: 1; white-space: nowrap; }
-.env-left.over { color: var(--danger); }
-.env-tag { position: absolute; z-index: 1; top: 8%; left: 7%; font-style: normal; padding: 3px 9px; border-radius: var(--r-pill); background: #FFFFFF; color: var(--danger); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
+.env-name { position: absolute; z-index: 1; top: 7%; left: 18%; right: 18%; text-align: center; font-weight: 800; font-size: 13px; line-height: 1.2;
+  overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.env-body { position: absolute; inset: 42% 7% 13% 8%; display: flex; align-items: center; justify-content: space-between; }
+.env-body .icon-tile.lg { width: 48px; height: 48px; border-radius: 50%; background: var(--tone-bg); color: var(--tone-fg); box-shadow: 0 0 0 3px #FFFFFF; }
+.env-body .icon-tile.lg svg { width: 28px; height: 28px; }
+.env-left { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 12px; border-radius: 14px; background: #FFFFFF;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--tone-fg) 35%, transparent); }
+.env-left b { font-family: var(--font-display); font-size: var(--fs-head); font-weight: 800; line-height: 1; white-space: nowrap; }
+.env-left.over b { color: #B4233F; }   /* phong bì luôn nền sáng: màu cố định, không theo chế độ tối */
+.env-tag { position: absolute; top: -10px; right: -6px; font-style: normal; padding: 2px 8px; border-radius: var(--r-pill); background: #B4233F; color: #FFFFFF; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
 .env-add::before { display: none; }
 .env-add { aspect-ratio: auto; background: none; border: 2px dashed var(--border-strong); border-radius: var(--r-lg); display: flex; }
 .env-add button { flex: 1; border: none; background: none; color: var(--text-2); font: inherit; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
@@ -1784,3 +1790,33 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
   .home-b .hero-mai { display: none; }
   .hero-checkin .hc-face { display: inline-flex; }
 }
+
+/* ---------- màn vừa (1024–1279px: cửa sổ thu nhỏ, máy tính bảng ngang) ----------
+   Có thanh bên mà vẫn chia hai cột thì khối số chỉ còn ~290px: chữ xuống 5 dòng, cành mai đè sang cột phải.
+   Ở khoảng này xếp một cột: khối số rộng hết cỡ, cột phải trang chủ xuống dưới, nửa phải khối màu xuống dưới số. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .home-b { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "field" "main" "side"; }
+  .home-b .home-side { grid-row: auto; }
+  .home-b .field-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "money" "chips" "branch" "check"; }
+  .home-b .hero-checkin { margin-top: var(--s4); }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .field-body.has-side { display: flex; flex-direction: column; }
+  .field-body.has-side > .field-side { margin-top: var(--s5); }
+}
+
+/* ---------- Đen tuyền (AMOLED): như chế độ tối nhưng nền đen tuyệt đối, đỡ tốn pin màn OLED ----------
+   Đặt cuối file và dùng hai thuộc tính để thắng các bộ màu tối theo màu chủ đạo. */
+[data-theme="dark"][data-amoled] {
+  --bg: #000000;
+  --surface: #0C0B10; --surface-2: #131218; --surface-3: #1B1A22;
+  --line: #24222C; --edge: var(--line); --border: var(--line); --border-strong: #3A3746; --field-border: #3A3746;
+  --shade: #000000; --nav-bg: #000000;
+  --lilac: #120F1E;
+  --field: color-mix(in oklab, var(--accent) 22%, #000000);
+  --field-chip: color-mix(in oklab, var(--accent) 34%, #000000);
+  --field-shadow: none;
+}
+[data-theme="dark"][data-amoled] .pagetop:is(.tone-tim, .tone-oai, .tone-sun) { --field: color-mix(in oklab, var(--accent) 22%, #000000); --field-chip: color-mix(in oklab, var(--accent) 34%, #000000); }
+[data-theme="dark"][data-amoled] .pagetop.tone-muc { --field: #000000; --field-chip: #17151D; }
+[data-theme="dark"][data-amoled] .sidebar { background: #000000; }
