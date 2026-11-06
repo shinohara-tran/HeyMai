@@ -6,6 +6,18 @@ import { useStore } from "../store";
 
 const MIN_PW = 8;
 
+/** Điện thoại mở bảng chia sẻ (Zalo, Drive…); máy tính tải file về cho dễ tìm. */
+export async function shareOrDownload(file: File, title: string) {
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    await navigator.share({ files: [file], title }).catch(() => undefined);
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url; a.download = file.name; a.click();
+  URL.revokeObjectURL(url);
+}
+
 /** Ngày sao lưu gần nhất trên máy này (null = chưa từng). */
 export function lastBackupAt(): string | null {
   try { return localStorage.getItem(BACKUP_AT); } catch { return null; }
@@ -28,15 +40,7 @@ export function BackupCreate() {
     try {
       const text = await encryptBackup(await collectBackup(withFiles), pw);
       const file = new File([text], backupFileName(), { type: "text/plain" });
-      // chỉ điện thoại mở bảng chia sẻ (Zalo, Drive…); máy tính tải file về cho dễ tìm
-      if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: "Sao lưu HeyMai" }).catch(() => undefined);
-      } else {
-        const url = URL.createObjectURL(file);
-        const a = document.createElement("a");
-        a.href = url; a.download = file.name; a.click();
-        URL.revokeObjectURL(url);
-      }
+      await shareOrDownload(file, "Sao lưu HeyMai");
       const now = new Date().toISOString();
       localStorage.setItem(BACKUP_AT, now);
       setLast(now); setPw(""); setPw2("");

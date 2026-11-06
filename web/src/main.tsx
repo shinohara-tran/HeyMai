@@ -6,6 +6,9 @@ import "@fontsource-variable/sn-pro/wght.css";
 import "@fontsource-variable/baloo-2/wght.css";
 import "./styles.css";
 import App from "./App";
+import { recordOpen } from "./usage";
+
+if (import.meta.env.VITE_DEMO !== "1") recordOpen();   // số liệu dùng thử: ghi ngày mở app, chỉ trong máy
 
 // Bản build: cài service worker để mở được app khi mất mạng và "thêm vào màn hình chính" như app thật.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

@@ -418,3 +418,23 @@ import { BackupError, decryptBackup, encryptBackup, type BackupPayload } from ".
   const bad = await encryptBackup({ ...p, local: { "khac.key": "x" } }, "pw-123456");
   assert(await fails(bad, "pw-123456"), "sao lưu: không ghi khoá ngoài HeyMai");
 })();
+
+// ---- số liệu dùng thử: chỉ ngày và số đếm, không lộ tiền / ghi chú / danh mục ----
+import { collectUsage } from "../src/usage";
+{
+  const store = new Map<string, string>([
+    ["heymai.entries", JSON.stringify([
+      { id: "a", date: "2026-11-01T12:00:00", amount: 45_678, direction: "debit", category: "an_uong", note: "phở với Lan" },
+      { id: "b", date: "2026-11-01T19:00:00", amount: 120_000, direction: "debit", category: "giai_tri", note: "xem phim" },
+      { id: "c", date: "2026-11-02", amount: 9_000, direction: "debit", category: "an_uong", note: "" },
+    ])],
+    ["heymai.checkin", JSON.stringify({ last: "2026-11-02", days: ["2026-11-01", "2026-11-02"] })],
+    ["heymai.opens", JSON.stringify(["2026-11-01", "2026-11-02"])],
+    ["vnfin.settings", JSON.stringify({ mode: "plan", nickname: "Lan" })],
+  ]);
+  const u = collectUsage((k) => store.get(k) ?? null);
+  const text = JSON.stringify(u);
+  assert(u.manualPerDay["2026-11-01"] === 2 && u.manualPerDay["2026-11-02"] === 1, "dùng thử: đếm khoản ghi tay theo ngày");
+  assert(u.checkinDays.length === 2 && u.daysOpened.length === 2 && u.mode === "plan", "dùng thử: ngày chốt sổ, ngày mở app, chế độ");
+  assert(!/45678|120000|phở|Lan|an_uong|giai_tri/.test(text), "dùng thử: không lộ số tiền, ghi chú, tên, danh mục");
+}

@@ -2,7 +2,8 @@ import { Check, Download, FileSpreadsheet, RotateCcw, Trash2, Upload } from "luc
 import { useState } from "react";
 import { CategoryIcon } from "../categories";
 import { AccentPicker, PronounPicker, ThemePicker } from "../components/Appearance";
-import { BackupCreate, BackupRestore } from "../components/Backup";
+import { BackupCreate, BackupRestore, shareOrDownload } from "../components/Backup";
+import { collectUsage } from "../usage";
 import { ReminderSetup } from "../components/Reminder";
 import { resetTour } from "../components/Tour";
 import { catName, isPartyRule, partyRuleText } from "../components/Tx";
@@ -177,6 +178,25 @@ export function SettingsPage() {
           <button className="btn btn-secondary btn-sm" onClick={() => setRestoring(true)}>Khôi phục từ file</button>
         </div>
         <Sheet open={restoring} onClose={() => setRestoring(false)} title="Khôi phục từ file sao lưu"><BackupRestore /></Sheet>
+      </section>
+
+      <section className="card pad-lg" aria-labelledby="usage-h">
+        <h2 id="usage-h" className="card-title">Giúp HeyMai tốt hơn</h2>
+        <p className="text-2" style={{ margin: 0 }}>
+          Đang dùng thử? Gửi cho nhóm làm HeyMai một file số liệu dùng: chỉ có <b>ngày mở app, ngày chốt sổ, số khoản ghi tay mỗi ngày</b>.
+          Không có số tiền, ghi chú, danh mục, tên hay ngân hàng. File không tự gửi đi, {you} xem trước rồi tự gửi.
+        </p>
+        <details className="usage-peek">
+          <summary>Xem trước nội dung file</summary>
+          <pre>{JSON.stringify(collectUsage(), null, 1)}</pre>
+        </details>
+        <div className="settings-row">
+          <div className="d">Tên file: heymai-dung-thu.json</div>
+          <button className="btn btn-secondary btn-sm" onClick={() => shareOrDownload(
+            new File([JSON.stringify(collectUsage(), null, 1)], "heymai-dung-thu.json", { type: "text/plain" }), "Số liệu dùng thử HeyMai")}>
+            <Download size={16} aria-hidden="true" /> Xuất số liệu dùng thử
+          </button>
+        </div>
       </section>
 
       <section className="card pad-lg" aria-labelledby="data-h">
