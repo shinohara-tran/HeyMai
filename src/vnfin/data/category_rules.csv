@@ -148,3 +148,6 @@ TIEN LOI TUI THAN TAI,thu_nhap_phu,2,MoMo thật — lãi Túi Thần Tài cộn
 NAP TIEN VAO TUI THAN TAI,tu_chuyen,2,MoMo thật — ví chuyển vào Túi Thần Tài (ví sinh lời của chính mình)
 NAP TIEN VAO VI TU,tu_chuyen,2,MoMo thật — nạp ví từ tài khoản ngân hàng của mình
 THANH TOAN DU NO VI TRA SAU,tra_no,2,MoMo thật — trả dư nợ Ví Trả Sau
+CTDL,hoa_don,2,MoMo thật — tiền điện (Công ty Điện lực)
+DIEN LUC,hoa_don,2,từ khoá chung — tiền điện
+TIEN HOAN,hoan_tien,2,MoMo thật — nhận tiền hoàn
