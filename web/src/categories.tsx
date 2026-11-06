@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, Banknote, Bike, CircleHelp, Coins, CreditCard, Gamepad2, Gift, GraduationCap, HandCoins, HeartPulse, House,
+  ArrowLeftRight, Banknote, Bike, CircleHelp, Coins, CreditCard, Gamepad2, Gift, GraduationCap, HandCoins, Handshake, HeartPulse, House,
   Landmark, PiggyBank, Receipt, Send, ShieldCheck, ShoppingBag, ShoppingBasket, Tag, TrendingUp, Undo2, UtensilsCrossed, Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -34,6 +34,7 @@ export const CATEGORY_LOOK: Record<string, { icon: LucideIcon; tone: Tone }> = {
   nhan_tu_nguoi_khac: { icon: HandCoins, tone: "teal" },
   chua_ro_thu: { icon: CircleHelp, tone: "gray" },
   tu_chuyen: { icon: ArrowLeftRight, tone: "violet" },
+  cho_vay: { icon: Handshake, tone: "amber" },   // đưa đi rồi sẽ được trả: không phải chi tiêu, tiền trả lại cũng không phải thu nhập
 };
 
 const FALLBACK = { icon: CircleHelp, tone: "gray" as Tone };

@@ -438,3 +438,11 @@ import { collectUsage } from "../src/usage";
   assert(u.checkinDays.length === 2 && u.daysOpened.length === 2 && u.mode === "plan", "dùng thử: ngày chốt sổ, ngày mở app, chế độ");
   assert(!/45678|120000|phở|Lan|an_uong|giai_tri/.test(text), "dùng thử: không lộ số tiền, ghi chú, tên, danh mục");
 }
+
+// ---- cho vay, cho mượn: đưa đi và được trả lại đều không tính là chi tiêu hay thu nhập ----
+{
+  const tv = (time: string, amount: number, category: string, direction = "debit") => ({ time, amount, category, direction, source: "MB" }) as any;
+  const taxV = [...tax, { code: "cho_vay", name: "Cho vay, cho mượn", group: "luan_chuyen", essential: null }] as any;
+  const [m] = summarizeMonths([tv("2026-10-03", 500_000, "cho_vay"), tv("2026-10-20", 500_000, "cho_vay", "credit"), tv("2026-10-05", 45_000, "an_uong")], taxV);
+  assert(m.spending === 45_000 && m.income === 0 && m.transfer_out === 0, "cho vay: không vào chi tiêu, thu nhập hay tự chuyển");
+}

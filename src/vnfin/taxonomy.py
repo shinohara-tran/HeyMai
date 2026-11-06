@@ -6,7 +6,7 @@ thuộc vào nó:
     chi_tieu     tiền tiêu đi — cộng vào tổng chi tiêu
     tich_luy     tiết kiệm, đầu tư — rời tài khoản nhưng vẫn là tiền của mình
     tien_vao     lương, thu nhập phụ, hoàn tiền
-    luan_chuyen  tiền chuyển giữa các tài khoản của chính mình — không tính vào đâu cả
+    luan_chuyen  tiền chuyển giữa các tài khoản của chính mình, hoặc cho vay / được trả lại — không tính vào đâu cả
 
 Danh mục nằm trong file ``data/taxonomy.csv``, không viết cứng trong code.
 Người dùng được thêm danh mục, nhưng chỉ vào một nhóm có sẵn: nếu cho tạo
