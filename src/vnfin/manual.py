@@ -41,6 +41,7 @@ class ManualEntry:
     direction: str
     category: str
     note: str
+    cash: bool = False      # trả bằng tiền mặt đã rút: trừ dần vào khoản rút tiền mặt (xem ``apply_cash``)
 
 
 def parse_entries(raw: Iterable[Mapping], taxonomy: pd.DataFrame) -> list[ManualEntry]:
@@ -77,7 +78,7 @@ def parse_entries(raw: Iterable[Mapping], taxonomy: pd.DataFrame) -> list[Manual
         if ts.tzinfo is not None:
             ts = ts.tz_convert(None)
         entries.append(ManualEntry(eid, ts, len(date) > 10, amount, direction, cat,
-                                   str(e.get("note") or "")[:200]))
+                                   str(e.get("note") or "")[:200], e.get("cash") is True and direction == DEBIT))
     return entries
 
 
@@ -104,6 +105,51 @@ def manual_frame(entries: list[ManualEntry], taxonomy: pd.DataFrame) -> pd.DataF
     base["category_source"] = pd.Series(SOURCE_MANUAL, index=base.index, dtype="string")
     base["category_match"] = pd.Series(pd.NA, index=base.index, dtype="string")
     return base
+
+
+CASH = "tien_mat"
+SOURCE_CASH = "cash"     # phần tiền mặt đã rút mà người dùng đã ghi chi tiết: chỉ là chuyển sang ví tiền mặt
+
+
+def apply_cash(tx: pd.DataFrame, entries: list[ManualEntry]) -> pd.DataFrame:
+    """Phong bì tiền mặt: khoản ghi tay "trả bằng tiền mặt" trừ dần vào các lần rút tiền mặt cùng tháng.
+
+    Rút 2tr rồi ghi tay 500k ăn uống bằng tiền mặt: trước đây đếm 2tr + 500k = 2,5tr (đếm hai lần).
+    Giờ lần rút được tách: 500k thành "tự chuyển" (tiền chỉ đổi từ ngân hàng sang ví tiền mặt),
+    1,5tr còn lại vẫn là "Rút tiền mặt" = tiền mặt chưa ghi đi đâu. Tổng chi 2tr, đúng như thực tế.
+    Ghi tiền mặt nhiều hơn số đã rút trong tháng (tiền mặt có sẵn từ trước) thì phần dư tính chi bình thường.
+    """
+    cash_ids = {f"{MANUAL}:{e.id}" for e in entries if e.cash}
+    if not cash_ids or tx.empty:
+        return tx
+    df = tx.reset_index(drop=True)
+    month = df["timestamp"].dt.to_period("M")
+    pool = df.index[df["category"].eq(CASH) & df["direction"].eq(DEBIT) & df["source"].ne(MANUAL)]
+    left = {i: int(df.at[i, "amount"]) for i in pool}
+    used = dict.fromkeys(pool, 0)
+    for j in df.index[df["txn_id"].isin(cash_ids)].sort_values(key=lambda ix: df.loc[ix, "timestamp"]):
+        need = int(df.at[j, "amount"])
+        for i in sorted((i for i in pool if month[i] == month[j] and left[i] > 0), key=lambda i: df.at[i, "timestamp"]):
+            take = min(need, left[i])
+            left[i] -= take
+            used[i] += take
+            need -= take
+            if not need:
+                break
+    extra = []
+    for i, u in used.items():
+        if not u:
+            continue
+        if left[i] == 0:                      # cả lần rút đã ghi chi tiết
+            df.at[i, "category"], df.at[i, "category_source"] = TRANSFER, SOURCE_CASH
+            continue
+        part = df.loc[i].copy()               # tách: phần đã ghi chi tiết thành tự chuyển
+        part["txn_id"], part["ref"] = f"{part['txn_id']}#tm", f"{part['ref']}#tm"
+        part["amount"], part["signed_amount"] = u, -u
+        part["category"], part["category_source"] = TRANSFER, SOURCE_CASH
+        extra.append(part)
+        df.at[i, "amount"], df.at[i, "signed_amount"] = left[i], -left[i]
+    return pd.concat([df, pd.DataFrame(extra)], ignore_index=True) if extra else df
 
 
 def reconcile(statements: pd.DataFrame, manual: pd.DataFrame, max_days: int = 3

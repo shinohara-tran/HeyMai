@@ -101,6 +101,7 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
   const setAmount = (v: number) => { setAmountRaw(v); setAmountLocked(v > 0); };
   const [category, setCategory] = useState<string | null>(preset.category ?? lastCat(preset.direction ?? "debit"));
   const [note, setNote] = useState(preset.note ?? "");
+  const [cash, setCash] = useState(preset.cash ?? false);
   const [date, setDate] = useState((preset.date ?? todayKey).slice(0, 10));
   const [saving, setSaving] = useState(false);
   const [quick, setQuick] = useState("");
@@ -155,6 +156,7 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
     const entry: ManualEntry = {
       id: editing ? preset.id! : `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
       date: when, amount, direction, category, note: note.trim(),
+      ...(direction === "debit" && cash ? { cash: true } : {}),
     };
     const ok = await saveEntry(entry);
     setSaving(false);
@@ -229,6 +231,13 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
             ? `Lương đã tính trong kế hoạch tháng nên ${Me.toLowerCase()} không cộng thêm vào tiền tiêu.`
             : `Khoản này cộng vào tiền ${you} tiêu được tháng này${date === todayKey ? ", dùng được ngay hôm nay" : ""}.`}
         </p>
+      )}
+
+      {direction === "debit" && (
+        <label className="check-line">
+          <input type="checkbox" checked={cash} onChange={(e) => setCash(e.target.checked)} />
+          <span>Trả bằng tiền mặt <span className="muted">(trừ vào tiền mặt đã rút, không tính chi hai lần)</span></span>
+        </label>
       )}
 
       <div className="field">

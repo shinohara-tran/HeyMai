@@ -29,7 +29,7 @@ from fastapi.staticfiles import StaticFiles
 
 from vnfin import VnfinError, load_statement, load_statements
 from vnfin.categorize import categorize
-from vnfin.manual import manual_frame, parse_entries, reconcile
+from vnfin.manual import apply_cash, manual_frame, parse_entries, reconcile
 from vnfin.parsers import PARSERS
 from vnfin.recurring import detect_recurring
 from vnfin.summary import merchant_name, monthly_summary, suggest_keyword
@@ -277,8 +277,13 @@ async def analyze(
         matched = apply_transfer_decisions(
             match_transfers(loaded.transactions, MatchConfig(owner_names=owners)), confirm, reject)
         statements = categorize(matched.transactions, taxonomy=tax, user_rules=rules, owner_names=owners)
-        statements, kept_manual, manual_matches = reconcile(statements, manual_frame(entries, tax))
+        # khoản trả bằng tiền mặt không bao giờ có trên sao kê: không đem đi khớp (kẻo khớp nhầm chính lần rút)
+        mf = manual_frame(entries, tax)
+        is_cash = mf["txn_id"].isin({f"MANUAL:{e.id}" for e in entries if e.cash})
+        statements, kept_manual, manual_matches = reconcile(statements, mf[~is_cash])
+        kept_manual = pd.concat([kept_manual, mf[is_cash]], ignore_index=True)
         tx = pd.concat([statements, kept_manual], ignore_index=True) if len(kept_manual) else statements
+        tx = apply_cash(tx, entries)
         tx = tx.sort_values(["timestamp", "source", "row_no"], kind="stable").reset_index(drop=True)
         recurring = detect_recurring(tx, tax)
     except VnfinError as exc:

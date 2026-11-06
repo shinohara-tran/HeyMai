@@ -37,6 +37,7 @@ export async function demoAnalyze(input: AnalyzeInput): Promise<Analysis> {
     return rule ? { ...t, category: rule, category_source: "user_rule", category_match: t.keyword, teach: null } : t;
   });
 
+  // shortcut: bản demo không trừ khoản "trả bằng tiền mặt" vào lần rút (dữ liệu mẫu không có lần rút tiền mặt nào), máy chủ thật thì có (apply_cash)
   for (const e of input.entries) {
     const text = e.note || names[e.category] || e.category;
     a.transactions.push({

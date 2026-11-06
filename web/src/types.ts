@@ -147,6 +147,7 @@ export interface ManualEntry {
   direction: Direction;
   category: string;
   note: string;
+  cash?: boolean;          // trả bằng tiền mặt đã rút: máy chủ trừ dần vào lần rút tiền mặt, không đếm hai lần
 }
 
 export interface CustomCategory { code: string; name: string; group: "chi_tieu" | "tich_luy" | "tien_vao" }

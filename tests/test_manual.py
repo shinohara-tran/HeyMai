@@ -159,3 +159,34 @@ def test_nhan_dien_tung_file():
     assert by["momo.csv"]["ok"] and by["momo.csv"]["transactions"] > 0
     assert by["vietcombank.csv"]["from"].startswith("2025-10")
     assert by["linh-tinh.csv"]["ok"] is False and "Không nhận ra" in by["linh-tinh.csv"]["error"]
+
+
+# ------------------------------------------------------------------ phong bì tiền mặt
+
+def test_tien_mat_da_rut_khong_dem_hai_lan():
+    vcb = ("Ngay giao dich,So tham chieu,Mo ta,So tien,So du\n"
+           "05/09/2026,FT1,LUONG THANG 9,10.000.000,10.000.000\n"
+           "06/09/2026,FT2,RUT TIEN TAI ATM 123,-2.000.000,8.000.000\n").encode()
+    r = client.post("/api/analyze", files=[("files", ("vcb.csv", vcb, "text/csv"))], data={"manual_entries": json.dumps([
+        entry(id="pho", date="2026-09-06T19:00:00", amount=500_000, category="an_uong", cash=True),
+        entry(id="cho", date="2026-09-07", amount=300_000, category="nhu_yeu_pham", cash=True),
+        entry(id="the", date="2026-09-08", amount=100_000, category="mua_sam"),          # không phải tiền mặt
+    ])})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    [m] = body["months"]
+    # rút 2tr, ghi 800k tiền mặt: chi = 800k (đã ghi) + 1,2tr (tiền mặt chưa ghi) + 100k thẻ, không phải 2tr + 800k + 100k
+    assert m["spending"] == 2_100_000
+    assert m["by_category"]["tien_mat"] == 1_200_000 and m["by_category"]["an_uong"] == 500_000
+    split = next(t for t in body["transactions"] if t["id"].endswith("#tm"))
+    assert split["amount"] == 800_000 and split["category"] == "tu_chuyen"
+    assert body["meta"]["manual_matches"] == []          # khoản tiền mặt không khớp nhầm với lần rút
+
+
+def test_ghi_tien_mat_nhieu_hon_so_da_rut_thi_phan_du_van_tinh_chi():
+    vcb = ("Ngay giao dich,So tham chieu,Mo ta,So tien,So du\n"
+           "06/09/2026,FT2,RUT TIEN TAI ATM 123,-200.000,800.000\n").encode()
+    r = client.post("/api/analyze", files=[("files", ("vcb.csv", vcb, "text/csv"))], data={"manual_entries": json.dumps([
+        entry(id="pho", date="2026-09-06T19:00:00", amount=500_000, category="an_uong", cash=True)])})
+    [m] = r.json()["months"]
+    assert m["spending"] == 500_000 and "tien_mat" not in m["by_category"]
