@@ -5,7 +5,7 @@ mất mạng vẫn mở được bằng số liệu lần trước.
 
 Cần build giao diện và chạy máy chủ trước:
     cd web && npm run build && cd ..
-    pip install playwright && python -m playwright install chromium
+    pip install playwright && python -m playwright install chromium   (hoặc HEYMAI_BROWSER=chrome để dùng Chrome có sẵn)
     uvicorn vnfin_api.app:app --app-dir src --port 8000      (cửa sổ khác)
     python scripts/e2e_flows.py                               (HEYMAI_URL để đổi địa chỉ)
 
@@ -20,6 +20,7 @@ BASE = os.environ.get("HEYMAI_URL", "http://127.0.0.1:8000/")
 # Đánh dấu đã xem hướng dẫn lần đầu, để lớp phủ của Mai không che các nút trong những luồng khác.
 NO_TOUR = "localStorage.setItem('heymai.tour', JSON.stringify({'tong-quan':true,'ke-hoach':true,'giao-dich':true,'day-em':true}));"
 DEMO = os.environ.get("HEYMAI_DEMO") == "1"
+CHANNEL = os.environ.get("HEYMAI_BROWSER")   # "chrome" / "msedge": dùng trình duyệt có sẵn, khỏi tải chromium của Playwright
 results = []
 
 def check(ok, msg):
@@ -28,7 +29,7 @@ def check(ok, msg):
 async def demo():
     """Bản demo: mở là thấy dữ liệu mẫu, không ảnh / file nào lỗi, ghi tay tính lại trong trình duyệt."""
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(channel=CHANNEL)
         pg = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page()
         errs, missing = [], []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -57,7 +58,7 @@ async def demo():
 async def motion():
     """Chuyển động: Mai chớp mắt, hộp thoại trượt xuống rồi mới đóng, vuốt xuống để đóng, máy "giảm chuyển động" thì đóng ngay."""
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(channel=CHANNEL)
         for reduce in ("no-preference", "reduce"):
             ctx = await b.new_context(viewport={"width": 390, "height": 844}, reduced_motion=reduce)
             pg = await ctx.new_page()
@@ -67,11 +68,13 @@ async def motion():
             await pg.evaluate("localStorage.clear(); localStorage.setItem('vnfin.settings', JSON.stringify({mode:'sample', theme:'light'}));" + NO_TOUR)
             await pg.reload(wait_until="networkidle"); await pg.wait_for_selector(".pagetop")
             if reduce == "no-preference":
-                # Mai trong hỏi thăm buổi tối (dữ liệu mẫu: 8 giờ tối) chớp mắt trong vài giây đầu
+                # Mai trong thẻ chốt sổ (dữ liệu mẫu: 8 giờ tối) chớp mắt trong vài giây đầu; mặt Mai ở thẻ này chỉ hiện trên màn rộng
+                await pg.set_viewport_size({"width": 1280, "height": 860}); await pg.reload(wait_until="networkidle"); await pg.wait_for_selector(".pagetop")
                 seen = await pg.evaluate("""async () => { let m = 0; for (let i = 0; i < 70; i++) {
                     document.querySelectorAll('img.frame.blink').forEach(el => m = Math.max(m, +getComputedStyle(el).opacity));
                     await new Promise(r => setTimeout(r, 40)); } return m; }""")
                 check(seen == 1, f"Mai chớp mắt: ảnh nhắm mắt có hiện ({seen})")
+                await pg.set_viewport_size({"width": 390, "height": 844}); await pg.reload(wait_until="networkidle"); await pg.wait_for_selector(".pagetop")
             await pg.locator(".topbar .bell").click(); await pg.wait_for_timeout(400)
             await pg.get_by_role("button", name="Đóng").first.click()
             await pg.wait_for_timeout(60)
@@ -98,7 +101,7 @@ async def motion():
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(channel=CHANNEL)
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
         pg = await ctx.new_page()
         errs = []
@@ -156,7 +159,8 @@ async def main():
         note = await pg.locator("#qa-note").input_value()
         check(amt == "45.000" and "Ăn uống" in cat and note == "phở bò", f"gõ nhanh điền sẵn: {amt} · {cat.strip()} · {note}")
         await pg.get_by_role("button", name="Lưu khoản chi").click()
-        await pg.wait_for_timeout(1500)
+        # máy chủ tính lại xong mới báo: chờ thông báo thay vì chờ cứng 1,5 giây
+        await pg.locator(".toast").first.wait_for(timeout=10000)
         toast = " ".join(await pg.locator(".toast").all_inner_texts())
         check("45.000" in toast, f"lưu xong có thông báo: {toast[:60]!r}")
 
@@ -183,7 +187,7 @@ async def main():
         await pg.wait_for_timeout(800)
         reg = json.loads(await pg.evaluate("localStorage.getItem('heymai.profiles')"))
         check(len(reg["list"]) == 2 and reg["active"] != "main", f"tạo hồ sơ mới và chuyển sang: {reg}")
-        lead = await pg.locator(".landing-lead").inner_text()
+        lead = await pg.locator(".lh-mai").inner_text()
         check("chị Mẹ" in lead, f"hồ sơ mới mở màn chào, gọi đúng tên: {lead[:40]!r}")
         main_settings = json.loads(await pg.evaluate("localStorage.getItem('vnfin.settings')"))
         check(main_settings.get("mode") == "sample", "hồ sơ chính còn nguyên")
@@ -206,7 +210,7 @@ async def main():
 async def features():
     """Hướng dẫn lần đầu, ví tiết kiệm, ô chọn tự vẽ, xưng hô, khoản cố định điền sẵn."""
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(channel=CHANNEL)
         pg = await (await b.new_context(viewport={"width": 390, "height": 844})).new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))

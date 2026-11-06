@@ -14,7 +14,7 @@
 
 <img src="docs/anh/dien-thoai.webp" alt="HeyMai trên điện thoại: Hôm nay còn tiêu được (sáng và tối), bảng Hồ sơ và ví, Giao dịch, trạng thái lỡ tiêu quá">
 
-<img src="docs/anh/may-tinh.webp" alt="HeyMai trên máy tính: trang Hôm nay với khối số còn tiêu được, túi tiền, Mai chốt sổ, sắp trừ tiền">
+<img src="docs/anh/may-tinh.webp" alt="HeyMai trên máy tính: trang Hôm nay với khối số còn tiêu được, cành mai tuần, phong bì hôm nay, sắp trừ tiền, vườn mai">
 
 *Ảnh chụp trên dữ liệu mẫu (người giả định "An"), không phải sao kê thật.*
 
