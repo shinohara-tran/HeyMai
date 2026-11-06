@@ -7,7 +7,7 @@ import { addDays, MILESTONES, REPAIR_DAYS, SEED_MAX } from "../streak";
 import { Bloom } from "./Flower";
 import { TxRow } from "./Tx";
 import { Flower } from "./WeekBranch";
-import { MaiSays, mascotSrc, Sheet } from "./ui";
+import { afterSheetClose, MaiSays, mascotSrc, Sheet } from "./ui";
 
 /* ------------------------------------------------------------------ hình vẽ */
 
@@ -167,14 +167,27 @@ export function Garden() {
 
 /* ------------------------------------------------------------------ chốt bù */
 
-/** Chuỗi vừa đứt: mời chốt bù những ngày lỡ để nối lại (trong 2 ngày). */
+/** Chuỗi vừa đứt: mời chốt bù những ngày lỡ để nối lại (trong REPAIR_DAYS ngày). Quá hạn thì nói rõ, không im lặng. */
 export function RepairCard({ style }: { style?: CSSProperties }) {
   const { streak: s, data, repairStreak, openQuickAdd, toast, you, You, me } = useStore();
   const [open, setOpen] = useState(false);
-  if (!s || !s.repairable.length || !data) return null;
+  if (!s || !data) return null;
+  if (!s.repairable.length) {
+    // vừa quay lại sau khi chuỗi đứt quá hạn: báo cho rõ thay vì về 0 trong im lặng
+    if (!s.expired || s.current > 1) return null;
+    return (
+      <section className="card repair-card" aria-labelledby="repair-h" style={style}>
+        <h2 id="repair-h" className="mini-h" style={{ margin: 0 }}>Chuỗi {s.expired.run} ngày đã đứt</h2>
+        <MaiSays mood="phong-ma" size={64}>
+          Chuỗi của {you} dừng từ {dateShort(s.expired.day)}, quá {REPAIR_DAYS} ngày nên không chốt bù được nữa.
+          Không sao, {s.doneToday ? "hôm nay là ngày đầu của chuỗi mới rồi" : `ghi một khoản hay chốt sổ hôm nay là bắt đầu lại`} nha. Kỷ lục {s.best} ngày và huy hiệu vẫn là của {you}.
+        </MaiSays>
+      </section>
+    );
+  }
   const days = s.repairable;
   const deadline = addDays(days[0], REPAIR_DAYS);
-  const label = days.map((d) => dateShort(d)).join(" và ");
+  const label = days.length > 2 ? `${dateShort(days[0])} đến ${dateShort(days[days.length - 1])}` : days.map((d) => dateShort(d)).join(" và ");
 
   const finish = () => {
     repairStreak(days);
@@ -203,7 +216,7 @@ export function RepairCard({ style }: { style?: CSSProperties }) {
               <div className="day-head"><span>{dayHeading(d)}</span><span>{tx.length} khoản</span></div>
               {tx.length ? <div className="list">{tx.slice(0, 8).map((t) => <TxRow key={t.id} t={t} onOpen={() => undefined} />)}</div>
                 : <p className="muted" style={{ margin: "4px 0", fontSize: "var(--fs-meta)" }}>Chưa có khoản nào.</p>}
-              <button className="btn btn-secondary btn-sm" onClick={() => { setOpen(false); openQuickAdd({ direction: "debit", date: d }); }}>
+              <button className="btn btn-secondary btn-sm" onClick={() => { setOpen(false); afterSheetClose(() => openQuickAdd({ direction: "debit", date: d })); }}>
                 Ghi thêm khoản ngày {dateShort(d)}
               </button>
             </div>

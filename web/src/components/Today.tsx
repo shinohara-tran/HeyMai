@@ -8,7 +8,7 @@ import { useStore } from "../store";
 import { MoneyInput } from "./Money";
 import { usePending } from "./Nav";
 import { catName } from "./Tx";
-import { MaiSays, Sheet } from "./ui";
+import { afterSheetClose, MaiSays, Sheet } from "./ui";
 
 /* ------------------------------------------------------------------ hàng phím tắt */
 
@@ -70,7 +70,7 @@ function TryBeforeBuy({ onDone }: { onDone: () => void }) {
           </dl>
           <div className="row-actions">
             <button className="btn btn-secondary" style={{ flex: 1 }} onClick={onDone}>Để suy nghĩ thêm</button>
-            <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => { onDone(); openQuickAdd({ direction: "debit", amount }); }}>
+            <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => { onDone(); afterSheetClose(() => openQuickAdd({ direction: "debit", amount })); }}>
               Mua, ghi luôn
             </button>
           </div>

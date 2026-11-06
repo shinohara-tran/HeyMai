@@ -7,7 +7,8 @@
  * Luật:
  *  - Cứ đủ 7 ngày liền được một hạt mai, giữ tối đa 2 hạt. Ngày quên chốt sổ tự dùng một hạt:
  *    chuỗi không đứt nhưng cũng không cộng thêm ngày đó.
- *  - Hết hạt mà quên thì chuỗi đứt, nhưng trong 2 ngày có thể chốt bù để nối lại.
+ *  - Hết hạt mà quên thì chuỗi đứt, nhưng trong 7 ngày có thể chốt bù để nối lại (bỏ quên vài hôm vẫn kịp).
+ *    Quá hạn thì báo rõ chuỗi đã đứt từ hôm nào, không im lặng về 0.
  *  - Hôm nay chưa chốt thì chưa tính là quên (còn cả ngày).
  *
  * Toàn bộ suy ra từ nhật ký (những ngày đã giữ chuỗi), không lưu số đếm nào: không bao giờ lệch. */
@@ -16,7 +17,7 @@ import { isoDay } from "./format";
 
 export const SEED_EVERY = 7;
 export const SEED_MAX = 2;
-export const REPAIR_DAYS = 2;
+export const REPAIR_DAYS = 7;
 
 export interface StreakLog {
   days: string[];       // "2026-10-12": những ngày đã giữ chuỗi (kể cả ngày chốt bù)
@@ -43,6 +44,7 @@ export interface StreakState {
   seedUsedOn: string[];     // những ngày hạt mai đã giữ chuỗi giúp
   repairable: string[];     // ngày lỡ có thể chốt bù để nối lại chuỗi vừa đứt (cũ trước)
   lost: number;             // chuỗi vừa đứt dài bao nhiêu ngày (0 nếu không có gì để nối)
+  expired: { day: string; run: number } | null;   // chuỗi đứt quá hạn chốt bù: đứt từ ngày nào, dài bao nhiêu
   nextSeedIn: number;       // còn mấy ngày giữ chuỗi nữa thì được hạt tiếp (0: đã đủ 2 hạt)
   reached: Milestone[];     // mốc đã đạt, theo kỷ lục
   next: Milestone | null;   // mốc kế tiếp, theo chuỗi hiện tại
@@ -92,18 +94,19 @@ export function computeStreak(log: StreakLog, todayKey: string): StreakState {
   if (doneToday) { keep(); marks[todayKey] = repaired.has(todayKey) ? "repaired" : "done"; }
   else marks[todayKey] = "open";
 
-  // Chốt bù: chuỗi đứt lần gần nhất rơi vào 2 ngày gần đây. Chốt bù những ngày lỡ từ đó tới hôm qua
+  // Chốt bù: chuỗi đứt lần gần nhất rơi vào REPAIR_DAYS ngày gần đây. Chốt bù những ngày lỡ từ đó tới hôm qua
   // là nối lại được chuỗi cũ (kể cả khi hôm qua đã bắt đầu chuỗi mới).
   let repairable: string[] = [];
   if (breakDay && breakDay >= addDays(todayKey, -REPAIR_DAYS)) {
     for (let d = breakDay; d < todayKey; d = addDays(d, 1)) if (!active.has(d)) repairable.push(d);
   }
+  const expired = breakDay && !repairable.length && lost > 0 ? { day: breakDay, run: lost } : null;
   if (!repairable.length) lost = 0;
 
   const toSeed = SEED_EVERY - (run % SEED_EVERY);
   return {
     current: run, best, seeds, doneToday, atRisk: run > 0 && !doneToday, seedUsedOn,
-    repairable, lost,
+    repairable, lost, expired,
     nextSeedIn: seeds >= SEED_MAX ? 0 : toSeed,
     reached: MILESTONES.filter((m) => best >= m.days),
     next: MILESTONES.find((m) => run < m.days) ?? null,

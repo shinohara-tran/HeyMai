@@ -7,6 +7,7 @@ import { catName, TxDetail, TxRow } from "../components/Tx";
 import { BigMoney, Empty, MaiSays, MonthPicker, SourceBadge } from "../components/ui";
 import { AskParty } from "../components/AskParty";
 import { dateShort, dayHeading, dayKey, SOURCE_NAME, vnd, vndShort, weekdayName } from "../format";
+import { parseMoneyLoose } from "../components/Money";
 import { useStore } from "../store";
 import type { Transaction } from "../types";
 import { normalize } from "../text";
@@ -60,12 +61,15 @@ export function Transactions() {
 
   const shown = useMemo(() => {
     const nq = normalize(q);
+    // gõ số tiền kiểu "74k", "1tr5", "74.000" thì tìm đúng số tiền đó, như ô Ghi nhanh
+    const money = /^\d+([.,]\d+)*(k|tr|triệu|m)?\d*$/i.test(q.trim()) && /[^\d]/.test(q.trim()) ? parseMoneyLoose(q) : 0;
     return inMonth.filter((t) => {
       const g = groupOf(t, groups);
       if (filter === "out" && g !== "chi_tieu") return false;
       if (filter === "in" && g !== "tien_vao") return false;
       if (filter === "internal" && t.category !== "tu_chuyen") return false;
       if (filter === "unknown" && !UNKNOWN.has(t.category)) return false;
+      if (money) return t.amount === money;
       if (nq) {
         const hay = normalize(`${t.description} ${t.merchant} ${catName(data!.taxonomy, t.category)} ${t.amount}`);
         if (!hay.includes(nq)) return false;

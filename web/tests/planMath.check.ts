@@ -221,9 +221,15 @@ assert(wb2.days[6].state === "bloom" && wb2.streak === 4, "chốt sổ hôm nay 
   s = computeStreak(L([...range("2026-10-04", 6), "2026-10-11"]), T);   // 04→09 (6 ngày, 0 hạt), quên 10, có 11
   assert(s.current === 1 && s.lost === 6 && s.repairable.join() === "2026-10-10", "đã bắt đầu chuỗi mới vẫn nối lại được chuỗi cũ");
 
-  // quá 2 ngày thì không chốt bù được nữa
+  // bỏ quên 6 ngày (trong hạn 7 ngày): vẫn chốt bù được cả 6 ngày
   s = computeStreak(L(range("2026-10-01", 5)), T);          // 01→05, quên 06→11
-  assert(s.repairable.length === 0 && s.lost === 0 && s.best === 5, "quá 2 ngày: không nối được, kỷ lục vẫn giữ 5");
+  assert(s.repairable.length === 6 && s.repairable[0] === "2026-10-06" && s.lost === 5 && s.expired === null, `bỏ quên 6 ngày vẫn chốt bù được (${s.repairable.length})`);
+
+  // quá 7 ngày thì không chốt bù được nữa, nhưng báo rõ chuỗi đứt từ hôm nào (không im lặng về 0)
+  s = computeStreak(L(range("2026-09-26", 5)), T);          // 26/09→30/09, quên 01→11/10
+  assert(s.repairable.length === 0 && s.lost === 0 && s.best === 5, "quá 7 ngày: không nối được, kỷ lục vẫn giữ 5");
+  assert(s.expired?.day === "2026-10-01" && s.expired.run === 5, `quá hạn: báo chuỗi 5 ngày đứt từ 01/10 (${JSON.stringify(s.expired)})`);
+  assert(computeStreak(L(range("2026-10-05", 8)), T).expired === null, "đang giữ chuỗi thì không báo đứt");
 
   // giữ tối đa 2 hạt
   s = computeStreak(L(range("2026-09-01", 30)), "2026-09-30");

@@ -174,13 +174,14 @@ export function OverOptions({ category, onDone }: { category?: string; onDone: (
 export const CHECKIN_HOUR = 17;
 
 /** Buổi tối Mai hỏi: còn khoản nào chưa ghi? Vượt thì đưa ba cách xử lý. */
-/** Bấm "Đủ rồi" / "Chốt sổ": không lố thì chốt luôn kèm lời khen và trả true; lố (hôm nay hoặc một túi) thì trả false
+/** Bấm "Đủ rồi" / "Chốt sổ": hôm nay không lố thì chốt luôn kèm lời khen (túi lố cả tháng chỉ nhắc kèm) và trả true; hôm nay lố thì trả false
  *  để nơi gọi hiện ba cách bù trước. Dùng chung cho thẻ hỏi thăm buổi tối và nút Chốt sổ trong khối Hôm nay. */
 export function useFinishCheckin() {
-  const { status: st, markCheckin, toast, streak, you, me } = useStore();
+  const { status: st, data, markCheckin, toast, streak, you, me } = useStore();
   return () => {
     if (!st) return false;
-    if (st.remainingToday < 0 || st.over.length > 0) return false;
+    // chỉ chặn khi HÔM NAY lố; túi lố cả tháng không làm người dùng mất lượt chốt sổ, chỉ nhắc kèm
+    if (st.remainingToday < 0) return false;
     // Chuỗi sau khi chốt sổ hôm nay (nếu hôm nay đã giữ chuỗi bằng cách ghi một khoản thì giữ nguyên)
     const days = streak ? streak.current + (streak.doneToday ? 0 : 1) : 0;
     const keep = days > 1 ? ` Chuỗi ${days} ngày rồi đó!` : " Chuỗi bắt đầu từ hôm nay nha!";
@@ -189,7 +190,8 @@ export function useFinishCheckin() {
     toast({
       text: (st.remainingToday > 0
         ? `Giỏi quá! Hôm nay ${you} còn dư ${vnd(st.remainingToday)}, ${me} dồn sang mấy ngày sau. Từ mai mỗi ngày được ${vnd(st.fromTomorrow)} nha.`
-        : `Hôm nay vừa khít kế hoạch luôn, ${you} giỏi ghê!`) + keep,
+        : `Hôm nay vừa khít kế hoạch luôn, ${you} giỏi ghê!`) + keep
+        + (st.over.length ? ` Mục ${st.over.map((c) => catName(data!.taxonomy, c.code)).join(", ")} đã lố tháng này, ${you} vào Túi tiền chỉnh nha.` : ""),
       mood: "an-mung",
     });
     return true;

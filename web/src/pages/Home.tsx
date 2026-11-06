@@ -102,8 +102,8 @@ function HomePlan() {
         {/* Việc cần làm ngay: ba cách bù khi lố, chốt bù, Mai hỏi người nhận. Điện thoại chỉ hiện thẻ đầu tiên. */}
         <div className="home-next" id="ba-cach-bu" style={o(2)}>
           {checkinOver && <CheckinCard force startOver />}
-          {over && <OverCard />}
           <RepairCard />
+          {over && <OverCard />}
           <AskParty />
         </div>
 
