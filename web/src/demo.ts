@@ -1,4 +1,4 @@
-/* Bản demo tĩnh (GitHub Pages, `npm run build:demo`): không có máy chủ Python.
+/* Bản demo tĩnh (Cloudflare Pages, `npm run build:demo`): không có máy chủ Python.
    Dữ liệu mẫu đã phân tích sẵn (tests/fixtures/sample-analysis.json, do scripts/export_sample.py ghi và được test giữ
    luôn mới), phần người xem thêm vào (ghi tay, dạy em, xác nhận chuyển ví, mục riêng) tính lại ngay trong trình duyệt. */
 import { ApiError, type AnalyzeInput } from "./api";
@@ -7,7 +7,7 @@ import { normalize } from "./text";
 import type { Analysis, Transaction } from "./types";
 
 export const DEMO_UPLOAD =
-  "Bản demo chạy hoàn toàn trên trình duyệt nên chưa đọc được sao kê. Muốn dùng sao kê thật thì chạy HeyMai trên máy theo hướng dẫn trên GitHub nha.";
+  "Bản demo chạy hoàn toàn trên trình duyệt nên chưa đọc được sao kê. Bản dùng sao kê thật sẽ có sau, giờ bạn thử ghi tay và xem dữ liệu mẫu nha.";
 
 // shortcut: không khớp khoản ghi tay với dòng sao kê, luật "dạy em" chỉ áp đúng nhóm từ khoá đang hiện, không tính lại
 // khoản định kỳ. Đủ cho người xem thử; bản chạy trên máy (có máy chủ) thì làm đủ.
