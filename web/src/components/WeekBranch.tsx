@@ -16,10 +16,22 @@ const WORD: Record<BloomState, string> = {
 const FLOWER_IMG: Record<Exclude<BloomState, "future">, string> = { bloom: "hoa-no", today: "hoa-he", empty: "nu", over: "hoa-rung" };
 const decor = (n: string) => `${import.meta.env.BASE_URL}decor/${n}.webp`;
 
-export function Flower({ state, x, y, s }: { state: BloomState; x: number; y: number; s: number }) {
+// Nụ và hoa hé có sẵn cuống trong ảnh: tỉ lệ ảnh và chỗ đầu cuống (tính theo bề rộng / bề cao ảnh)
+const STEM: Partial<Record<BloomState, { ar: number; tx: number; ty: number }>> = {
+  empty: { ar: 65 / 96, tx: 0.231, ty: 0.948 },
+  today: { ar: 86 / 96, tx: 0.076, ty: 0.958 },
+};
+
+/** ``stemTip``: điểm cuối nhánh vẽ từ cành lên; ảnh có cuống thì đặt đầu cuống đúng điểm này để cuống không lòi ra cạnh nhánh. */
+export function Flower({ state, x, y, s, stemTip }: { state: BloomState; x: number; y: number; s: number; stemTip?: number }) {
   if (state === "future") return <circle cx={x} cy={y} r={3.2} fill="var(--field, #FFD13F)" stroke="currentColor" strokeWidth={1.4} />;
   // nụ nhỏ hơn hoa nở; ảnh rụng cánh có cánh rơi quanh hoa nên khung to hơn để bông chính cùng cỡ
   const k = state === "empty" ? 0.8 : state === "over" ? 1.45 : 1.1;
+  const st = stemTip !== undefined ? STEM[state] : undefined;
+  if (st) {
+    const h = s * k, w = h * st.ar;
+    return <image href={decor(FLOWER_IMG[state])} x={x - st.tx * w} y={stemTip! - st.ty * h} width={w} height={h} />;
+  }
   return <image href={decor(FLOWER_IMG[state])} x={x - (s * k) / 2} y={y - (s * k) / 2} width={s * k} height={s * k} />;
 }
 
@@ -46,8 +58,8 @@ export function WeekBranch({ days, width = 358, onOpen }: { days: BloomDay[]; wi
       <span className="week-flowers" aria-hidden="true">
         {days.map((d, i) => (
           <span key={d.key} className={`wf is-${d.state}${changed(d) && d.state === "bloom" ? " just-bloom" : ""}${changed(d) && d.state === "over" ? " just-over" : ""}`}>
-            <svg viewBox={`0 0 30 ${H}`} width="30" height={H}>
-              <Flower state={d.state} x={15} y={d.state === "future" ? by((i + 0.5) * col) : 16} s={30} />
+            <svg viewBox={`0 0 30 ${H}`} width="30" height={H} overflow="visible">
+              <Flower state={d.state} x={15} y={d.state === "future" ? by((i + 0.5) * col) : 16} s={30} stemTip={18} />
             </svg>
             <b>{d.state === "today" ? "Hôm nay" : d.label}</b>
           </span>

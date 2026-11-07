@@ -49,7 +49,7 @@ Chưa đúng, không được quảng bá: "dữ liệu không rời máy". Hi�
 
 ## Brand Commitments
 
-- Tên HeyMai, khẩu hiệu "Tiền đi đâu, Mai kể anh nghe." Logo v1.1 (`web/public/brand/`).
+- Tên HeyMai, khẩu hiệu "Tiền đi đâu, Mai kể bạn nghe." Logo v1.1 (`web/public/brand/`).
 - Linh vật Mai: cô gái chibi, sticker 11 tâm trạng v3.1 (`web/public/mascot/`). Không cho Mai mắng hay trách người dùng.
 - Bông mai: 5 cánh vàng, nhuỵ hồng. Bốn trạng thái ngày: nụ = chưa ghi, nở = trong mức, rơi hai cánh = lỡ vượt (vẫn giữ chuỗi), nét đứt = hôm nay chờ chốt sổ. Không hoa héo, xám, đỏ.
 - Giọng: ấm, gần gũi, khích lệ; Mai xưng "em".

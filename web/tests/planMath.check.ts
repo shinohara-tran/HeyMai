@@ -4,7 +4,7 @@ import { upcomingCharges, recentChanges, nextAfter } from "../src/recurring";
 import { addDays, computeStreak, googleCalendarUrl, logDay, reminderIcs, sampleLog } from "../src/streak";
 import { parseMoneyLoose } from "../src/components/Money";
 import { monthCells } from "../src/components/Pickers";
-import { selfWord } from "../src/store";
+import { migrateSettings, selfWord } from "../src/store";
 import { savingsStatus } from "../src/savings";
 import { repeatParties } from "../src/components/AskParty";
 import { maiStories } from "../src/components/Recap";
@@ -461,4 +461,12 @@ import { collectUsage } from "../src/usage";
   assert(incomeToAsk(items, "nhan_tu_nguoi_khac", st, "2026-10-20") === 2_000_000, "tiền vào: chỉ tính tháng này, tới hôm nay, bỏ tiền ra");
   assert(incomeToAsk(items, "luong", st, "2026-10-20") === 0 && incomeToAsk(items, "tu_chuyen", st, "2026-10-20") === 0, "tiền vào: lương, tự chuyển không hỏi");
   assert(incomeToAsk(items, "thu_nhap_phu", null, "2026-10-20") === 0, "tiền vào: chưa có kế hoạch thì không hỏi");
+}
+
+// ---- cài đặt cũ: chế độ "amoled" thành chế độ tối + màu chủ đạo Đen tuyền ----
+{
+  const old = migrateSettings({ theme: "amoled", accent: "hong" } as any);
+  assert(old.theme === "dark" && old.accent === "den", "cài đặt cũ amoled: thành tối + đen tuyền");
+  const keep = migrateSettings({ theme: "light", accent: "hong" } as any);
+  assert(keep.theme === "light" && keep.accent === "hong", "cài đặt khác: giữ nguyên");
 }

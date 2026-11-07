@@ -8,7 +8,7 @@ import "./styles.css";
 import App from "./App";
 import { recordOpen } from "./usage";
 
-if (import.meta.env.VITE_DEMO !== "1") recordOpen();   // số liệu dùng thử: ghi ngày mở app, chỉ trong máy
+recordOpen();   // số liệu dùng thử: ghi ngày mở app, chỉ trong máy (cả bản demo: người dùng thử vào bằng link demo)
 
 // Bản build: cài service worker để mở được app khi mất mạng và "thêm vào màn hình chính" như app thật.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

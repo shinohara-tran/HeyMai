@@ -89,7 +89,7 @@ export function PlanPage() {
       <PageTop tone={st && st.leftMonth < 0 ? "over" : "tim"} title="Túi tiền" sub={st ? monthLabel(st.monthKey) : undefined}
         side={st && st.flexBudget > 0 && (
           <div className="hs">
-            <h2 className="hs-title">Đã tiêu {pct(st.spentFlex, st.flexBudget)} tiền linh hoạt</h2>
+            <h2 className="hs-title">Đã tiêu <b className="hs-pct num">{pct(st.spentFlex, st.flexBudget)}</b> tiền linh hoạt</h2>
             <div className="hs-bar" aria-hidden="true"><span style={{ width: pct(Math.min(st.spentFlex, st.flexBudget), st.flexBudget) }} /></div>
             <ul className="hs-list" aria-label="Túi sắp hết">
               {lowPockets.map((c) => (

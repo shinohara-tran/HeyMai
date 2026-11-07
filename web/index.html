@@ -7,7 +7,7 @@
     <!-- Ảnh và mô tả khi dán link vào Zalo, Messenger, LinkedIn. VITE_SITE_URL đặt trong biến môi trường của Cloudflare Pages (xem web/.env). -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HeyMai" />
-    <meta property="og:title" content="HeyMai · Tiền đi đâu, Mai kể anh nghe" />
+    <meta property="og:title" content="HeyMai · Tiền đi đâu, Mai kể bạn nghe" />
     <meta property="og:description" content="Đọc sao kê ngân hàng và ví điện tử, loại tiền tự chuyển giữa các ví, lập kế hoạch tháng và mỗi ngày biết còn tiêu được bao nhiêu." />
     <meta property="og:image" content="%VITE_SITE_URL%og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="apple-mobile-web-app-title" content="HeyMai" />
-    <title>HeyMai · Tiền đi đâu, Mai kể anh nghe</title>
+    <title>HeyMai · Tiền đi đâu, Mai kể bạn nghe</title>
     <script>
       // Áp giao diện trước khi vẽ để không bị nháy trắng ở chế độ tối.
       (function () {
@@ -29,10 +29,10 @@
           var id = (reg && reg.active) || "main";
           var s = JSON.parse(localStorage.getItem(id === "main" ? "vnfin.settings" : "heymai.p." + id + ".vnfin.settings") || "{}");
           var mode = s.theme || "system";
+          // bản cũ có chế độ "amoled": nay là chế độ tối + màu chủ đạo Đen tuyền (cùng quy tắc với migrate trong src/store.tsx)
           var dark = mode === "dark" || mode === "amoled" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.dataset.theme = dark ? "dark" : "light";
-          if (mode === "amoled") document.documentElement.dataset.amoled = "";
-          document.documentElement.dataset.accent = s.accent || "tim";
+          document.documentElement.dataset.accent = mode === "amoled" ? "den" : s.accent || "tim";
         } catch (e) {
           document.documentElement.dataset.theme = "light";
           document.documentElement.dataset.accent = "tim";

@@ -4,7 +4,7 @@
 
 **Dùng thử ngay trên trình duyệt (dữ liệu mẫu, không cần cài):** https://heymai.pages.dev/
 
-*Tiền đi đâu, Mai kể anh nghe.* Mã nguồn dùng tên gói `vnfin` (xử lý dữ liệu) và `vnfin_api` (máy chủ web); HeyMai là tên app người dùng thấy.
+*Tiền đi đâu, Mai kể bạn nghe.* Mã nguồn dùng tên gói `vnfin` (xử lý dữ liệu) và `vnfin_api` (máy chủ web); HeyMai là tên app người dùng thấy.
 
 Đọc sao kê của nhiều ngân hàng, ví điện tử về một bảng giao dịch chung, loại tiền tự chuyển giữa các ví, phân loại chi tiêu, tự tìm các khoản định kỳ (tiền nhà, trả góp, Netflix…) và báo khi dịch vụ đổi giá; rồi giúp người dùng lập kế hoạch tháng và mỗi ngày biết mình **còn tiêu được bao nhiêu**.
 

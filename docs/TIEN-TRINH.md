@@ -8,7 +8,7 @@
 
 ## 1. Dự án là gì
 
-**HeyMai** (*"Tiền đi đâu, Mai kể anh nghe."*) là web app quản lý chi tiêu cá nhân cho người Việt. App đọc sao kê ngân hàng và ví điện tử, gộp về một bảng giao dịch chung, loại bỏ tiền tự chuyển giữa các ví, xếp từng khoản vào danh mục, tự tìm các khoản định kỳ và báo khi dịch vụ đổi giá. Sau đó app giúp lập kế hoạch tháng, và mỗi ngày cho biết **"hôm nay còn tiêu được bao nhiêu"**. Trợ lý linh vật tên **Mai**, một cô gái chibi.
+**HeyMai** (*"Tiền đi đâu, Mai kể bạn nghe."*) là web app quản lý chi tiêu cá nhân cho người Việt. App đọc sao kê ngân hàng và ví điện tử, gộp về một bảng giao dịch chung, loại bỏ tiền tự chuyển giữa các ví, xếp từng khoản vào danh mục, tự tìm các khoản định kỳ và báo khi dịch vụ đổi giá. Sau đó app giúp lập kế hoạch tháng, và mỗi ngày cho biết **"hôm nay còn tiêu được bao nhiêu"**. Trợ lý linh vật tên **Mai**, một cô gái chibi.
 
 - **Chủ dự án:** Trần Hoàng, sinh viên Fintech PTIT.
 - **Mục đích:**

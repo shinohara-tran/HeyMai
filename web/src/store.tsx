@@ -12,8 +12,8 @@ import type { Analysis, CustomCategory, ManualEntry, MonthSummary, Plan, Rules, 
 
 /* ------------------------------------------------------------------ hồ sơ người dùng */
 
-export type ThemeMode = "light" | "dark" | "amoled" | "system";
-export type Accent = "tim" | "hong" | "xanh" | "la" | "cam" | "do" | "ngoc" | "nau";
+export type ThemeMode = "light" | "dark" | "system";
+export type Accent = "tim" | "hong" | "xanh" | "la" | "cam" | "do" | "ngoc" | "nau" | "den";
 export type Pronoun = string;   // cách Mai gọi người dùng: "bạn", "anh", "cô"… hoặc tự gõ
 
 /** Cặp xưng hô có sẵn: người dùng là `you`, Mai xưng `me`. Người lớn tuổi không thích bị gọi kiểu bạn bè. */
@@ -41,9 +41,14 @@ export interface Settings {
   view: string;             // đang xem tiền của ví nào: "all" hoặc mã nguồn (MB, VCB, TCB, MOMO, MANUAL)
 }
 
+/** Bản cũ có chế độ "amoled" (Đen tuyền là chế độ): nay là chế độ tối + màu chủ đạo "den", để các màu khác vẫn chọn được ở chế độ tối thường. */
+export function migrateSettings(s: Settings): Settings {
+  return (s.theme as string) === "amoled" ? { ...s, theme: "dark", accent: "den" } : s;
+}
+
 const DEFAULT_SETTINGS: Settings = {
   theme: "system", accent: "tim", pronoun: "bạn", nickname: "", ownerNames: "",
-  wallets: [], mode: import.meta.env.VITE_DEMO === "1" ? "sample" : null, onboarded: false, reminderTime: "21:00", reminderAt: null, view: "all",
+  wallets: [], mode: null, onboarded: false, reminderTime: "21:00", reminderAt: null, view: "all",
 };
 
 export interface Decisions { confirm: string[]; reject: string[] }
@@ -186,7 +191,7 @@ export function usePending() {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(() => readJson(KEYS.settings, DEFAULT_SETTINGS));
+  const [settings, setSettings] = useState<Settings>(() => migrateSettings(readJson(KEYS.settings, DEFAULT_SETTINGS)));
   const [rules, setRules] = useState<Rules>(() => readJson<Rules>(KEYS.rules, {}));
   const [realPlan, setRealPlan] = useState<Plan | null>(() => readJson<Plan | null>(KEYS.plan, null));
   const [realEntries, setRealEntries] = useState<ManualEntry[]>(() => readJson<ManualEntry[]>(KEYS.entries, []));
@@ -249,14 +254,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
-  // AMOLED là chế độ tối nền đen tuyền: mọi chỗ khác vẫn coi như "dark"
-  const resolvedTheme = settings.theme === "system" ? (systemDark ? "dark" : "light") : settings.theme === "amoled" ? "dark" : settings.theme;
+  const resolvedTheme = settings.theme === "system" ? (systemDark ? "dark" : "light") : settings.theme;
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = resolvedTheme;
-    if (settings.theme === "amoled") root.dataset.amoled = ""; else delete root.dataset.amoled;
     root.dataset.accent = settings.accent;
-  }, [resolvedTheme, settings.accent, settings.theme]);
+  }, [resolvedTheme, settings.accent]);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((s) => {
