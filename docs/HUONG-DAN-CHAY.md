@@ -142,7 +142,7 @@ vn-finance-analyzer/
   docs/TIEN-TRINH.md  tiến trình, việc tiếp theo
   docs/decisions/     các quyết định thiết kế 01 → 13
   docs/nghien-cuu/    báo cáo tìm hiểu (chuyển động)
-  .github/workflows/  CI (kiểm tra mỗi lần đẩy code) và đưa bản demo lên GitHub Pages
+  .github/workflows/  CI (kiểm tra mỗi lần đẩy code)
 ```
 
 ## 8. Đưa lên GitHub (công khai) và có link demo
@@ -180,7 +180,7 @@ git remote add origin https://github.com/<tên-github-của-anh>/heymai.git
 git push -u origin main                     # lần đầu Git mở trình duyệt để anh đăng nhập
 ```
 
-**5. Bật link demo.** Trên trang repo: Settings → Pages → Build and deployment → Source: **GitHub Actions**. Rồi vào tab **Actions** → "Demo trên GitHub Pages" → **Run workflow**. Khoảng 2 phút sau demo ở `https://<tên-github-của-anh>.github.io/heymai/`. Từ đó mỗi lần đẩy code lên `main`, demo tự cập nhật.
+**5. Bật link demo.** Trên Cloudflare: Workers & Pages → Create → "Looking to deploy Pages?" → Import an existing Git repository → chọn repo. Framework preset None, Build command `npm run build:demo`, Build output `dist-demo`, Root directory `web`, biến `NODE_VERSION=20` và `VITE_SITE_URL=https://<tên-dự-án>.pages.dev/`. Từ đó mỗi lần đẩy code lên `main`, demo tự cập nhật (repo private vẫn được).
 
 Bản demo chạy hoàn toàn trên trình duyệt với dữ liệu mẫu: xem số liệu, đổi ví, lập kế hoạch, ghi tay, dạy em, tổng kết tháng đều được; tải sao kê thì báo cần chạy app trên máy. Thử trên máy trước khi đẩy: `cd web; npm run build:demo` rồi mở thư mục `web/dist-demo` bằng một máy chủ tĩnh (ví dụ `python -m http.server --directory dist-demo`).
 

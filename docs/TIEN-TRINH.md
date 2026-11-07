@@ -3,7 +3,7 @@
 *Cập nhật: 07/11/2026, sau đợt 7 (MoMo thật, sao lưu, số liệu dùng thử, cho vay, phong bì tiền mặt). Dùng để mở chat mới mà không phải kể lại từ đầu.*
 
 - **Repo GitHub:** https://github.com/shinohara-tran/HeyMai (nhánh `main`, commit theo email noreply `281707792+shinohara-tran@users.noreply.github.com`).
-- **Demo:** https://shinohara-tran.github.io/HeyMai/ (tự build khi đẩy lên `main`, đã kiểm tra bản 03/11 chạy đúng).
+- **Demo:** https://heymai.pages.dev/ (Cloudflare Pages tự build khi đẩy lên `main`; repo để private).
 
 ## 1. Dự án là gì
 
@@ -48,7 +48,7 @@ cd web; npm install; npm test       # 132 phép kiểm tra (thêm: sao lưu mã 
 HEYMAI_BROWSER=chrome python scripts/e2e_flows.py   # 34 bước luồng giao diện bằng Chrome có sẵn (cần playwright và máy chủ đang chạy)
 HEYMAI_BROWSER=chrome python scripts/readme_shots.py # chụp lại ảnh README (cần pillow)
 python scripts/export_sample.py     # ghi lại file mẫu cho npm test sau khi sửa summary.py / dữ liệu mẫu / luật phân loại
-cd web; npm run build:demo          # bản demo tĩnh (web/dist-demo), GitHub Pages tự build khi đẩy lên main
+cd web; npm run build:demo          # bản demo tĩnh (web/dist-demo), Cloudflare Pages tự build khi đẩy lên main
 python scripts/du_lieu_that.py che|gan-nhan|cham ...   # đo trên sao kê thật của bạn bè, xem data/private/README.md
 python scripts/build_mascot.py <thư mục ảnh gốc>     # dựng lại ảnh Mai (cần pip install pillow)
 python scripts/build_icons.py <thư mục icon của Alice>  # dựng lại web/src/categoryIcons.ts từ 23 file SVG
@@ -197,7 +197,6 @@ scripts/build_mascot.py       dựng ảnh Mai từ bản vẽ gốc (chuẩn ho
 web/src/motion.ts             chuyển trang, số lăn, mưa cánh mai; kiểm tra "giảm chuyển động"
 web/src/demo.ts               bản demo tĩnh: tính ghi tay, dạy em, chuyển ví trong trình duyệt
 .github/workflows/ci.yml      CI: pytest, npm test, build thường + demo, luồng giao diện, chặn data/private
-.github/workflows/pages.yml   đưa bản demo lên GitHub Pages khi đẩy lên main
 docs/anh/                     ảnh README (dữ liệu mẫu)
 tests/            232 test Python, toàn dữ liệu giả
 ```
