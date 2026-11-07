@@ -6,6 +6,7 @@ import { CategoryIcon } from "../categories";
 import { vndShort } from "../format";
 import { useStore } from "../store";
 import type { Transaction } from "../types";
+import { incomeToAsk } from "../planMath";
 import { catName } from "./Tx";
 import { Mascot } from "./ui";
 
@@ -31,7 +32,7 @@ const CHOICES = {
 };
 
 export function AskParty({ style }: { style?: CSSProperties }) {
-  const { data, teach, toast, you, You, me, Me, navigate } = useStore();
+  const { data, teach, toast, you, You, me, Me, navigate, plan, status, todayKey, setIncomeAsk } = useStore();
   const [later, setLater] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const ask = useMemo(() => repeatParties(data?.transactions ?? []).find((a) => !later.includes(a.keyword)), [data, later]);
@@ -44,6 +45,8 @@ export function AskParty({ style }: { style?: CSSProperties }) {
     toast(ok
       ? { text: `Xong! ${Me} xếp ${ask.count} khoản của ${ask.name} vào ${catName(data.taxonomy, code)}, lần sau ${me} tự nhớ.`, mood: "cam-on" }
       : { text: `${Me} chưa lưu được, ${you} thử lại nha.`, kind: "error" });
+    const extra = ok && plan ? incomeToAsk(data.transactions.filter((t) => t.keyword === ask.keyword), code, status, todayKey) : 0;
+    if (extra > 0) setIncomeAsk({ amount: extra, from: ask.name });
   };
 
   return (

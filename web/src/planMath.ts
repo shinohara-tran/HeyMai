@@ -67,6 +67,17 @@ export interface PlanStatus {
   pockets: TodayPocket[];
 }
 
+/** Tiền vào được dạy là "Thu nhập phụ" / "Nhận từ người khác" thì hỏi có cộng vào tiền tiêu không.
+    Lương không hỏi (đã nằm trong thu nhập kế hoạch), hoàn tiền / tự chuyển cũng không. */
+const EXTRA_IN = new Set(["thu_nhap_phu", "nhan_tu_nguoi_khac"]);
+
+/** Phần tiền vào của tháng kế hoạch (tới hôm nay) trong các khoản vừa dạy vào ``code``; 0 thì không cần hỏi.
+    shortcut: chỉ hỏi lúc dạy; lần sau cùng người gửi tự xếp đúng mục nên không hỏi lại, khi đó dùng "Có thêm thu nhập". */
+export function incomeToAsk(items: Transaction[], code: string, st: Pick<PlanStatus, "monthKey"> | null, todayKey: string): number {
+  if (!st || !EXTRA_IN.has(code)) return 0;
+  return items.reduce((s, t) => s + (t.direction === "credit" && t.time.startsWith(st.monthKey) && t.time.slice(0, 10) <= todayKey ? t.amount : 0), 0);
+}
+
 /** Tình hình kế hoạch tháng hiện tại, tính từ giao dịch thật (sao kê + ghi tay). */
 export function planStatus(plan: Plan, transactions: Transaction[], tax: Category[], today: Date): PlanStatus {
   const monthKey = monthKeyOf(today);

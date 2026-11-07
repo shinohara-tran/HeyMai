@@ -3,6 +3,7 @@
 *Cập nhật: 07/11/2026, sau đợt 7 (MoMo thật, sao lưu, số liệu dùng thử, cho vay, phong bì tiền mặt). Dùng để mở chat mới mà không phải kể lại từ đầu.*
 
 - **Repo GitHub:** https://github.com/shinohara-tran/HeyMai (nhánh `main`, commit theo email noreply `281707792+shinohara-tran@users.noreply.github.com`).
+- **Giấy phép:** cố ý chưa có LICENSE (07/11): giữ toàn quyền, repo chuyển private.
 - **Demo:** https://heymai.pages.dev/ (Cloudflare Pages tự build khi đẩy lên `main`; repo để private).
 
 ## 1. Dự án là gì
@@ -138,12 +139,12 @@ Góp ý lần hai (17/10, người xem chưa có sao kê thật): chấm 8,2/10 
 
 1. ~~Đưa lên GitHub, bật link demo~~ (xong 02/11; icon danh mục và cảnh Mai của Alice cũng đã vào app).
    - Việc nhỏ còn lại: chạy lại `scripts/e2e_flows.py` (cài Playwright) và cập nhật các bước đổi theo đợt 5–6; chụp lại ảnh README theo giao diện mới.
-2. **Dữ liệu thật, vòng 3** (01/11: 4 người, 303 dòng, bảng ở README và quyết định 14; đã có Mai hỏi nhanh người nhận lặp lại). Còn: (a) tiền vào "để làm gì": khi dạy một người chuyển tiền vào (mẹ gửi tiền nhà), hỏi thêm "cộng vào túi nào?" như "Có thêm thu nhập"; (b) mục "Cho vay / cho mượn" (không phải chi tiêu, sẽ thu lại); (c) đo lại sau 2 tuần dùng thật: tỉ lệ khoản đã dạy được.
+2. **Dữ liệu thật, vòng 3** (01/11: 4 người, 303 dòng, bảng ở README và quyết định 14; đã có Mai hỏi nhanh người nhận lặp lại). (a) ~~tiền vào "để làm gì"~~ (xong 07/11: dạy tiền vào là Thu nhập phụ / Nhận từ người khác thì Mai hỏi "cộng vào túi nào?", chỉ hỏi lúc dạy); (b) ~~mục "Cho vay / cho mượn"~~ (xong 07/11). Còn: (c) đo lại sau 2 tuần dùng thật: tỉ lệ khoản đã dạy được.
 3. **Tin nhắn ngân hàng khác:** mỗi ngân hàng vài tin nhắn đã che số tài khoản, làm test riêng (MB đã có).
-4. ~~Phong bì tiền mặt~~ (xong 07/11, xem đợt 7). Còn: hiện "ví tiền mặt còn bao nhiêu" trên trang chủ.
+4. ~~Phong bì tiền mặt~~ (xong 07/11, xem đợt 7). Thẻ "Tiền mặt chưa ghi" ở Hôm nay cũng xong (07/11, chỉ tính lần rút trong tháng).
 5. **Dự báo dòng tiền có chạy lùi:** số dư cuối tháng dự kiến, ngày có nguy cơ âm; chấm bằng cách dự báo 3 tháng cuối từ các tháng trước.
 6. **Người dùng thử 5–10 người trong 2 tuần:** nút xuất số liệu dùng ẩn danh (số lần mở, chốt sổ, ghi tay; không tiền, không tên) để biết thói quen chốt sổ có giữ được không.
-7. **Sau đó:** khoá hồ sơ bằng mã PIN và mã hoá dữ liệu trong trình duyệt (WebCrypto); quỹ dự phòng theo năm (Tết, học phí, bảo hiểm); tháng theo kỳ lương; tự áp gợi ý tổng kết vào kế hoạch tháng sau; Dockerfile; chọn giấy phép (LICENSE) cho repo (Hoàng quyết); đọc sao kê ngay trong trình duyệt (Pyodide); tranh cảnh Mai cho màn trống; Mai cử động nhiều hơn (Rive, cần vẽ lại thành lớp); thêm ngân hàng thật khi có file mẫu.
+7. **Sau đó:** khoá hồ sơ bằng mã PIN và mã hoá dữ liệu trong trình duyệt (WebCrypto); quỹ dự phòng theo năm (Tết, học phí, bảo hiểm); tháng theo kỳ lương; tự áp gợi ý tổng kết vào kế hoạch tháng sau; Dockerfile; đọc sao kê ngay trong trình duyệt (Pyodide); tranh cảnh Mai cho màn trống; Mai cử động nhiều hơn (Rive, cần vẽ lại thành lớp); thêm ngân hàng thật khi có file mẫu.
 
 ## 7. Tài liệu và link
 

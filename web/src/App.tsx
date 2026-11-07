@@ -3,6 +3,7 @@ import { BottomNav, Sidebar } from "./components/Nav";
 import { TopBar } from "./components/TopBar";
 import { Tour } from "./components/Tour";
 import { QuickAddSheet } from "./components/QuickAdd";
+import { IncomeAskSheet } from "./components/Checkin";
 import { UploadSheet } from "./components/Upload";
 import { Empty, Mascot, Toasts } from "./components/ui";
 import { Home } from "./pages/Home";
@@ -84,6 +85,7 @@ function Shell() {
       <BottomNav />
       <UploadSheet />
       <QuickAddSheet />
+      <IncomeAskSheet />
       <Tour />
       <Toasts />
     </div>

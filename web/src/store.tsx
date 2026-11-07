@@ -159,6 +159,9 @@ interface Store {
   quickAdd: Partial<ManualEntry> | null;
   openQuickAdd: (preset?: Partial<ManualEntry>) => void;
   closeQuickAdd: () => void;
+  /** Vừa dạy một khoản tiền vào (người nhà gửi, làm thêm): hỏi có cộng vào túi tiêu tháng này không */
+  incomeAsk: { amount: number; from: string } | null;
+  setIncomeAsk: (v: { amount: number; from: string } | null) => void;
 
   toasts: Toast[];
   toast: (t: Omit<Toast, "id">) => void;
@@ -221,6 +224,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [routeParams, setRouteParams] = useState<Record<string, string>>(paramsFromHash);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [quickAdd, setQuickAdd] = useState<Partial<ManualEntry> | null>(null);
+  const [incomeAsk, setIncomeAsk] = useState<{ amount: number; from: string } | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [systemDark, setSystemDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
   const toastId = useRef(0);
@@ -609,6 +613,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     route, navigate, routeParams,
     uploadOpen, setUploadOpen,
     quickAdd, openQuickAdd: (preset = {}) => setQuickAdd(preset), closeQuickAdd: () => setQuickAdd(null),
+    incomeAsk, setIncomeAsk,
     toasts, toast, dismissToast,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

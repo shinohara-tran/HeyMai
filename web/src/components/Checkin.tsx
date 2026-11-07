@@ -9,7 +9,7 @@ import type { Plan } from "../types";
 import { MoneyInput } from "./Money";
 import { Select } from "./Pickers";
 import { catName } from "./Tx";
-import { MaiSays } from "./ui";
+import { MaiSays, Sheet } from "./ui";
 
 const ceil1k = (n: number) => Math.ceil(n / 1000) * 1000;
 
@@ -268,16 +268,28 @@ export function BudgetRows({ limit, onAdjust }: { limit?: number; onAdjust?: (co
   );
 }
 
-/** Ô "có thêm thu nhập tháng này" */
-export function ExtraIncome({ onDone }: { onDone: () => void }) {
+/** Sheet chung: vừa dạy xong khoản tiền vào thì hỏi cộng vào túi nào (mở ở Dạy Mai và ở thẻ Mai hỏi nhanh) */
+export function IncomeAskSheet() {
+  const { incomeAsk, setIncomeAsk } = useStore();
+  const close = () => setIncomeAsk(null);
+  return (
+    <Sheet open={incomeAsk !== null} onClose={close} title="Cộng vào túi nào?">
+      {incomeAsk && <ExtraIncome key={incomeAsk.from} initial={incomeAsk.amount} from={incomeAsk.from} onDone={close} />}
+    </Sheet>
+  );
+}
+
+/** Ô "có thêm thu nhập tháng này". ``from``: tiền vừa dạy từ sao kê, điền sẵn số tiền và cho chọn không cộng. */
+export function ExtraIncome({ onDone, initial = 0, from }: { onDone: () => void; initial?: number; from?: string }) {
   const { plan, setPlan, status: st, data, toast, you, Me } = useStore();
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState(initial);
   const options = st?.categories.filter((c) => c.budget > 0).map((c) => c.code) ?? [];
-  const [to, setTo] = useState(options[0] ?? "an_uong");
+  const [to, setTo] = useState(options.includes("an_uong") ? "an_uong" : options[0] ?? "an_uong");
   if (!plan || !st || !data) return null;
   return (
     <>
-      <MoneyInput big value={amount} onChange={setAmount} label={`Tháng này ${you} có thêm bao nhiêu?`} autoFocus
+      <MoneyInput big value={amount} onChange={setAmount} autoFocus={!from}
+        label={from ? `Tháng này ${you} nhận ${vnd(initial)} từ ${from}. Cộng vào tiền tiêu bao nhiêu?` : `Tháng này ${you} có thêm bao nhiêu?`}
         hint={`Thưởng, làm thêm, được cho… ${Me} cộng vào ngân sách tháng này thôi, tháng sau về như cũ.`} />
       <div className="field">
         <label htmlFor="extra-to">Thêm tiền tiêu cho túi nào?</label>
@@ -293,6 +305,7 @@ export function ExtraIncome({ onDone }: { onDone: () => void }) {
         toast({ text: `Đã cộng ${vnd(amount)} vào tháng này.`, mood: "an-mung" });
         onDone();
       }}>Cộng vào tháng này</button>
+      {from && <button className="btn btn-secondary" onClick={onDone}>Không cộng, đã tính trong thu nhập</button>}
     </>
   );
 }

@@ -1,5 +1,5 @@
 /* Kiểm tra nhanh phần tính kế hoạch và ô nhập tiền. Chạy: npm test */
-import { defaultBudgets, planStatus, suggestPlan, emptyPlan, weekBlooms, fixedFromSeries, isFixedTx, wideFixedCategories, fixedSeriesIds } from "../src/planMath";
+import { defaultBudgets, incomeToAsk, planStatus, suggestPlan, emptyPlan, weekBlooms, fixedFromSeries, isFixedTx, wideFixedCategories, fixedSeriesIds } from "../src/planMath";
 import { upcomingCharges, recentChanges, nextAfter } from "../src/recurring";
 import { addDays, computeStreak, googleCalendarUrl, logDay, reminderIcs, sampleLog } from "../src/streak";
 import { parseMoneyLoose } from "../src/components/Money";
@@ -451,4 +451,14 @@ import { collectUsage } from "../src/usage";
   const taxV = [...tax, { code: "cho_vay", name: "Cho vay, cho mượn", group: "luan_chuyen", essential: null }] as any;
   const [m] = summarizeMonths([tv("2026-10-03", 500_000, "cho_vay"), tv("2026-10-20", 500_000, "cho_vay", "credit"), tv("2026-10-05", 45_000, "an_uong")], taxV);
   assert(m.spending === 45_000 && m.income === 0 && m.transfer_out === 0, "cho vay: không vào chi tiêu, thu nhập hay tự chuyển");
+}
+
+// ---- dạy tiền vào: hỏi cộng vào túi nào, chỉ phần của tháng kế hoạch tới hôm nay ----
+{
+  const ti = (time: string, amount: number, direction = "credit") => ({ time, amount, direction, source: "MB" }) as any;
+  const items = [ti("2026-10-03T08:00:00", 2_000_000), ti("2026-10-25T08:00:00", 500_000), ti("2026-09-20T08:00:00", 1_000_000), ti("2026-10-04T08:00:00", 90_000, "debit")];
+  const st = { monthKey: "2026-10" };
+  assert(incomeToAsk(items, "nhan_tu_nguoi_khac", st, "2026-10-20") === 2_000_000, "tiền vào: chỉ tính tháng này, tới hôm nay, bỏ tiền ra");
+  assert(incomeToAsk(items, "luong", st, "2026-10-20") === 0 && incomeToAsk(items, "tu_chuyen", st, "2026-10-20") === 0, "tiền vào: lương, tự chuyển không hỏi");
+  assert(incomeToAsk(items, "thu_nhap_phu", null, "2026-10-20") === 0, "tiền vào: chưa có kế hoạch thì không hỏi");
 }

@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
+import { incomeToAsk } from "../planMath";
 import { catName, CategoryGrid, isPartyRule, partyLabel, RuleBox } from "../components/Tx";
 import { Empty, MaiScene, Mascot, PageHero, SourceBadge } from "../components/ui";
 import { dateFull, dateShort, pct, timeOf, vnd, vndShort } from "../format";
@@ -12,7 +13,7 @@ interface Done { key: string; merchant: string; category: string; count: number;
 type Tab = "debit" | "credit" | "done";
 
 export function Teach() {
-  const { data, teach, toast, you, You, navigate, plan, rules, setUploadOpen, me, Me } = useStore();
+  const { data, teach, toast, you, You, navigate, plan, rules, setUploadOpen, me, Me, status, todayKey, setIncomeAsk } = useStore();
   // null = tự chọn tab còn việc; bấm vào tab nào thì giữ đúng tab đó, kể cả khi tab đó đang trống
   const [tab, setTab] = useState<Tab | null>(null);
   const [done, setDone] = useState<Done[]>([]);
@@ -107,6 +108,8 @@ export function Teach() {
       toast({ text: `Xong rồi! ${Me} đã xếp ${group.items.length} khoản vào ${catName(data.taxonomy, cat)}, lần sau ${me} tự nhớ.`, mood: "cam-on" });
       setDone((d) => [{ key: group.key, merchant: group.latest.merchant, category: cat, count: group.items.length, total: group.total, direction: group.latest.direction }, ...d]);
       setSelected(null);
+      const extra = plan ? incomeToAsk(group.items, cat, status, todayKey) : 0;
+      if (extra > 0) setIncomeAsk({ amount: extra, from: group.latest.merchant });
       // vừa dạy xong nhóm cuối của tab này thì tự sang tab còn việc
       if (activeTab !== "done" && byDir[activeTab].length <= 1) setTab(null);
     } else {
