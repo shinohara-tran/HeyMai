@@ -1132,6 +1132,7 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 :is(section[aria-labelledby="pm-h"], section[aria-labelledby="sum-h"]) { position: relative; overflow: hidden; }
 :is(section[aria-labelledby="pm-h"], section[aria-labelledby="sum-h"])::after { content: ""; position: absolute; right: -8px; top: -10px; width: 96px; aspect-ratio: 320 / 311; background: url("./assets/canh-goc-phai.webp") center / contain no-repeat; pointer-events: none; }
 :is(section[aria-labelledby="pm-h"], section[aria-labelledby="sum-h"]) > * { position: relative; z-index: 1; }
+:is(#pm-h, #sum-h) { padding-right: 72px; }   /* tiêu đề xuống dòng trước cành góc phải, không chữ nào nằm dưới cành */
 @media (max-width: 559px) { .page-hero::before { display: none; } }   /* màn hẹp: cành rủ đè lên tiêu đề */
 @media (min-width: 560px) { .ph-title > :not(h1) { margin-right: 76px; } }   /* nút chọn tháng nằm trái cành rủ, không dính vào cành */
 .plan-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
