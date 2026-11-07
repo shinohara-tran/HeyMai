@@ -512,3 +512,15 @@ import { forecastMonth } from "../src/forecast";
   const f2 = forecastMonth([...txF, { ...tf("2026-10-06T09:00:00", 50_000, "an_uong"), source: "MOMO" }], series, taxF, new Date(2026, 9, 10, 20));
   assert(f2.balance === null && f2.missingBalance.join() === "MOMO", "dự báo: ví thiếu số dư thì không đoán số dư, nói rõ ví nào");
 }
+{
+  // chưa có sao kê, chỉ có kế hoạch: lương 8tr, cố định 2,6tr chưa trả, để dành 800k; ghi tay chi 70k và thưởng 200k
+  const taxP = [{ code: "an_uong", group: "chi_tieu" }, { code: "nha_o", group: "chi_tieu" }, { code: "thu_nhap_phu", group: "tien_vao" }, { code: "luong", group: "tien_vao" }] as any;
+  const tm = (time: string, amount: number, category: string, direction = "debit") => ({ id: time, source: "MANUAL", time, amount, direction, category, recurring_id: null }) as any;
+  const planP = { income: 8_000_000, extra: {}, savings: 800_000, fixed: [{ id: "f1", name: "Tiền nhà", category: "nha_o", amount: 2_600_000 }], budgets: {} } as any;
+  const txP = [tm("2026-11-03T12:00:00", 70_000, "an_uong"), tm("2026-11-05T12:00:00", 200_000, "thu_nhap_phu", "credit")];
+  const f = forecastMonth(txP, [], taxP, new Date(2026, 10, 7, 20), planP);
+  assert(f.income + f.incomeLeft === 8_200_000, "dự báo theo kế hoạch: thu cả tháng = lương kế hoạch + tiền vào ghi tay " + (f.income + f.incomeLeft));
+  assert(f.fixedLeft === 2_600_000 && f.saved === 800_000, "dự báo theo kế hoạch: tính khoản cố định chưa trả và để dành");
+  const paid = forecastMonth([...txP, tm("2026-11-06T12:00:00", 2_600_000, "nha_o")], [], taxP, new Date(2026, 10, 7, 20), planP);
+  assert(paid.fixedLeft === 0 && paid.variableLeft === f.variableLeft, "dự báo theo kế hoạch: trả tiền nhà rồi thì hết cố định, không tính thành chi linh hoạt");
+}

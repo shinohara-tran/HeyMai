@@ -2,11 +2,15 @@
    Chi cả tháng = đã chi tới hôm nay + khoản định kỳ còn lại (đúng ngày, đúng số dự kiến)
                 + chi linh hoạt mỗi ngày (trung vị 3 tháng trước, không tính khoản định kỳ) × số ngày còn lại.
    Số dư cuối tháng chỉ tính khi mọi ví đang dùng đều có cột số dư; thiếu ví nào thì nói rõ, không đoán.
+   Có kế hoạch thì lấy thêm từ kế hoạch, không cộng trùng: thu nhập và để dành lấy số lớn hơn (giao dịch / kế hoạch),
+   khoản cố định còn lại lấy số lớn hơn (định kỳ còn chờ / phần kế hoạch chưa trả), và khoản thuộc mục cố định
+   không tính vào chi linh hoạt. Người chưa có sao kê thì lương, tiền nhà… chỉ nằm trong kế hoạch.
    Chấm điểm: web/tests/planMath.check.ts dự báo lại 3 tháng cuối của dữ liệu mẫu, so với số thật và với cách
    "chia đều theo tốc độ đầu tháng". */
 import { daysInMonth, isoDay, monthKeyOf } from "./format";
+import { fixedSeriesIds, isFixedTx, wideFixedCategories } from "./planMath";
 import { lastPaidMap, nextAfter } from "./recurring";
-import type { Category, RecurringSeries, Source, Transaction } from "./types";
+import type { Category, Plan, RecurringSeries, Source, Transaction } from "./types";
 
 export interface ForecastEvent { date: string; name: string; amount: number; direction: "debit" | "credit"; category: string }
 
@@ -54,7 +58,7 @@ function remainingEvents(recurring: RecurringSeries[], tx: Transaction[], todayK
   return out.sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount);
 }
 
-export function forecastMonth(transactions: Transaction[], recurring: RecurringSeries[] | undefined, tax: Category[], today: Date): Forecast {
+export function forecastMonth(transactions: Transaction[], recurring: RecurringSeries[] | undefined, tax: Category[], today: Date, plan?: Plan | null): Forecast {
   const group = new Map(tax.map((c) => [c.code, c.group]));
   const monthKey = monthKeyOf(today);
   const todayKey = isoDay(today);
@@ -68,7 +72,8 @@ export function forecastMonth(transactions: Transaction[], recurring: RecurringS
   for (let i = 1; i <= 3; i++) prev.add(monthKeyOf(new Date(today.getFullYear(), today.getMonth() - i, 1)));
   const seen = new Set(tx.map((t) => t.time.slice(0, 7)));
   const months = [...prev].filter((m) => seen.has(m));
-  const isVar = (t: Transaction) => isSpend(t) && !t.recurring_id;
+  const wide = plan ? wideFixedCategories(plan) : new Set<string>(), series = plan ? fixedSeriesIds(plan) : new Set<string>();
+  const isVar = (t: Transaction) => isSpend(t) && !t.recurring_id && !isFixedTx(t, wide, series);
   const day = today.getDate();
   const daysLeft = daysInMonth(today) - day;
   const rateOf = (m: string) => tx.reduce((a, t) => a + (isVar(t) && t.time.startsWith(m) ? t.amount : 0), 0) / daysInMonth(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1));
@@ -81,11 +86,17 @@ export function forecastMonth(transactions: Transaction[], recurring: RecurringS
   const spent = inMonth.reduce((a, t) => a + (isSpend(t) ? t.amount : 0), 0);
   const income = inMonth.reduce((a, t) => a + (t.direction === "credit" && group.get(t.category) === "tien_vao" ? t.amount : 0), 0);
   const events = remainingEvents(recurring ?? [], tx, todayKey, monthKey);
-  const fixedLeft = events.reduce((a, e) => a + (e.direction === "debit" && group.get(e.category) === "chi_tieu" ? e.amount : 0), 0);
-  const incomeLeft = events.reduce((a, e) => a + (e.direction === "credit" && group.get(e.category) === "tien_vao" ? e.amount : 0), 0);
+  const fixedPaid = inMonth.reduce((a, t) => a + (isSpend(t) && isFixedTx(t, wide, series) ? t.amount : 0), 0);
+  const fixedPlanLeft = plan ? Math.max(0, plan.fixed.reduce((a, f) => a + f.amount, 0) - fixedPaid) : 0;
+  const fixedLeft = Math.max(fixedPlanLeft, events.reduce((a, e) => a + (e.direction === "debit" && group.get(e.category) === "chi_tieu" ? e.amount : 0), 0));
+  // thu cả tháng theo kế hoạch: lương dự kiến + thu thêm + tiền vào ghi tay (không tính "Lương", đã nằm trong kế hoạch) — như planStatus
+  const planIncome = plan ? plan.income + (plan.extra[monthKey] ?? 0) + inMonth.reduce((a, t) => a + (t.source === "MANUAL" && t.direction === "credit" && t.category !== "luong" && group.get(t.category) === "tien_vao" ? t.amount : 0), 0) : 0;
+  const incomeEvents = events.reduce((a, e) => a + (e.direction === "credit" && group.get(e.category) === "tien_vao" ? e.amount : 0), 0);
+  const incomeLeft = Math.max(incomeEvents, planIncome - income);
   const spendEnd = spent + fixedLeft + variableLeft;
-  const saved = inMonth.reduce((a, t) => a + (t.direction === "debit" && group.get(t.category) === "tich_luy" ? t.amount : 0), 0)
+  const savedTx = inMonth.reduce((a, t) => a + (t.direction === "debit" && group.get(t.category) === "tich_luy" ? t.amount : 0), 0)
     + events.reduce((a, e) => a + (e.direction === "debit" && group.get(e.category) === "tich_luy" ? e.amount : 0), 0);
+  const saved = Math.max(savedTx, plan?.savings ?? 0);
 
   // Số dư: giao dịch cuối (tới hôm nay) của từng ví có cột số dư. Ví có giao dịch 35 ngày gần đây mà không có số dư thì thiếu.
   const recent = isoDay(new Date(today.getTime() - 35 * DAY));
