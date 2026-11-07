@@ -3,7 +3,7 @@
 *Cập nhật: 07/11/2026, sau đợt 7 (MoMo thật, sao lưu, số liệu dùng thử, cho vay, phong bì tiền mặt). Dùng để mở chat mới mà không phải kể lại từ đầu.*
 
 - **Repo GitHub:** https://github.com/shinohara-tran/HeyMai (nhánh `main`, commit theo email noreply `281707792+shinohara-tran@users.noreply.github.com`).
-- **Giấy phép:** cố ý chưa có LICENSE (07/11): giữ toàn quyền, repo chuyển private.
+- **Giấy phép:** cố ý chưa có LICENSE (07/11): giữ toàn quyền. Repo GitHub đã private (07/11); demo ở Cloudflare Pages vẫn build từ repo private.
 - **Demo:** https://heymai.pages.dev/ (Cloudflare Pages tự build khi đẩy lên `main`; repo để private).
 
 ## 1. Dự án là gì
@@ -140,11 +140,17 @@ Góp ý lần hai (17/10, người xem chưa có sao kê thật): chấm 8,2/10 
 1. ~~Đưa lên GitHub, bật link demo~~ (xong 02/11; icon danh mục và cảnh Mai của Alice cũng đã vào app).
    - Việc nhỏ còn lại: chạy lại `scripts/e2e_flows.py` (cài Playwright) và cập nhật các bước đổi theo đợt 5–6; chụp lại ảnh README theo giao diện mới.
 2. **Dữ liệu thật, vòng 3** (01/11: 4 người, 303 dòng, bảng ở README và quyết định 14; đã có Mai hỏi nhanh người nhận lặp lại). (a) ~~tiền vào "để làm gì"~~ (xong 07/11: dạy tiền vào là Thu nhập phụ / Nhận từ người khác thì Mai hỏi "cộng vào túi nào?", chỉ hỏi lúc dạy); (b) ~~mục "Cho vay / cho mượn"~~ (xong 07/11). Còn: (c) đo lại sau 2 tuần dùng thật: tỉ lệ khoản đã dạy được.
-3. **Tin nhắn ngân hàng khác:** mỗi ngân hàng vài tin nhắn đã che số tài khoản, làm test riêng (MB đã có).
+3. **Tin nhắn ngân hàng khác:** mỗi ngân hàng vài tin nhắn đã che số tài khoản, làm test riêng (MB đã có). Ưu tiên: Vietcombank, Techcombank, VPBank, BIDV, VietinBank, ACB, TPBank; thêm thông báo đẩy của MoMo / ZaloPay.
+   - **Chia sẻ thẳng vào HeyMai (Web Share Target, 07/11):** trên Android, PWA đã cài nhận văn bản từ nút "Chia sẻ" của app tin nhắn / app ngân hàng, mở sẵn Ghi nhanh đã điền. Không cần máy chủ. (iPhone chưa hỗ trợ, vẫn dán tay.)
 4. ~~Phong bì tiền mặt~~ (xong 07/11, xem đợt 7). Thẻ "Tiền mặt chưa ghi" ở Hôm nay cũng xong (07/11, chỉ tính lần rút trong tháng).
 5. **Dự báo dòng tiền có chạy lùi:** số dư cuối tháng dự kiến, ngày có nguy cơ âm; chấm bằng cách dự báo 3 tháng cuối từ các tháng trước.
-6. **Người dùng thử 5–10 người trong 2 tuần:** nút xuất số liệu dùng ẩn danh (số lần mở, chốt sổ, ghi tay; không tiền, không tên) để biết thói quen chốt sổ có giữ được không.
+6. **Người dùng thử 5–10 người trong 2 tuần** (gửi link https://heymai.pages.dev/; người mới vào trang chào, 07/11): nút xuất số liệu dùng ẩn danh (số lần mở, chốt sổ, ghi tay; không tiền, không tên) để biết thói quen chốt sổ có giữ được không.
 7. **Sau đó:** khoá hồ sơ bằng mã PIN và mã hoá dữ liệu trong trình duyệt (WebCrypto); quỹ dự phòng theo năm (Tết, học phí, bảo hiểm); tháng theo kỳ lương; tự áp gợi ý tổng kết vào kế hoạch tháng sau; Dockerfile; đọc sao kê ngay trong trình duyệt (Pyodide); tranh cảnh Mai cho màn trống; Mai cử động nhiều hơn (Rive, cần vẽ lại thành lớp); thêm ngân hàng thật khi có file mẫu.
+8. **Ghi nhận từ góp ý ngoài (07/11), làm khi có số liệu dùng thử:**
+   - Trang phục cho Mai: đổi bằng hạt mai (thưởng giữ chuỗi chốt sổ) hoặc bán thẳng, biết trước nhận gì (áo dài Tết…). **Không** gacha / quay may rủi bằng tiền thật (ngược lời hứa tiêu tiền có kiểm soát, gần cờ bạc), không trang phục hở hang (lệch tính cách Mai).
+   - Bản Pro: khoá tính năng nâng cao (dự báo dòng tiền, báo cáo sâu), không giới hạn số ví. Cần một máy chủ nhỏ xác nhận thanh toán; kiểm tra trên máy thì ai cũng mở khoá được.
+   - Đồng bộ nhiều máy (nếu làm): gộp theo từng khoản (mã + thời điểm sửa), không ghi đè cả file.
+   - Không làm: đọc ảnh chụp màn hình (OCR trên máy nặng ~10MB, đọc sai số tiền; OCR trên mạng phá lời hứa dữ liệu không rời máy). Thông báo cục bộ theo giờ: web không có API, đã thay bằng nhắc qua lịch điện thoại; chỉ làm nếu đóng gói app (Capacitor).
 
 ## 7. Tài liệu và link
 
