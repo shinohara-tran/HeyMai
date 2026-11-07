@@ -1,9 +1,9 @@
 import { CalendarDays, Check, Plus, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
 import { dateShort, isoDay, vnd, vndShort } from "../format";
 import { parseQuick } from "../quickParse";
-import { useStore } from "../store";
+import { useStore, type QuickPreset } from "../store";
 import type { Category, Direction, ManualEntry } from "../types";
 import { AmountChips, MoneyInput } from "./Money";
 import { DatePicker } from "./Pickers";
@@ -90,7 +90,7 @@ export function CategoryPicker({ direction, value, onChange }: { direction: Dire
   );
 }
 
-function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
+function QuickAddForm({ preset }: { preset: QuickPreset }) {
   const { data, entries, saveEntry, removeEntry, closeQuickAdd, todayKey, today, status, plan, toast, you, markActive, me, Me } = useStore();
   const editing = !!preset.id && entries.some((e) => e.id === preset.id);
   const [direction, setDirection] = useState<Direction>(preset.direction ?? "debit");
@@ -120,6 +120,14 @@ function QuickAddForm({ preset }: { preset: Partial<ManualEntry> }) {
     });
     return [...m.values()].sort((a, b) => b.n - a.n || b.i - a.i).slice(0, 4).map((x) => x.e);
   }, [entries, direction]);
+
+  // Chia sẻ tin nhắn từ app khác vào HeyMai: đọc ngay như khi dán vào ô gõ nhanh
+  const sharedDone = useRef(false);
+  useEffect(() => {
+    if (!data || !preset.shared || sharedDone.current) return;
+    sharedDone.current = true;
+    onQuick(preset.shared);
+  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!data) return null;
   const switchDir = (d: Direction) => { setDirection(d); setCategory(lastCat(d)); };

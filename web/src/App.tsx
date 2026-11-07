@@ -55,7 +55,18 @@ function Page() {
 const FIELD_ROUTES = ["tong-quan", "giao-dich", "ke-hoach", "bao-cao"];
 
 function Shell() {
-  const { loading, data, settings, route, resolvedTheme } = useStore();
+  const { loading, data, settings, route, resolvedTheme, openQuickAdd } = useStore();
+  // Chia sẻ vào HeyMai (manifest share_target, Android): app ngân hàng / tin nhắn mở "./?text=…".
+  // Có dữ liệu rồi mới mở Ghi nhanh; xoá chữ khỏi địa chỉ để tải lại không mở lần nữa.
+  useEffect(() => {
+    if (!data) return;
+    const q = new URLSearchParams(location.search);
+    // nội dung nằm ở "text"; "title" thường chỉ là tên app gửi, ghép vào thì dễ đọc nhầm tin nhắn
+    const shared = (q.get("text") || [q.get("title"), q.get("url")].filter(Boolean).join(" ")).trim();
+    if (!shared) return;
+    history.replaceState(null, "", location.pathname + location.hash);
+    openQuickAdd({ shared });
+  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
   // Thanh trạng thái điện thoại cùng màu với đầu trang: khối màu ở Hôm nay / Giao dịch, nền kem ở trang khác.
   useEffect(() => {
     const top = document.querySelector(".pagetop");

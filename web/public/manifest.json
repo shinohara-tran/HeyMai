@@ -3,11 +3,12 @@
   "short_name": "HeyMai",
   "description": "Đọc sao kê, lập kế hoạch tháng và mỗi ngày biết mình còn tiêu được bao nhiêu.",
   "lang": "vi",
-  "start_url": "./#/tong-quan",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FFF7E7",
   "theme_color": "#FFE27A",
+  "share_target": { "action": "./", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } },
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

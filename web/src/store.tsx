@@ -12,6 +12,7 @@ import type { Analysis, CustomCategory, ManualEntry, MonthSummary, Plan, Rules, 
 
 /* ------------------------------------------------------------------ hồ sơ người dùng */
 
+export type QuickPreset = Partial<ManualEntry> & { shared?: string };
 export type ThemeMode = "light" | "dark" | "system";
 export type Accent = "tim" | "hong" | "xanh" | "la" | "cam" | "do" | "ngoc" | "nau" | "den";
 export type Pronoun = string;   // cách Mai gọi người dùng: "bạn", "anh", "cô"… hoặc tự gõ
@@ -161,8 +162,9 @@ interface Store {
 
   uploadOpen: boolean;
   setUploadOpen: (v: boolean) => void;
-  quickAdd: Partial<ManualEntry> | null;
-  openQuickAdd: (preset?: Partial<ManualEntry>) => void;
+  /** ``shared``: chữ chia sẻ từ app khác (tin nhắn ngân hàng), Ghi nhanh đọc và điền sẵn */
+  quickAdd: QuickPreset | null;
+  openQuickAdd: (preset?: QuickPreset) => void;
   closeQuickAdd: () => void;
   /** Vừa dạy một khoản tiền vào (người nhà gửi, làm thêm): hỏi có cộng vào túi tiêu tháng này không */
   incomeAsk: { amount: number; from: string } | null;
@@ -228,7 +230,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const routeRef = useRef(route);       // trang đang tới (đặt ngay, trước khi chuyển cảnh xong)
   const [routeParams, setRouteParams] = useState<Record<string, string>>(paramsFromHash);
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [quickAdd, setQuickAdd] = useState<Partial<ManualEntry> | null>(null);
+  const [quickAdd, setQuickAdd] = useState<QuickPreset | null>(null);
   const [incomeAsk, setIncomeAsk] = useState<{ amount: number; from: string } | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [systemDark, setSystemDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
