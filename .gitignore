@@ -16,3 +16,6 @@ web/node_modules/
 web/dist/
 web/dist-demo/
 *.tsbuildinfo
+
+# Knowledge graph của graphify: tạo lại được, không đưa lên repo
+graphify-out/

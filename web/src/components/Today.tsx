@@ -4,9 +4,8 @@ import { CategoryIcon, lookOf } from "../categories";
 import { useState, type CSSProperties } from "react";
 import { vnd, vndShort } from "../format";
 import { OTHER_POCKET, whatIf } from "../planMath";
-import { useStore } from "../store";
+import { usePending, useStore } from "../store";
 import { MoneyInput } from "./Money";
-import { usePending } from "./Nav";
 import { catName } from "./Tx";
 import { afterSheetClose, MaiSays, Sheet } from "./ui";
 

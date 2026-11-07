@@ -173,6 +173,15 @@ export function useStore(): Store {
   return s;
 }
 
+/** Số việc đang chờ người dùng: nhóm giao dịch chưa rõ, cặp tự chuyển cần xem lại */
+export function usePending() {
+  const { data } = useStore();
+  return useMemo(() => ({
+    teach: data ? new Set(data.transactions.filter((t) => t.keyword).map((t) => `${t.keyword}|${t.direction}`)).size : 0,
+    review: data ? data.transfers.filter((p) => !p.confirmed && (p.status === "review" || p.ambiguous)).length : 0,
+  }), [data]);
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(() => readJson(KEYS.settings, DEFAULT_SETTINGS));
   const [rules, setRules] = useState<Rules>(() => readJson<Rules>(KEYS.rules, {}));

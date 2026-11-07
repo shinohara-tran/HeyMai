@@ -2,7 +2,6 @@ import { ArrowLeft, Check, CircleHelp, Plus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
 import { AccentPicker, PronounPicker, ThemePicker } from "../components/Appearance";
-import { usePending } from "../components/Nav";
 import { PlanWizard } from "../components/PlanWizard";
 import { resetTour } from "../components/Tour";
 import { Analyzing, FilePicker } from "../components/Upload";
@@ -10,7 +9,7 @@ import { catName } from "../components/Tx";
 import { MaiSays, Mascot, StepDots } from "../components/ui";
 import { dateFull, monthName, vnd, WALLETS } from "../format";
 import { emptyPlan, suggestPlan } from "../planMath";
-import { useStore } from "../store";
+import { usePending, useStore } from "../store";
 import { normalize } from "../text";
 import { Landing } from "./Landing";
 

@@ -1,6 +1,6 @@
 import { ArrowLeftRight, ChartColumn, List, Plus, Settings, Sparkles, Sun, Upload, Wallet } from "lucide-react";
-import { useMemo, useState } from "react";
-import { useStore, type Route } from "../store";
+import { useState } from "react";
+import { usePending, useStore, type Route } from "../store";
 import { AccountSheet, Switcher } from "./TopBar";
 import { Avatar } from "./ui";
 
@@ -17,15 +17,6 @@ const ITEMS: Item[] = [
   { route: "chuyen-vi", label: "Chuyển giữa ví", icon: ArrowLeftRight },
   { route: "cai-dat", label: "Cài đặt", icon: Settings },
 ];
-
-/** Số việc đang chờ người dùng: nhóm giao dịch chưa rõ, cặp tự chuyển cần xem lại */
-export function usePending() {
-  const { data } = useStore();
-  return useMemo(() => ({
-    teach: data ? new Set(data.transactions.filter((t) => t.keyword).map((t) => `${t.keyword}|${t.direction}`)).size : 0,
-    review: data ? data.transfers.filter((p) => !p.confirmed && (p.status === "review" || p.ambiguous)).length : 0,
-  }), [data]);
-}
 
 function countFor(r: Route, pending: { teach: number; review: number }) {
   return r === "day-em" ? pending.teach : r === "chuyen-vi" ? pending.review : 0;
