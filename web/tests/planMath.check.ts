@@ -470,3 +470,45 @@ import { collectUsage } from "../src/usage";
   const keep = migrateSettings({ theme: "light", accent: "hong" } as any);
   assert(keep.theme === "light" && keep.accent === "hong", "cài đặt khác: giữ nguyên");
 }
+
+// ---- dự báo dòng tiền: đứng ở ngày 10 và 20 của 3 tháng cuối dữ liệu mẫu, đoán chi cả tháng, so với số thật ----
+import { forecastMonth } from "../src/forecast";
+{
+  const d = sample as any;
+  const group = new Map(d.taxonomy.map((c: any) => [c.code, c.group]));
+  const actual = (m: string) => d.transactions.reduce((a: number, t: any) => a + (t.direction === "debit" && group.get(t.category) === "chi_tieu" && t.time.startsWith(m) ? t.amount : 0), 0);
+  const rows: string[] = [];
+  let errF = 0, errN = 0, n = 0;
+  for (const m of d.months.slice(-3).map((x: any) => x.month)) {
+    for (const day of [10, 20]) {
+      const today = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, day, 20);
+      const f = forecastMonth(d.transactions, d.recurring, d.taxonomy, today);
+      const real = actual(m);
+      const naive = Math.round(f.spent / day * new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate());   // chia đều theo tốc độ đầu tháng
+      const eF = Math.abs(f.spendEnd - real) / real, eN = Math.abs(naive - real) / real;
+      errF += eF; errN += eN; n++;
+      rows.push(`${m} ngày ${day}: thật ${(real / 1e6).toFixed(1)}tr · dự báo ${(f.spendEnd / 1e6).toFixed(1)}tr (${(eF * 100).toFixed(0)}%) · chia đều ${(naive / 1e6).toFixed(1)}tr (${(eN * 100).toFixed(0)}%)`);
+    }
+  }
+  console.log("  " + rows.join("\n  "));
+  console.log(`  sai số trung bình: dự báo ${(errF / n * 100).toFixed(1)}% · chia đều ${(errN / n * 100).toFixed(1)}%`);
+  assert(errF / n < errN / n, "dự báo: sai ít hơn cách chia đều theo tốc độ đầu tháng");
+}
+{
+  // số dư: 1 ví có số dư, trả góp 2,6tr ngày 26 làm âm tiền; ví thứ hai không có số dư thì không đoán số dư
+  const taxF = [{ code: "an_uong", group: "chi_tieu" }, { code: "tra_no", group: "chi_tieu" }] as any;
+  const tf = (time: string, amount: number, category: string, extra: any = {}) =>
+    ({ id: time + category, source: "VCB", time, amount, direction: "debit", category, recurring_id: null, balance_after: null, ...extra }) as any;
+  const txF = [
+    tf("2026-08-26T09:00:00", 2_000_000, "tra_no", { recurring_id: "g" }),
+    tf("2026-08-15T09:00:00", 1_000_000, "an_uong"),
+    tf("2026-09-26T09:00:00", 2_000_000, "tra_no", { recurring_id: "g" }),
+    tf("2026-10-05T09:00:00", 300_000, "an_uong", { balance_after: 2_500_000 }),
+  ];
+  const series = [{ id: "g", name: "Tra Gop", direction: "debit", category: "tra_no", active: true, period: "monthly", typical_day: 26, amount: 2_600_000, period_days: 30.44 }] as any;
+  const f = forecastMonth(txF, series, taxF, new Date(2026, 9, 10, 20));
+  assert(f.fixedLeft === 2_600_000 && f.events[0]?.date === "2026-10-26", "dự báo: trả góp ngày 26 còn chờ trong tháng " + JSON.stringify(f.events));
+  assert(f.balance !== null && f.balance.now === 2_500_000 && f.balance.negative !== null && f.balance.negative <= "2026-10-26", "dự báo: số dư âm chậm nhất ngày trả góp " + JSON.stringify(f.balance));
+  const f2 = forecastMonth([...txF, { ...tf("2026-10-06T09:00:00", 50_000, "an_uong"), source: "MOMO" }], series, taxF, new Date(2026, 9, 10, 20));
+  assert(f2.balance === null && f2.missingBalance.join() === "MOMO", "dự báo: ví thiếu số dư thì không đoán số dư, nói rõ ví nào");
+}

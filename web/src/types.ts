@@ -27,6 +27,7 @@ export interface Transaction {
   counterparty: string | null;
   counterparty_bank: string | null;
   recurring_id: string | null;   // thuộc khoản định kỳ nào (mã ổn định giữa các lần phân tích)
+  balance_after?: number | null; // số dư sau giao dịch, chỉ nguồn có cột số dư (không có ở MoMo, ghi tay)
 }
 
 export interface Transfer {

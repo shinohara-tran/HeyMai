@@ -107,7 +107,7 @@ cd web; npm run build               # chỉ cần khi sửa giao diện
 ## 5. Chưa làm được, hạn chế đã biết
 
 **Chưa làm:**
-- Dự báo dòng tiền (mô-đun 5): số dư cuối tháng dự kiến, ngày có nguy cơ âm. Đã có sẵn phần cố định (ngày và số tiền từ mô-đun định kỳ); còn thiếu phần biến động và kiểm định trên 3 tháng cuối. Phần "hạn mức mỗi ngày" đang chạy theo kế hoạch người dùng lập.
+- Dự báo dòng tiền: đã có bản đầu (07/11, xem mục 6). Còn thiếu: chạy lùi trên sao kê thật; số dư khi ví không có cột số dư (MoMo, Techcombank mẫu); khoản thu không định kỳ.
 - Trợ lý hỏi đáp bằng câu tự nhiên (mô-đun 6): câu hỏi phải dịch thành truy vấn chạy trên dữ liệu thật, không để mô hình tự bịa số.
 - Đọc sao kê thật của Vietcombank, MoMo: cần mỗi bên một file mẫu. File PDF in lại (không có lớp chữ) chưa đọc được.
 - Thông báo đẩy của trình duyệt: cần đưa app lên mạng và một máy chủ nhỏ chỉ lưu giờ nhắc. Bot Zalo / Telegram và dùng trên nhiều máy: cần tài khoản và máy chủ lưu dữ liệu, tức là phải đổi quyết định "dữ liệu chỉ nằm trong trình duyệt". (Nhắc qua lịch điện thoại đã có.)
@@ -143,7 +143,7 @@ Góp ý lần hai (17/10, người xem chưa có sao kê thật): chấm 8,2/10 
 3. **Tin nhắn ngân hàng khác:** mỗi ngân hàng vài tin nhắn đã che số tài khoản, làm test riêng (MB đã có). Ưu tiên: Vietcombank, Techcombank, VPBank, BIDV, VietinBank, ACB, TPBank; thêm thông báo đẩy của MoMo / ZaloPay.
    - ~~**Chia sẻ thẳng vào HeyMai**~~ (xong 07/11, Web Share Target): trên Android, PWA đã cài nhận văn bản từ nút "Chia sẻ" của app tin nhắn / app ngân hàng, mở sẵn Ghi nhanh đã điền. Không cần máy chủ. (iPhone chưa hỗ trợ, vẫn dán tay.)
 4. ~~Phong bì tiền mặt~~ (xong 07/11, xem đợt 7). Thẻ "Tiền mặt chưa ghi" ở Hôm nay cũng xong (07/11, chỉ tính lần rút trong tháng).
-5. **Dự báo dòng tiền có chạy lùi:** số dư cuối tháng dự kiến, ngày có nguy cơ âm; chấm bằng cách dự báo 3 tháng cuối từ các tháng trước.
+5. ~~**Dự báo dòng tiền có chạy lùi**~~ (xong 07/11, `web/src/forecast.ts`, thẻ "Dự báo cuối tháng" ở Túi tiền). Chi cả tháng = đã chi + khoản định kỳ còn lại (đúng ngày) + chi linh hoạt mỗi ngày (trung vị 3 tháng trước) × số ngày còn lại; cuối tháng còn dư / thiếu sau để dành; số dư cuối tháng và ngày có thể âm tiền khi mọi ví có cột số dư (API trả thêm `balance_after`). Chạy lùi trên dữ liệu mẫu, đứng ở ngày 10 và 20 của 3 tháng cuối: sai trung bình **13,8%**, cách chia đều theo tốc độ đầu tháng sai 38,2%. Phần định kỳ đoán đúng tuyệt đối; sai số nằm ở chi linh hoạt (tháng có khoản mua lớn). Đã thử trung bình (13,2%) và theo khoảng ngày còn lại (14–20%); chọn trung vị vì dữ liệu thật hay có tháng đột biến. Mới đo trên dữ liệu mô phỏng.
 6. **Người dùng thử 5–10 người trong 2 tuần** (gửi link https://heymai.pages.dev/; người mới vào trang chào, 07/11): nút xuất số liệu dùng ẩn danh (số lần mở, chốt sổ, ghi tay; không tiền, không tên) để biết thói quen chốt sổ có giữ được không.
 7. **Sau đó:** khoá hồ sơ bằng mã PIN và mã hoá dữ liệu trong trình duyệt (WebCrypto); quỹ dự phòng theo năm (Tết, học phí, bảo hiểm); tháng theo kỳ lương; tự áp gợi ý tổng kết vào kế hoạch tháng sau; Dockerfile; đọc sao kê ngay trong trình duyệt (Pyodide); tranh cảnh Mai cho màn trống; Mai cử động nhiều hơn (Rive, cần vẽ lại thành lớp); thêm ngân hàng thật khi có file mẫu.
 8. **Ghi nhận từ góp ý ngoài (07/11), làm khi có số liệu dùng thử:**

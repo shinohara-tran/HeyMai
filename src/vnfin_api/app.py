@@ -106,6 +106,8 @@ def _transactions_json(tx: pd.DataFrame, recurring: dict[str, str] | None = None
             "keyword": suggest_keyword(desc, party, r.direction) if teach else None,
             "teach": teach,
             "recurring_id": recurring.get(r.txn_id),
+            # số dư sau giao dịch (nguồn có cột số dư): điểm xuất phát của dự báo dòng tiền
+            "balance_after": None if pd.isna(r.balance_after) else int(r.balance_after),
         })
     return out
 

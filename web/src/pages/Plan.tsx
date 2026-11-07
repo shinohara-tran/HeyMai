@@ -2,6 +2,7 @@ import { Coins, Pencil, RotateCcw, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { CategoryIcon } from "../categories";
 import { BudgetRows, ExtraIncome, OverOptions } from "../components/Checkin";
+import { ForecastCard } from "../components/Forecast";
 import { PlanWizard } from "../components/PlanWizard";
 import { ChangeChip } from "../components/Recurring";
 import { catName } from "../components/Tx";
@@ -140,6 +141,7 @@ export function PlanPage() {
               </div>
             </section>
           )}
+          {st && <ForecastCard />}
 
           <section className="card" aria-labelledby="pf-h">
             <div className="section-head" style={{ marginTop: 0 }}>
