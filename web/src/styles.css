@@ -296,7 +296,7 @@ input, textarea { caret-color: var(--accent); }
   min-height: 48px; padding: 0 var(--s5); border-radius: var(--r-md);
   border: 1.5px solid var(--btn-border); background: var(--btn-bg); color: var(--btn-fg); box-shadow: var(--btn-shadow);
   font-weight: 700; font-size: var(--fs-body); line-height: 1.2; text-decoration: none;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;   /* box-shadow đổi tức thì: chuyển dần thì vẽ lại mỗi khung */
 }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -659,8 +659,9 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 .empty .d { color: var(--text-2); font-size: var(--fs-body); max-width: 340px; }
 .loading-screen { min-height: 70dvh; display: flex; align-items: center; justify-content: center; }
 .top-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; overflow: hidden; background: transparent; }
-.top-progress span { position: absolute; top: 0; bottom: 0; width: 35%; border-radius: 2px; background: var(--yellow); animation: slide 1s ease-in-out infinite; }
-@keyframes slide { from { left: -35%; } to { left: 100%; } }
+.top-progress span { position: absolute; top: 0; bottom: 0; left: 0; width: 35%; border-radius: 2px; background: var(--yellow); animation: slide 1s ease-in-out infinite; }
+/* chạy đúng lúc trang bận phân tích: chỉ transform (% theo bề rộng chính nó: 100/35 ≈ 286%) để không cần luồng chính */
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(286%); } }
 
 /* ---------- cài đặt ---------- */
 .swatches { display: flex; gap: var(--s2); flex-wrap: wrap; }
@@ -823,7 +824,7 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 .door {
   display: flex; align-items: flex-start; gap: var(--s3); text-align: left; padding: var(--s5) var(--s4);
   border-radius: var(--r-lg); border: 1.5px solid var(--line); background: var(--surface); color: var(--text);
-  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.12s ease, border-color 0.12s ease;
 }
 .door:hover { border-color: var(--text); box-shadow: var(--shadow-card); transform: translateY(-1px); }
 .door:active { transform: translateY(1px); box-shadow: none; }
@@ -1436,6 +1437,7 @@ button.ms-tile:hover { transform: translateY(-1px); }
 /* Chuyển trang (View Transitions): trang cũ mờ đi, trang mới trồi nhẹ lên. Trình duyệt chưa hỗ trợ thì đổi ngay. */
 ::view-transition-old(root) { animation: 160ms var(--ease-out-ui) both vt-out; }
 ::view-transition-new(root) { animation: 260ms var(--ease-in-ui) both vt-in; }
+::view-transition-group(root) { animation: none; }   /* nhóm mặc định đổi width/height (không cần: khung không đổi cỡ) */
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
 
@@ -1462,6 +1464,19 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
 /* Nút và hàng bấm được: co nhẹ thay vì nhích 1px (trên điện thoại nhích 1px gần như không thấy) */
 .btn:active:not(:disabled), .icon-btn:active, .nudge:active, .cat-choice:active, .option:active:not(:disabled),
 .door:active, .switcher:active { transform: scale(0.97); }
+.tab, .segmented button, .side-item, .link-btn, .profile-chip, .env-add button, .wallet-pick > *, .swatches button { transition: transform 0.1s var(--ease-std), background-color 0.15s ease, color 0.15s ease; }
+.tab:active, .segmented button:active, .side-item:active, .link-btn:active, .profile-chip:active, .env-add button:active, .wallet-pick > :active, .swatches button:active { transform: scale(0.96); }
+.nav-item .nav-pill { transition: transform 0.1s var(--ease-std), background-color 0.2s ease; }
+.nav-item:active .nav-pill { transform: scale(0.9); }
+/* Vạch dưới nút đang chọn trượt ra từ giữa thay vì hiện bụp */
+.segmented button[aria-pressed="true"]::after { animation: grow-x 220ms var(--ease-in-ui); }
+/* Thẻ trong trang lần lượt hiện lên (Hôm nay đã có ở .home-main / .home-side); chỉ 6 thẻ đầu, phần dưới màn không cần */
+.page:not(.home-b) > :nth-child(-n+6), .env-grid > li:nth-child(-n+6) { animation: rise 0.28s var(--ease-in-ui) backwards; }
+.page:not(.home-b) > :nth-child(2), .env-grid > li:nth-child(2) { animation-delay: 40ms; }
+.page:not(.home-b) > :nth-child(3), .env-grid > li:nth-child(3) { animation-delay: 80ms; }
+.page:not(.home-b) > :nth-child(n+4), .env-grid > li:nth-child(n+4) { animation-delay: 120ms; }
+/* Số tiền to nảy một cái khi đổi (BigMoney gọi element.animate, chạy ngoài luồng chính) */
+.big-money { transform-origin: left 70%; }
 
 /* Thông báo: Mai trong thông báo nảy một cái */
 .toast img { animation: mascot-hop 0.5s var(--ease-pop) 0.1s backwards; }

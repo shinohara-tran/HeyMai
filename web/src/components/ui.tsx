@@ -463,8 +463,22 @@ export function BigMoney({ value, size, narrow = false }: { value: number; size?
   const bm = size ?? (narrow
     ? (len <= 3 ? 104 : len <= 5 ? 80 : len <= 6 ? 68 : len <= 7 ? 60 : 52)
     : (len <= 3 ? 104 : len <= 5 ? 88 : len <= 7 ? 72 : 60));
+  // Số đổi (ghi khoản chi, chốt sổ, đổi tháng) thì nảy một cái; lần đầu hiện thì không.
+  // element.animate chỉ đổi transform: chạy ngoài luồng chính, không render lại component.
+  const ref = useRef<HTMLSpanElement>(null);
+  const prev = useRef(value);
+  useEffect(() => {
+    if (prev.current === value) return;
+    const up = value > prev.current;
+    prev.current = value;
+    if (reducedMotion()) return;
+    ref.current?.animate(
+      [{ transform: "none" }, { transform: up ? "translateY(-6%) scale(1.05)" : "translateY(4%) scale(0.96)" }, { transform: "none" }],
+      { duration: 420, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" },
+    );
+  }, [value]);
   return (
-    <span className="big-money" style={{ "--bm": `${bm}px` } as React.CSSProperties} aria-label={full}>
+    <span ref={ref} className="big-money" style={{ "--bm": `${bm}px` } as React.CSSProperties} aria-label={full}>
       <span className="m" aria-hidden="true">{main}</span>
       {tail && <span className="t" aria-hidden="true">{tail}</span>}
     </span>
