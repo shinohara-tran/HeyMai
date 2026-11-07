@@ -525,6 +525,11 @@ button.row { padding-left: var(--s2); padding-right: var(--s2); margin: 0 calc(-
 .day-meta b { font-size: var(--fs-body); font-weight: 800; color: var(--text); }
 .day-meta span { font-size: var(--fs-meta); font-weight: 500; color: var(--text-3); }
 .day-out { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-head); color: var(--text-2); white-space: nowrap; }
+.cash-card { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.cash-card .cash-main { flex: 1 1 180px; min-width: 0; }
+.cash-card h2 { font-size: var(--fs-head); margin: 0; }
+.cash-card p { margin: 2px 0 0; color: var(--text-2); font-size: var(--fs-body); }
+.cash-card p b { color: var(--text); }
 .mini-empty { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; color: var(--text-2); font-size: var(--fs-body); flex-wrap: wrap; }
 .kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s4); font-size: var(--fs-body); }
 .kv dt { color: var(--text-3); }

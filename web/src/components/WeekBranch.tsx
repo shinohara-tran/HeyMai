@@ -1,6 +1,6 @@
 /* Cành mai tuần này, vẽ ngang trong khối màu đầu màn Hôm nay.
    Mỗi đốt là một ngày; hoa kể trạng thái (luôn kèm chữ ở nhãn và trong aria-label):
-   nở = trong mức · nở xoè rơi cánh = lỡ vượt, vẫn giữ chuỗi · nụ = chưa ghi · hé nở = hôm nay chờ chốt sổ · mắt cành = chưa tới.
+   nở = trong mức · hoa rụng cánh = lỡ vượt, vẫn giữ chuỗi · nụ = chưa ghi · hé nở = hôm nay chờ chốt sổ · mắt cành = chưa tới.
    Nét cành và viền hoa dùng currentColor để đọc rõ trên nền vàng, nền hồng và nền mực ban đêm. */
 import { useEffect, useRef } from "react";
 import { dateShort } from "../format";
@@ -12,19 +12,15 @@ const WORD: Record<BloomState, string> = {
 };
 
 
-// Hoa Alice vẽ (bộ Vườn mai): nở = trong mức, hé nở = hôm nay, nụ = chưa ghi, nở xoè + cánh rơi = lỡ vượt.
-const FLOWER_IMG: Record<Exclude<BloomState, "future">, string> = { bloom: "hoa-no", today: "hoa-he", empty: "nu", over: "hoa-xoe" };
+// Hoa Alice vẽ (bộ Vườn mai): nở = trong mức, hé nở = hôm nay, nụ = chưa ghi, hoa rụng cánh = lỡ vượt.
+const FLOWER_IMG: Record<Exclude<BloomState, "future">, string> = { bloom: "hoa-no", today: "hoa-he", empty: "nu", over: "hoa-rung" };
 const decor = (n: string) => `${import.meta.env.BASE_URL}decor/${n}.webp`;
 
 export function Flower({ state, x, y, s }: { state: BloomState; x: number; y: number; s: number }) {
   if (state === "future") return <circle cx={x} cy={y} r={3.2} fill="var(--field, #FFD13F)" stroke="currentColor" strokeWidth={1.4} />;
-  const k = state === "empty" ? 0.8 : 1.1;   // nụ nhỏ hơn hoa nở
-  return (
-    <g>
-      <image href={decor(FLOWER_IMG[state])} x={x - (s * k) / 2} y={y - (s * k) / 2} width={s * k} height={s * k} />
-      {state === "over" && <image href={decor("canh-roi-1")} x={x + s * 0.3} y={y + s * 0.35} width={s * 0.4} height={s * 0.4} opacity={0.9} />}
-    </g>
-  );
+  // nụ nhỏ hơn hoa nở; ảnh rụng cánh có cánh rơi quanh hoa nên khung to hơn để bông chính cùng cỡ
+  const k = state === "empty" ? 0.8 : state === "over" ? 1.45 : 1.1;
+  return <image href={decor(FLOWER_IMG[state])} x={x - (s * k) / 2} y={y - (s * k) / 2} width={s * k} height={s * k} />;
 }
 
 /** Cành 7 ngày. ``width`` theo khung chứa (đơn vị viewBox), co giãn theo chiều ngang. */

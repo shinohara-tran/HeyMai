@@ -71,6 +71,9 @@ function HomePlan() {
 
   if (!data || !st || !plan) return null;
   const over = st.remainingToday < 0;
+  // Tiền mặt rút trong tháng mà chưa ghi tiêu vào đâu: máy chủ đã trừ các khoản ghi "trả bằng tiền mặt" (apply_cash)
+  const mk = monthKeyOf(today);
+  const cashLeft = data.transactions.reduce((s, t) => s + (t.category === "tien_mat" && t.direction === "debit" && t.source !== "MANUAL" && t.time.startsWith(mk) ? t.amount : 0), 0);
   const hour = today.getHours();
   const onOver = () => {
     setCheckinOver(true);
@@ -95,6 +98,16 @@ function HomePlan() {
       <div className="home-main">
         <SampleBanner />
         <Envelopes style={o(3)} />
+        {cashLeft > 0 && (
+          <section className="card cash-card" aria-labelledby="cash-h" style={o(3)}>
+            <CategoryIcon code="tien_mat" size="lg" />
+            <div className="cash-main">
+              <h2 id="cash-h">Tiền mặt chưa ghi</h2>
+              <p><b className="num">{vnd(cashLeft)}</b> rút tháng này, chưa biết tiêu vào đâu</p>
+            </div>
+            <button className="btn btn-yellow btn-sm" onClick={() => openQuickAdd({ direction: "debit", cash: true })}><Plus size={16} aria-hidden="true" /> Ghi chi tiền mặt</button>
+          </section>
+        )}
         <QuickActions style={o(5)} />
       </div>
 
