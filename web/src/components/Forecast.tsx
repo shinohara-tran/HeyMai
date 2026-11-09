@@ -38,7 +38,7 @@ export function ForecastCard({ style }: { style?: CSSProperties }) {
         </ul>
       )}
       <p className="muted fc-note">
-        Đoán theo mức chi 3 tháng trước và các khoản định kỳ.
+        {f.history ? `Đoán theo mức chi ${f.history} tháng trước và các khoản định kỳ.` : "Chưa có tháng trước nên đoán theo tốc độ chi tháng này (không tính món lớn nhất), sẽ chuẩn dần."}
         {f.missingBalance.length > 0 && <> Chưa dự báo số dư: sao kê {f.missingBalance.map((s) => SOURCE_NAME[s]).join(", ")} không có cột số dư.</>}
       </p>
     </section>

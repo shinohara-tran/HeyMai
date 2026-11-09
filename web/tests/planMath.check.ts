@@ -524,3 +524,12 @@ import { forecastMonth } from "../src/forecast";
   const paid = forecastMonth([...txP, tm("2026-11-06T12:00:00", 2_600_000, "nha_o")], [], taxP, new Date(2026, 10, 7, 20), planP);
   assert(paid.fixedLeft === 0 && paid.variableLeft === f.variableLeft, "dự báo theo kế hoạch: trả tiền nhà rồi thì hết cố định, không tính thành chi linh hoạt");
 }
+{
+  // chưa có tháng trước: món lớn một lần (tủ lạnh 1tr) không bị nhân lên cả tháng
+  const taxQ = [{ code: "an_uong", group: "chi_tieu" }, { code: "mua_sam", group: "chi_tieu" }] as any;
+  const tq = (d: string, amount: number, category = "an_uong") => ({ id: d + amount, source: "MANUAL", time: `2026-11-0${d}T12:00:00`, amount, direction: "debit", category, recurring_id: null }) as any;
+  const f = forecastMonth([tq("1", 50_000), tq("3", 70_000), tq("5", 1_000_000, "mua_sam"), tq("6", 40_000)], [], taxQ, new Date(2026, 10, 7, 20));
+  assert(f.history === 0 && f.dailyRate === Math.round(160_000 / 7), "dự báo chưa có tháng trước: bỏ món lớn nhất khi tính tốc độ " + f.dailyRate);
+  const g = forecastMonth([tq("1", 50_000), tq("5", 1_000_000, "mua_sam")], [], taxQ, new Date(2026, 10, 7, 20));
+  assert(g.dailyRate === Math.round(1_050_000 / 7), "dự báo: chưa đủ 3 khoản thì không bỏ khoản nào");
+}

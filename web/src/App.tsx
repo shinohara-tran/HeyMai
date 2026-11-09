@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { BottomNav, Sidebar } from "./components/Nav";
 import { TopBar } from "./components/TopBar";
 import { Tour } from "./components/Tour";
@@ -55,18 +55,30 @@ function Page() {
 const FIELD_ROUTES = ["tong-quan", "giao-dich", "ke-hoach", "bao-cao"];
 
 function Shell() {
-  const { loading, data, settings, route, resolvedTheme, openQuickAdd } = useStore();
+  const { loading, data, settings, route, resolvedTheme, openQuickAdd, toast, you } = useStore();
   // Chia sẻ vào HeyMai (manifest share_target, Android): app ngân hàng / tin nhắn mở "./?text=…".
-  // Có dữ liệu rồi mới mở Ghi nhanh; xoá chữ khỏi địa chỉ để tải lại không mở lần nữa.
+  // Có dữ liệu của người dùng rồi mới mở Ghi nhanh; xoá chữ khỏi địa chỉ để tải lại không mở lần nữa.
+  // Chưa thiết lập: giữ tin nhắn, thiết lập xong thì mở. Đang xem dữ liệu mẫu: không ghi vào mẫu, nhắc chia sẻ lại.
+  const toldShare = useRef(false);
   useEffect(() => {
-    if (!data) return;
     const q = new URLSearchParams(location.search);
     // nội dung nằm ở "text"; "title" thường chỉ là tên app gửi, ghép vào thì dễ đọc nhầm tin nhắn
     const shared = (q.get("text") || [q.get("title"), q.get("url")].filter(Boolean).join(" ")).trim();
     if (!shared) return;
-    history.replaceState(null, "", location.pathname + location.hash);
+    const clear = () => history.replaceState(null, "", location.pathname + location.hash);
+    if (settings.mode === "sample") {
+      clear();
+      toast({ text: `Đang xem dữ liệu mẫu nên mình chưa ghi tin nhắn này. ${you.charAt(0).toUpperCase() + you.slice(1)} dùng HeyMai của mình rồi chia sẻ lại nha.` });
+      return;
+    }
+    if (!settings.onboarded) {
+      if (!toldShare.current) { toldShare.current = true; toast({ text: `Mình giữ tin nhắn này, ${you} thiết lập xong là mình mở ra ghi luôn nha.` }); }
+      return;
+    }
+    if (!data) return;
+    clear();
     openQuickAdd({ shared });
-  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data, settings.mode, settings.onboarded]); // eslint-disable-line react-hooks/exhaustive-deps
   // Thanh trạng thái điện thoại cùng màu với đầu trang: khối màu ở Hôm nay / Giao dịch, nền kem ở trang khác.
   useEffect(() => {
     const top = document.querySelector(".pagetop");

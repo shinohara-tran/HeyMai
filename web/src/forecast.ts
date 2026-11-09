@@ -34,6 +34,7 @@ export interface Forecast {
     negative: string | null; // ngày đầu tiên dự kiến âm tiền
   } | null;
   missingBalance: Source[];  // ví đang dùng mà sao kê không có số dư (khi đó không dự báo số dư)
+  history: number;           // số tháng trước dùng để đoán chi linh hoạt (0 = theo tốc độ tháng này)
 }
 
 const DAY = 86_400_000;
@@ -77,9 +78,13 @@ export function forecastMonth(transactions: Transaction[], recurring: RecurringS
   const day = today.getDate();
   const daysLeft = daysInMonth(today) - day;
   const rateOf = (m: string) => tx.reduce((a, t) => a + (isVar(t) && t.time.startsWith(m) ? t.amount : 0), 0) / daysInMonth(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1));
+  // Chưa có tháng trước: theo tốc độ tháng này, bỏ khoản lớn nhất nếu đã có từ 3 khoản (món lớn một lần như tủ lạnh
+  // không lặp lại mỗi tuần; để vào thì vài ngày đầu đoán cả tháng gấp mấy lần).
+  const nowVar = tx.filter((t) => isVar(t) && t.time.startsWith(monthKey)).map((t) => t.amount);
+  const nowSum = nowVar.reduce((a, x) => a + x, 0) - (nowVar.length >= 3 ? Math.max(...nowVar) : 0);
   const variableLeft = months.length
     ? Math.round(median(months.map(rateOf)) * daysLeft)
-    : Math.round(tx.reduce((a, t) => a + (isVar(t) && t.time.startsWith(monthKey) ? t.amount : 0), 0) / day * daysLeft);
+    : Math.round(nowSum / day * daysLeft);
   const dailyRate = daysLeft ? Math.round(variableLeft / daysLeft) : 0;
 
   const inMonth = tx.filter((t) => t.time.startsWith(monthKey));
@@ -124,6 +129,6 @@ export function forecastMonth(transactions: Transaction[], recurring: RecurringS
   }
 
   return { monthKey, daysLeft, dailyRate, spent, fixedLeft, variableLeft, spendEnd, income, incomeLeft,
-    saved, net: income + incomeLeft - spendEnd - saved, events, balance, missingBalance };
+    saved, net: income + incomeLeft - spendEnd - saved, events, balance, missingBalance, history: months.length };
 }
 
