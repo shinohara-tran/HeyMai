@@ -44,4 +44,4 @@ Mỗi người một thư mục, ví dụ `data/private/minh/`, chép các file 
 
    Danh sách danh mục đã có thêm **"Nhận từ người khác"** (tiền người khác chuyển đến). Người gán nhãn mới thì xuất lại `danh-muc.csv` bằng `gan-nhan` để họ thấy mục này.
 
-Đọc được sao kê thật **MB Bank, BIDV, Techcombank, Vietcombank (.xlsx)**. MoMo hiện mới chạy trên dữ liệu mô phỏng. File PDF "in ra PDF" không có lớp chữ: xin bản Excel từ app ngân hàng.
+Đọc được sao kê thật **MB Bank, BIDV, Techcombank, Vietcombank, MoMo (.xlsx)**. File PDF "in ra PDF" không có lớp chữ: xin bản Excel từ app ngân hàng.

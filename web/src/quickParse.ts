@@ -127,7 +127,7 @@ export function smsNote(content: string): string {
     .replace(/\b([A-Z\d]*\d[A-Z\d]{3,})-(?=\p{L})/giu, "$1 ").replace(/(?<=\d)(?=[A-Z][a-z])/g, " ");
   const words = s.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
   const kept = words.filter((w) => !isCode(w));
-  s = (kept.length ? kept : words).join(" ");
+  s = (kept.length ? kept : words).join(" ").replace(/(.{6,}) \1$/i, "$1");     // VCB lương: "Luong … +Luong …" lặp đôi
   if (s === s.toUpperCase() && /[A-Z]/.test(s)) s = s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
   return s.slice(0, 80);
 }
@@ -174,7 +174,10 @@ export function parseQuick(text: string, history: ManualEntry[] = []): QuickGues
     const s = zp.index! + zp[0].indexOf(zp[1]), note = raw.slice(s, s + zp[1].length);
     return { amount: tok.value, direction: "debit", note, category: guessCategory(note, "debit", history), date: null, fromSms: true };
   }
-  // "Nhận 1.984.605đ qua chuyển khoản", "nhận tiền …": tiền vào.
+  if (/\bNHAN [\d.,]+ ?D QUA CHUYEN KHOAN\b/.test(plain)) {     // ZaloPay: "Nhận 1.984.605đ qua chuyển khoản"
+    return { amount: tok.value, direction: "credit", note: "Nhận chuyển khoản", category: null, date: null, fromSms: true };
+  }
+  // "nhận tiền …": tiền vào.
   const received = /^NHAN\b|\bNHAN TIEN\b|\bNHAN \d/.test(plain);
   const direction: Direction = raw.startsWith("+") || received || INCOME_HINTS.some(([w]) => hits(raw, w)) ? "credit" : "debit";
   const cut = (s: string) => (s.slice(0, tok.index) + " " + s.slice(tok.index + tok.length)).replace(/^\s*[+-]/, "").replace(/\s+/g, " ").trim();

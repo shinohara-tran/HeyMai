@@ -87,3 +87,11 @@ def test_khong_doi_chieu_nguon_khong_co_so_du():
     df, _ = load_statement(csv_file(TCB_HEADER, '2025-10-02 08:47:00,TCB1,A,"1,000",'))
     with pytest.raises(ValueError, match="không có cột số dư"):
         reconcile_balance(df)
+
+
+@pytest.mark.parametrize("data, hint", [(b"%PDF-1.7\n\xf6\xe4binary", "PDF"), (b"\xff\xd8\xff\xe0\xf6binary", "không phải file sao kê")])
+def test_file_pdf_hay_file_nhi_phan_bao_loi_de_hieu(data, hint):
+    import io
+    from vnfin import VnfinError
+    with pytest.raises(VnfinError, match=hint):
+        load_statement(io.BytesIO(data))

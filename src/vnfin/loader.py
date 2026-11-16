@@ -74,15 +74,20 @@ def _is_excel(file: FileLike) -> bool:
         )
     if name.endswith((".xlsx", ".xlsm")):
         return True
+    return _head(file) == _XLSX_MAGIC
+
+
+def _head(file: FileLike, n: int = 4) -> bytes:
+    """Vài byte đầu file, không làm lệch vị trí đọc."""
     if isinstance(file, (str, os.PathLike)):
         with open(file, "rb") as f:
-            return f.read(4) == _XLSX_MAGIC
+            return f.read(n)
     if hasattr(file, "seek") and hasattr(file, "read"):
         pos = file.tell()
-        head = file.read(4)
+        head = file.read(n)
         file.seek(pos)
-        return head == _XLSX_MAGIC
-    return False
+        return head if isinstance(head, bytes) else b""
+    return b""
 
 
 def _cell_text(value) -> str:
@@ -170,7 +175,14 @@ def read_raw(file: FileLike) -> pd.DataFrame:
     """
     if _is_excel(file):
         return read_excel_raw(file)
-    df = pd.read_csv(file, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+    if _head(file) == b"%PDF":
+        raise UnknownFormatError(
+            f"{_file_name(file)}: chưa đọc được file PDF. Tải sao kê dạng Excel (.xlsx) từ app / web ngân hàng nha."
+        )
+    try:
+        df = pd.read_csv(file, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+    except UnicodeDecodeError as exc:   # ảnh, file Word…: không phải CSV chữ
+        raise UnknownFormatError(f"{_file_name(file)}: không phải file sao kê CSV hay Excel.") from exc
     # utf-8-sig đã bỏ BOM khi đọc từ đĩa; vẫn bỏ thêm lần nữa cho trường hợp đọc từ chuỗi.
     df.columns = [str(c).replace("﻿", "").strip() for c in df.columns]
     for col in df.columns:

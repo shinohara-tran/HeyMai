@@ -379,15 +379,18 @@ import { parseQuick } from "../src/quickParse";
   assert(tpb.amount === 140_000 && tpb.direction === "debit" && tpb.date === "2026-11-11" && tpb.note === "An An chuyen khoan nhanh qua Zalo", "TPBank: dấu chấm ngăn nghìn, bỏ “SO GD”: " + JSON.stringify(tpb));
   const tcb = q("Tài khoản 19012345678011\nSố tiền GD: +33,000\nSố dư: 1,699,358\nMBVCB.16481495390.6284BFTVGLMHYB5L. HOANG VAN LUAN chuyen tien.CT tu 0731000924896 HOANG VAN LUAN toi 19012345678011 Nguyen Duc Minh tai TECHCOMBANK");
   assert(tcb.amount === 33_000 && tcb.direction === "credit" && tcb.note === "HOANG VAN LUAN chuyen tien", "Techcombank: không có “ND:”, nội dung sau số dư: " + JSON.stringify(tcb));
+  const vcb_twice = "Số dư TK VCB 0141000123456 +18,164,753 VND lúc 22-10-2026 17:58:24. Số dư 18,617,141 VND. Ref // SAL2026295S068005723120//BKL 261021 1054142 2815008++200485781+ +Luong cac khoan phu cap+Luong cac khoan phu cap";
   const vcb = q("Số dư TK VCB 0141000123456 +18,164,753 VND lúc 22-10-2026 17:58:24. Số dư 18,617,141 VND. Ref // SAL2026295S068005723120//BKL 261021 1054142 2815008++200485781+ +Luong cac khoan phu cap");
-  assert(vcb.amount === 18_164_753 && vcb.category === "luong" && !/\d/.test(vcb.note), "VCB lương: bỏ mã // và ++: " + JSON.stringify(vcb.note));
+  assert(vcb.amount === 18_164_753 && vcb.category === "luong" && vcb.note === "BKL Luong cac khoan phu cap", "VCB lương: bỏ mã // và ++: " + JSON.stringify(vcb.note));
+  assert(q(vcb_twice).note === "BKL Luong cac khoan phu cap", "VCB lương: nội dung lặp đôi chỉ giữ một lần");
   const vtb = q("Thời gian: 31/05/2026 11:33\nTài khoản: 103874026589\nGiao dịch: -5,000 VND\nSố dư hiện tại: 1,057 VND\nNội dung: TRAN THI BINH chuyen tien; tai iPay");
   assert(vtb.amount === 5_000 && vtb.direction === "debit", "VietinBank: “Số dư hiện tại” không phải số tiền: " + JSON.stringify(vtb));
   assert(parseQuick("Thời gian: 21/06/2026 02:21\nTài khoản: 103874026589\nGiao dịch: +1 VND\nSố dư hiện tại: 1,058 VND\nNội dung: Tra lai TK") === null, "VietinBank lãi 1đ: không lấy số dư làm số tiền");
   const zp = q("Thanh toán cho Google Play\nBạn đã thanh toán thành công dịch vụ Google Play - ST META VN với số tiền 79.000đ");
   assert(zp.amount === 79_000 && zp.direction === "debit" && zp.note === "Google Play - ST META VN", "ZaloPay thanh toán: " + JSON.stringify(zp));
   const zr = q("Nhận tiền qua mã QR\nNhận 1.984.605đ qua chuyển khoản");
-  assert(zr.amount === 1_984_605 && zr.direction === "credit", "ZaloPay “Nhận …đ”: tiền vào: " + JSON.stringify(zr));
+  assert(zr.amount === 1_984_605 && zr.direction === "credit" && zr.note === "Nhận chuyển khoản", "ZaloPay “Nhận …đ”: tiền vào: " + JSON.stringify(zr));
+  assert(parseQuick("nhận tiền nhà 3tr")?.direction === "credit", "gõ “nhận tiền …”: tiền vào");
 }
 
 // ---- bản mẫu vàng: TypeScript khớp Python trên 12 tháng dữ liệu mẫu (python scripts/export_sample.py) ----
