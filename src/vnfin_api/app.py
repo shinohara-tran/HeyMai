@@ -47,7 +47,7 @@ MAX_FILES = 12
 MAX_BYTES = 5 * 1024 * 1024          # mỗi file
 MAX_RULES = 500
 MAX_CUSTOM_CATEGORIES = 30
-SOURCE_DISPLAY = {p.source: p.display_name for p in PARSERS}
+SOURCE_DISPLAY = {p.source: p.display_name for p in reversed(PARSERS)}   # nhiều parser một nguồn: lấy tên của parser đầu (tên ngân hàng gọn)
 
 app = FastAPI(title="vnfin", version="0.2.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
 

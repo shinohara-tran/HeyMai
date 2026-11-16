@@ -8,9 +8,11 @@ from .momo_app import MomoAppParser
 from .techcombank import TechcombankParser
 from .techcombank_sophu import TechcombankSoPhuParser
 from .vietcombank import VietcombankParser
+from .vietcombank_app import VietcombankAppParser
 
 PARSERS: tuple[type[StatementParser], ...] = (VietcombankParser, TechcombankParser, MomoParser, MBBankParser,
-                                              BIDVParser, TechcombankSoPhuParser, MomoAppParser)
+                                              BIDVParser, TechcombankSoPhuParser, MomoAppParser,
+                                              VietcombankAppParser)
 
 __all__ = [
     "PARSERS",
@@ -23,4 +25,5 @@ __all__ = [
     "MBBankParser",
     "BIDVParser",
     "TechcombankSoPhuParser",
+    "VietcombankAppParser",
 ]

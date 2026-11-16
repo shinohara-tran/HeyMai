@@ -69,7 +69,7 @@ export const WALLETS: { code: string; name: string; supported: "real" | "sample"
   { code: "MB", name: "MB Bank", supported: "real" },
   { code: "BIDV", name: "BIDV", supported: "real" },
   { code: "TCB", name: "Techcombank", supported: "real" },
-  { code: "VCB", name: "Vietcombank", supported: "sample" },
+  { code: "VCB", name: "Vietcombank", supported: "real" },
   { code: "MOMO", name: "MoMo", supported: "sample" },
   { code: "OTHER", name: "Ngân hàng / ví khác", supported: "no" },
 ];

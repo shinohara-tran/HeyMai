@@ -8,7 +8,7 @@
 
 Đọc sao kê của nhiều ngân hàng, ví điện tử về một bảng giao dịch chung, loại tiền tự chuyển giữa các ví, phân loại chi tiêu, tự tìm các khoản định kỳ (tiền nhà, trả góp, Netflix…) và báo khi dịch vụ đổi giá; rồi giúp người dùng lập kế hoạch tháng và mỗi ngày biết mình **còn tiêu được bao nhiêu**.
 
-> Công cụ cá nhân, đang làm. Đọc được sao kê thật MB Bank, BIDV, Techcombank; Vietcombank, MoMo hiện chạy trên dữ liệu mô phỏng.
+> Công cụ cá nhân, đang làm. Đọc được sao kê thật MB Bank, BIDV, Techcombank, Vietcombank; MoMo hiện chạy trên dữ liệu mô phỏng.
 >
 > **Số liệu nào là thật, số liệu nào là mô phỏng:** mọi con số trong bảng "Trạng thái" đo trên **dữ liệu mô phỏng** tự sinh (có đáp án để chấm), trừ dòng "Đọc sao kê thật" đo trên **một** sao kê MB Bank thật của chủ dự án. Sao kê thật không bao giờ nằm trong repo, ảnh chụp hay bản demo. Chưa có người dùng thật, nên không có số liệu người dùng nào ở đây.
 
@@ -101,7 +101,7 @@ KATINAT,an_uong
 CHU NHA,nha_o
 ```
 
-Định dạng thật đang đọc được: **MB Bank**, **BIDV**, **Techcombank** (file .xlsx tải từ app / web ngân hàng). Vietcombank, MoMo hiện chỉ đọc định dạng CSV mô phỏng; mỗi ngân hàng thật cần một file mẫu để viết parser riêng.
+Định dạng thật đang đọc được: **MB Bank**, **BIDV**, **Techcombank**, **Vietcombank** (file .xlsx tải từ app / web ngân hàng). MoMo hiện chỉ đọc định dạng CSV mô phỏng; mỗi ngân hàng thật cần một file mẫu để viết parser riêng.
 
 Với sao kê có cột người nhận (MB), dạy theo người nhận bằng `@-TEN` (tiền ra) hoặc `@+TEN` (tiền vào):
 
