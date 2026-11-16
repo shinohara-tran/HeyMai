@@ -361,6 +361,35 @@ import { parseQuick } from "../src/quickParse";
   assert(g.note === "Nguyen Minh An Nop Tien", "MB: bỏ mã ở đầu, chữ in hoa hết thì viết lại cho dễ đọc: " + JSON.stringify(g.note));
 }
 
+// ---- thông báo thật các ngân hàng / ví khác (chép từ ảnh chụp 11/2026, đã thay tên, số tiền, số tài khoản, mã) ----
+{
+  const q = (s: string) => parseQuick(s)!;
+  const bidv = q("Thông báo BIDV\nThời gian giao dịch: 19:09 09/11/2026\nTài khoản thanh toán: 1234567890\nSố tiền GD: +350,000 VND\nSố dư cuối: 551,806 VND\nNội dung giao dịch: 1234567890 _0909123456 LE THI MAI Chuyen tien\nMã giao dịch: 0391ABCd-8DUMBdV9x");
+  assert(bidv.amount === 350_000 && bidv.direction === "credit" && bidv.date === "2026-11-09" && bidv.note === "LE THI MAI Chuyen tien", "BIDV: bỏ “giao dịch:”, mã ở đầu và dòng “Mã giao dịch”: " + JSON.stringify(bidv));
+  const bidv2 = q("Thông báo BIDV\nThời gian giao dịch: 18:25 09/11/2026\nSố tiền GD: -720,000 VND\nSố dư cuối: 201,806 VND\nNội dung giao dịch: REM Tfr Ac:12345678 PHO GA HA NOI\nMã giao dịch: 0391IIVY-8DUJJu");
+  assert(bidv2.note === "Pho Ga Ha Noi" && bidv2.direction === "debit", "BIDV: bỏ “REM Tfr Ac:…”: " + JSON.stringify(bidv2.note));
+  const den = q("TK 77xxx007|GD: -85,000VND 10/10/26 19:47 |SD: 13,945,000VND|DEN: BUN BO HUE O MAI - M9991234567890|ND: MBCT NGUYEN VAN AN chuyen tien D257AB37/746987");
+  assert(den.note === "Bun Bo Hue O Mai" && den.category === "an_uong", "MB: có “DEN:” thì ghi chú là tên cửa hàng: " + JSON.stringify(den));
+  const card = q("MB [MASTERCARD]:SD THE [530416....4177]\nNgày GD: [2026-10-31 19:58:05]\nSố tiền GD: -44,000 VND\nTKTT: 0812345678\nNội dung GD: Giao dịch chi tiêu tại STEAMGAMES.COM 4259522");
+  assert(card.amount === 44_000 && card.date === "2026-10-31" && card.note === "Steamgames.com" && card.category === null, "thẻ MB: ngày yyyy-mm-dd, .COM không phải cơm: " + JSON.stringify(card));
+  assert(parseQuick("MB MASTERCARD:SD THE [530416....4177]|Ngày GD: [2026-11-08 14:51:09]|Số tiền GD: -2.98 SGD|TKTT: 0812345678|Nội dung GD: Giao dịch chi tiêu tại Google") === null, "thẻ MB tiêu ngoại tệ: không đoán số đồng");
+  const zin = q("TK 08xxx514|GD: +404,404VND 31/10/26 17:52 |SD: 8,568,334VND|ND: O5CH7KV7FVAU-Nguyen dung Zalopay chuyen tien");
+  assert(zin.note === "Nguyen dung Zalopay chuyen tien", "MB: mã dính gạch nối ở đầu: " + JSON.stringify(zin.note));
+  const tpb = q("(TPBank): 11/11/26;08:15\nTK: xxxx0123456\nPS:-140.000VND\nSD: 10.860.881VND\nSD KHA DUNG: 10.860.881VND\nND: An An chuyen khoan nhanh qua Zalo\nSO GD: 408V009263150180");
+  assert(tpb.amount === 140_000 && tpb.direction === "debit" && tpb.date === "2026-11-11" && tpb.note === "An An chuyen khoan nhanh qua Zalo", "TPBank: dấu chấm ngăn nghìn, bỏ “SO GD”: " + JSON.stringify(tpb));
+  const tcb = q("Tài khoản 19012345678011\nSố tiền GD: +33,000\nSố dư: 1,699,358\nMBVCB.16481495390.6284BFTVGLMHYB5L. HOANG VAN LUAN chuyen tien.CT tu 0731000924896 HOANG VAN LUAN toi 19012345678011 Nguyen Duc Minh tai TECHCOMBANK");
+  assert(tcb.amount === 33_000 && tcb.direction === "credit" && tcb.note === "HOANG VAN LUAN chuyen tien", "Techcombank: không có “ND:”, nội dung sau số dư: " + JSON.stringify(tcb));
+  const vcb = q("Số dư TK VCB 0141000123456 +18,164,753 VND lúc 22-10-2026 17:58:24. Số dư 18,617,141 VND. Ref // SAL2026295S068005723120//BKL 261021 1054142 2815008++200485781+ +Luong cac khoan phu cap");
+  assert(vcb.amount === 18_164_753 && vcb.category === "luong" && !/\d/.test(vcb.note), "VCB lương: bỏ mã // và ++: " + JSON.stringify(vcb.note));
+  const vtb = q("Thời gian: 31/05/2026 11:33\nTài khoản: 103874026589\nGiao dịch: -5,000 VND\nSố dư hiện tại: 1,057 VND\nNội dung: TRAN THI BINH chuyen tien; tai iPay");
+  assert(vtb.amount === 5_000 && vtb.direction === "debit", "VietinBank: “Số dư hiện tại” không phải số tiền: " + JSON.stringify(vtb));
+  assert(parseQuick("Thời gian: 21/06/2026 02:21\nTài khoản: 103874026589\nGiao dịch: +1 VND\nSố dư hiện tại: 1,058 VND\nNội dung: Tra lai TK") === null, "VietinBank lãi 1đ: không lấy số dư làm số tiền");
+  const zp = q("Thanh toán cho Google Play\nBạn đã thanh toán thành công dịch vụ Google Play - ST META VN với số tiền 79.000đ");
+  assert(zp.amount === 79_000 && zp.direction === "debit" && zp.note === "Google Play - ST META VN", "ZaloPay thanh toán: " + JSON.stringify(zp));
+  const zr = q("Nhận tiền qua mã QR\nNhận 1.984.605đ qua chuyển khoản");
+  assert(zr.amount === 1_984_605 && zr.direction === "credit", "ZaloPay “Nhận …đ”: tiền vào: " + JSON.stringify(zr));
+}
+
 // ---- bản mẫu vàng: TypeScript khớp Python trên 12 tháng dữ liệu mẫu (python scripts/export_sample.py) ----
 import sample from "./fixtures/sample-analysis.json";
 {

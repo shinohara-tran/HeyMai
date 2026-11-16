@@ -36,8 +36,8 @@ const INCOME_HINTS: [string[], string][] = [
   [["thưởng", "bán đồ", "làm thêm", "freelance", "hoa hồng", "tiền lãi", "gia sư", "dạy kèm"], "thu_nhap_phu"],
   [["hoàn tiền", "refund", "cashback"], "hoan_tien"],
 ];
-/** Bỏ dấu là trùng chữ thường gặp khác: trứng/Trung, cháo/chào, mì/Mi, lẩu/lâu. Chỉ khớp khi người dùng gõ có dấu. */
-const AMBIGUOUS = new Set(["trung", "chao", "mi", "lau"]);
+/** Bỏ dấu là trùng chữ thường gặp khác: trứng/Trung, cháo/chào, mì/Mi, lẩu/lâu, cơm/.COM. Chỉ khớp khi người dùng gõ có dấu. */
+const AMBIGUOUS = new Set(["trung", "chao", "mi", "lau", "com"]);     // com: cơm / STEAMGAMES.COM
 
 const lower = (s: string) => s.normalize("NFC").toLowerCase();
 const bare = (s: string) => normalize(s).toLowerCase();
@@ -95,7 +95,7 @@ export function smsAmount(plain: string): { amount: number; direction: Direction
   const s = plain
     .replace(/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/g, " ")
     .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, " ")
-    .replace(/\b(?:SD|SO DU|S\.DU|SDC|BALANCE)\b\s*:?\s*[+-]?\s?[\d.,]+\s*(?:VND|D)?/g, " ");
+    .replace(/\b(?:SD|SO DU|S\.DU|SDC|BALANCE)(?: (?:CUOI|HIEN TAI|KHA DUNG))?\b\s*:?\s*[+-]?\s?[\d.,]+\s*(?:VND|D)?/g, " ");
   const re = /(?<![\w.,])([+-])?\s?(\d{1,3}(?:[.,]\d{3})+|\d+)\s?(VND|D)?(?![\w.,])/g;
   const signed: { amount: number; direction: Direction }[] = [];
   const plainNums: number[] = [];
@@ -113,18 +113,21 @@ export function smsAmount(plain: string): { amount: number; direction: Direction
   return null;
 }
 
-/** Mã tham chiếu, số tài khoản: "F2YGDDGM/011267", "8591333778", "B23DCTC044". */
-const CODE = /^(?:[\d.,/:-]{4,}|(?=\S{5,})[A-Z\d/]*\d[A-Z\d/]*)$/i;
-const isCode = (w: string) => CODE.test(w) && !/^\d{1,2}\/\d{2,4}$/.test(w);     // "10/2026" là tháng, giữ lại
+/** Mã tham chiếu, số tài khoản: "F2YGDDGM/011267", "8591333778", "B23DCTC044", "_0909123456" (BIDV). */
+const CODE = /^(?:[\d.,/:_-]{4,}|(?=\S{5,})[A-Z\d/_]*\d[A-Z\d/_]*)$/i;
+const isCode = (w: string) => CODE.test(w.replace(/[.,;]$/, "")) && !/^\d{1,2}\/\d{2,4}$/.test(w);     // "10/2026" là tháng, giữ lại
 
-/** Nội dung tin nhắn → ghi chú gọn: bỏ tiền tố tham chiếu ("MBVCB.123.456.", "MBBIZ123.IBPS."), bỏ đuôi
- *  liên ngân hàng (".CT tu <tk> … toi <tk> … - Ma GD …") và các mã ở đầu / cuối. */
+/** Nội dung tin nhắn → ghi chú gọn: bỏ tiền tố tham chiếu ("MBVCB.123.456.", "MBBIZ123.IBPS.", "REM Tfr Ac:…",
+ *  "Giao dịch chi tiêu tại"), bỏ đuôi liên ngân hàng (".CT tu <tk> … toi <tk> … - Ma GD …") và mọi mã. */
 export function smsNote(content: string): string {
-  let s = content.replace(/^\S*\d\S*\.(?=\S)/, "").replace(/^MBCT\s+/i, "").replace(/\.?\s*CT tu\b.*$/i, "").replace(/\s*-?\s*Ma GD\b.*$/i, "");
+  let s = content.replace(/^\S*\d\S*\.(?=\S)/, "").replace(/^MBCT\s+/i, "").replace(/^REM Tfr Ac:\S+\s*/i, "")
+    .replace(/^Giao d[iị]ch chi ti[eê]u t[aạ]i\s+/i, "")
+    .replace(/\.?\s*CT tu\b.*$/i, "").replace(/\s*-?\s*Ma GD\b.*$/i, "").replace(/\+|\/\//g, " ")
+    // Tách mã dính chữ: "O5CH7KV7FVAU-Nguyen dung", "O5PM7L1K08T5Thanh toan"
+    .replace(/\b([A-Z\d]*\d[A-Z\d]{3,})-(?=\p{L})/giu, "$1 ").replace(/(?<=\d)(?=[A-Z][a-z])/g, " ");
   const words = s.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
-  while (words.length > 1 && isCode(words[words.length - 1])) words.pop();
-  while (words.length > 1 && isCode(words[0])) words.shift();
-  s = words.join(" ");
+  const kept = words.filter((w) => !isCode(w));
+  s = (kept.length ? kept : words).join(" ");
   if (s === s.toUpperCase() && /[A-Z]/.test(s)) s = s.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
   return s.slice(0, 80);
 }
@@ -133,10 +136,21 @@ function parseSms(raw: string, plain: string, history: ManualEntry[]): QuickGues
   const got = smsAmount(plain);
   if (!got) return null;
   const d = plain.match(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{2}|\d{4})\b/);
-  const date = d ? `${d[3].length === 2 ? `20${d[3]}` : d[3]}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}` : null;
-  const m = plain.match(/(?:\bND\b|NOI DUNG|\bREF\b)\s*:?\s*(.+)$/);
+  const iso = plain.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);     // thẻ MB: "Ngày GD: [2026-10-31 19:58:05]"
+  const date = d ? `${d[3].length === 2 ? `20${d[3]}` : d[3]}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`
+    : iso ? `${iso[1]}-${iso[2]}-${iso[3]}` : null;
   // raw và plain dài bằng nhau (xem parseQuick): lấy nội dung từ raw để giữ chữ hoa / thường như tin nhắn gốc.
-  const content = !m ? "" : raw.length === plain.length ? raw.slice(plain.length - m[1].length) : m[1];
+  const src = raw.length === plain.length ? raw : plain;
+  // Techcombank không ghi "ND:": nội dung nằm ngay sau số dư.
+  const m = plain.match(/(?:\bND\b|NOI DUNG(?: GIAO DICH| GD)?|\bREF\b)\s*:?\s*(.+)$/) ?? plain.match(/\bSO DU\b\s*:?\s*[\d.,]+\s*(?:VND)?\.?\s+(.+)$/);
+  let content = "";
+  if (m) {
+    const start = m.index! + m[0].length - m[1].length, tail = m[1].search(/\s(?:MA GIAO DICH|SO GD)\b/);
+    content = src.slice(start, tail < 0 ? undefined : start + tail);
+  }
+  // MB trả tiền cho cửa hàng: "|DEN: BUN BO HUE O MAI - M999…|ND: MBCT …" thì tên cửa hàng rõ hơn nội dung.
+  const den = plain.match(/\|\s*DEN\s*:\s*([^|]+?)(?:\s*-\s*M?\d{6,})?\s*\|/);
+  if (den) { const s = den.index! + den[0].indexOf(den[1]); content = src.slice(s, s + den[1].length); }
   if (/BANK2WALLET|WALLET2BANK|CASHIN|\bNAP (?:TIEN )?VI\b/.test(plain)) {
     return { ...got, note: "Nạp tiền vào ví điện tử", category: null, date, fromSms: true, transfer: true };
   }
@@ -154,7 +168,15 @@ export function parseQuick(text: string, history: ManualEntry[] = []): QuickGues
 
   const tok = moneyToken(raw);
   if (!tok) return null;
-  const direction: Direction = raw.startsWith("+") || INCOME_HINTS.some(([w]) => hits(raw, w)) ? "credit" : "debit";
+  // Thông báo ZaloPay: "Bạn đã thanh toán thành công dịch vụ Google Play - ST META VN với số tiền 79.000đ"
+  const zp = plain.match(/THANH TOAN THANH CONG (?:DICH VU )?(.+?) VOI SO TIEN\b/);
+  if (zp && raw.length === plain.length) {
+    const s = zp.index! + zp[0].indexOf(zp[1]), note = raw.slice(s, s + zp[1].length);
+    return { amount: tok.value, direction: "debit", note, category: guessCategory(note, "debit", history), date: null, fromSms: true };
+  }
+  // "Nhận 1.984.605đ qua chuyển khoản", "nhận tiền …": tiền vào.
+  const received = /^NHAN\b|\bNHAN TIEN\b|\bNHAN \d/.test(plain);
+  const direction: Direction = raw.startsWith("+") || received || INCOME_HINTS.some(([w]) => hits(raw, w)) ? "credit" : "debit";
   const cut = (s: string) => (s.slice(0, tok.index) + " " + s.slice(tok.index + tok.length)).replace(/^\s*[+-]/, "").replace(/\s+/g, " ").trim();
   const note = plain.length === raw.length ? cut(raw) : cut(plain).toLowerCase();
   return { amount: tok.value, direction, note, category: guessCategory(note, direction, history), date: null, fromSms: false };
