@@ -1,4 +1,4 @@
-import { daysInMonth, isoDay, monthKeyOf, roundTo } from "./format";
+import { isoDay, monthKeyOf, roundTo } from "./format";
 import type { Category, FixedItem, MonthSummary, Plan, RecurringSeries, Transaction } from "./types";
 
 const UNKNOWN_OUT = "chua_ro_chi";
@@ -45,8 +45,36 @@ export interface CategoryStatus { code: string; budget: number; spent: number; l
 export interface TodayPocket { code: string; share: number; spentToday: number; left: number }
 export const OTHER_POCKET = "khac";
 
+/* ------------------------------------------------------------------ kỳ tính tiền: tháng hoặc kỳ lương */
+
+export interface PlanPeriod { key: string; start: string; end: string; days: number; daysLeft: number }
+const atNoon = (y: number, m: number, d: number) => new Date(y, m, d, 12);
+
+/** Kỳ tính tiền chứa ``today``. Mặc định là tháng dương lịch. Bật "tính theo kỳ lương" thì kỳ chạy từ ngày nhận lương
+ *  tới hôm trước ngày nhận lương tháng sau (lương ngày 31 mà tháng chỉ có 30 ngày thì lấy ngày cuối tháng).
+ *  ``key`` là tháng của ngày đầu kỳ: "thu nhập thêm" của kỳ lưu theo khoá này. */
+export function planPeriod(plan: Pick<Plan, "payday" | "byPayday">, today: Date): PlanPeriod {
+  const p = plan.byPayday && plan.payday && plan.payday > 1 ? plan.payday : 1;
+  const startIn = (y: number, m: number) => atNoon(y, m, Math.min(p, new Date(y, m + 1, 0).getDate()));
+  let start = startIn(today.getFullYear(), today.getMonth());
+  if (today.getDate() < start.getDate()) start = startIn(today.getFullYear(), today.getMonth() - 1);
+  const next = startIn(start.getFullYear(), start.getMonth() + 1);
+  const end = atNoon(next.getFullYear(), next.getMonth(), next.getDate() - 1);
+  const dayNo = (d: Date) => Math.round(atNoon(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86_400_000);
+  return { key: monthKeyOf(start), start: isoDay(start), end: isoDay(end), days: dayNo(end) - dayNo(start) + 1, daysLeft: dayNo(end) - dayNo(today) + 1 };
+}
+
+/** "Tháng 11/2026" hoặc "Kỳ 10/11 – 9/12" khi tính theo kỳ lương. */
+export const periodLabel = (st: Pick<PlanStatus, "monthKey" | "start" | "end">) => {
+  if (st.start.endsWith("-01")) { const [y, m] = st.monthKey.split("-"); return `Tháng ${Number(m)}/${y}`; }
+  const dm = (iso: string) => `${Number(iso.slice(8))}/${Number(iso.slice(5, 7))}`;
+  return `Kỳ ${dm(st.start)} – ${dm(st.end)}`;
+};
+
 export interface PlanStatus {
-  monthKey: string;
+  monthKey: string;         // khoá của kỳ (tháng của ngày đầu kỳ)
+  start: string;            // ngày đầu kỳ "2026-11-10"
+  end: string;              // ngày cuối kỳ
   income: number;           // gồm cả thu nhập thêm của tháng này
   fixedTotal: number;
   flexBudget: number;       // tiền chi linh hoạt cả tháng = thu nhập − cố định − để dành
@@ -73,15 +101,17 @@ const EXTRA_IN = new Set(["thu_nhap_phu", "nhan_tu_nguoi_khac"]);
 
 /** Phần tiền vào của tháng kế hoạch (tới hôm nay) trong các khoản vừa dạy vào ``code``; 0 thì không cần hỏi.
     shortcut: chỉ hỏi lúc dạy; lần sau cùng người gửi tự xếp đúng mục nên không hỏi lại, khi đó dùng "Có thêm thu nhập". */
-export function incomeToAsk(items: Transaction[], code: string, st: Pick<PlanStatus, "monthKey"> | null, todayKey: string): number {
+export function incomeToAsk(items: Transaction[], code: string, st: Pick<PlanStatus, "start"> | null, todayKey: string): number {
   if (!st || !EXTRA_IN.has(code)) return 0;
-  return items.reduce((s, t) => s + (t.direction === "credit" && t.time.startsWith(st.monthKey) && t.time.slice(0, 10) <= todayKey ? t.amount : 0), 0);
+  return items.reduce((s, t) => s + (t.direction === "credit" && t.time.slice(0, 10) >= st.start && t.time.slice(0, 10) <= todayKey ? t.amount : 0), 0);
 }
 
 /** Tình hình kế hoạch tháng hiện tại, tính từ giao dịch thật (sao kê + ghi tay). */
 export function planStatus(plan: Plan, transactions: Transaction[], tax: Category[], today: Date): PlanStatus {
-  const monthKey = monthKeyOf(today);
+  const period = planPeriod(plan, today);
+  const monthKey = period.key;
   const todayKey = isoDay(today);
+  const inPeriod = (t: Transaction) => t.time.slice(0, 10) >= period.start && t.time.slice(0, 10) <= todayKey;
   const group = new Map(tax.map((c) => [c.code, c.group]));
   const fixedCats = wideFixedCategories(plan);
   const fixedSeries = fixedSeriesIds(plan);
@@ -90,7 +120,7 @@ export function planStatus(plan: Plan, transactions: Transaction[], tax: Categor
   let manualIn = 0, manualInToday = 0;
   for (const t of transactions) {
     if (t.source !== "MANUAL" || t.direction !== "credit" || t.category === "luong" || group.get(t.category) !== "tien_vao") continue;
-    if (!t.time.startsWith(monthKey) || t.time.slice(0, 10) > todayKey) continue;
+    if (!inPeriod(t)) continue;
     manualIn += t.amount;
     if (t.time.startsWith(todayKey)) manualInToday += t.amount;
   }
@@ -103,7 +133,7 @@ export function planStatus(plan: Plan, transactions: Transaction[], tax: Categor
   let spentFlex = 0, spentFixed = 0, spentUnknown = 0, spentTodayFlex = 0, todayCount = 0;
   for (const t of transactions) {
     // chỉ tính tới hết hôm nay (dữ liệu mẫu có cả những ngày "sau hôm nay")
-    if (!t.time.startsWith(monthKey) || t.time.slice(0, 10) > todayKey) continue;
+    if (!inPeriod(t)) continue;
     if (t.direction !== "debit" || group.get(t.category) !== "chi_tieu") continue;
     if (isFixedTx(t, fixedCats, fixedSeries)) { spentFixed += t.amount; continue; }
     spentFlex += t.amount;
@@ -112,7 +142,7 @@ export function planStatus(plan: Plan, transactions: Transaction[], tax: Categor
     if (t.time.startsWith(todayKey)) { spentTodayFlex += t.amount; todayCount++; byCatToday[t.category] = (byCatToday[t.category] ?? 0) + t.amount; }
   }
 
-  const daysLeft = daysInMonth(today) - today.getDate() + 1;
+  const daysLeft = period.daysLeft;
   // làm tròn xuống 1.000đ: con số gọn và hơi dè dặt một chút
   const floor1k = (n: number) => Math.max(0, Math.floor(n / 1000) * 1000);
   const allowanceToday = floor1k((flexBudget - manualInToday - (spentFlex - spentTodayFlex)) / daysLeft + manualInToday);
@@ -129,7 +159,7 @@ export function planStatus(plan: Plan, transactions: Transaction[], tax: Categor
   const pockets = splitToday(categories, byCat, byCatToday, flexBudget, spentFlex, spentTodayFlex, daysLeft, allowanceToday);
 
   return {
-    monthKey, income, fixedTotal, flexBudget,
+    monthKey, start: period.start, end: period.end, income, fixedTotal, flexBudget,
     allocated: Object.values(plan.budgets).reduce((a, b) => a + b, 0),
     spentFlex, spentFixed, spentUnknown, spentTodayFlex, daysLeft,
     leftMonth: flexBudget - spentFlex,
@@ -272,6 +302,38 @@ export const STARTER_FIXED: FixedItem[] = [
 export const emptyPlan = (): Plan => ({
   income: 0, payday: null, irregular: false, fixed: STARTER_FIXED.map((f) => ({ ...f })), savings: 0, budgets: {}, extra: {}, createdFrom: "manual",
 });
+
+/* ------------------------------------------------------------------ áp gợi ý tổng kết */
+
+/** Gợi ý ở tổng kết: túi nào lố thì nâng lên đúng mức đã tiêu (làm tròn lên 50.000đ). Tiền nâng lấy trước từ phần
+ *  chưa chia, thiếu thì bớt các túi còn dư tháng đó theo tỉ lệ phần dư (không túi nào bị bớt xuống dưới mức đã tiêu).
+ *  Không đủ chỗ thì chỉ nâng được phần có. Tổng các túi không bao giờ vượt tiền linh hoạt của kế hoạch. */
+export function applyRecap(plan: Plan, cats: { code: string; spent: number; budget: number }[]): { plan: Plan; changes: { code: string; from: number; to: number }[] } {
+  const flex = plan.income - plan.fixed.reduce((a, f) => a + f.amount, 0) - plan.savings;
+  const budgets = { ...plan.budgets };
+  const over = cats.filter((c) => c.budget > 0 && c.spent > c.budget);
+  const donors = cats.filter((c) => c.budget > 0 && c.spent < c.budget)
+    .map((c) => ({ code: c.code, slack: Math.floor((c.budget - c.spent) / 10_000) * 10_000 })).filter((d) => d.slack > 0);
+  const free = Math.max(0, flex - Object.values(budgets).reduce((a, b) => a + b, 0));
+  const slack = donors.reduce((a, d) => a + d.slack, 0);
+  const wants = over.map((c) => Math.ceil(c.spent / 50_000) * 50_000 - c.budget);
+  const need = wants.reduce((a, b) => a + b, 0);
+  const scale = need > free + slack ? (free + slack) / need : 1;
+  const raises = wants.map((w) => (scale < 1 ? Math.floor((w * scale) / 10_000) * 10_000 : w));
+  over.forEach((c, i) => { budgets[c.code] = c.budget + raises[i]; });
+  const take = Math.max(0, raises.reduce((a, b) => a + b, 0) - free);     // luôn ≤ slack nhờ ``scale``
+  if (take > 0) {
+    const cut = donors.map((d) => Math.floor((take * d.slack) / slack / 10_000) * 10_000);
+    let rest = take - cut.reduce((a, b) => a + b, 0);               // phần lẻ do làm tròn: bớt thêm ở túi dư nhiều nhất trước
+    for (const i of donors.map((_, i) => i).sort((a, b) => donors[b].slack - donors[a].slack)) {
+      const more = Math.min(rest, donors[i].slack - cut[i]); cut[i] += more; rest -= more;
+    }
+    donors.forEach((d, i) => { budgets[d.code] -= cut[i]; });
+  }
+  const changes = Object.keys(budgets).filter((k) => budgets[k] !== (plan.budgets[k] ?? 0))
+    .map((code) => ({ code, from: plan.budgets[code] ?? 0, to: budgets[code] }));
+  return { plan: { ...plan, budgets }, changes };
+}
 
 /* ------------------------------------------------------------------ cành mai tuần này */
 

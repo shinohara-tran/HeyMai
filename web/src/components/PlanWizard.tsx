@@ -138,6 +138,18 @@ export function PlanWizard({ initial, onDone, onCancel, doneLabel = "Chốt kế
               </p>
             )}
           </div>
+          {!!p.payday && p.payday > 1 && (
+            <div className="settings-row">
+              <div>
+                <div className="t" id="cycle-l">Tính tiền theo kỳ lương</div>
+                <div className="d">Mỗi kỳ chạy từ ngày {p.payday} tới hết ngày {p.payday - 1} tháng sau, nên “còn tiêu được” chia đúng cho số ngày tới lần lương tới.</div>
+              </div>
+              <label className="switch">
+                <input type="checkbox" role="switch" checked={!!p.byPayday} onChange={(e) => set({ byPayday: e.target.checked })} aria-labelledby="cycle-l" />
+                <span />
+              </label>
+            </div>
+          )}
         </>
       )}
 

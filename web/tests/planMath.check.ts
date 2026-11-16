@@ -1,4 +1,5 @@
 /* Kiểm tra nhanh phần tính kế hoạch và ô nhập tiền. Chạy: npm test */
+import { applyRecap, planPeriod, periodLabel } from "../src/planMath";
 import { defaultBudgets, incomeToAsk, planStatus, suggestPlan, emptyPlan, weekBlooms, fixedFromSeries, isFixedTx, wideFixedCategories, fixedSeriesIds } from "../src/planMath";
 import { upcomingCharges, recentChanges, nextAfter } from "../src/recurring";
 import { addDays, computeStreak, googleCalendarUrl, logDay, reminderIcs, sampleLog } from "../src/streak";
@@ -96,6 +97,36 @@ assert(st.allowanceToday === Math.floor((6_000_000 - 400_000) / 21 / 1000) * 100
 assert(st.remainingToday === st.allowanceToday - 150_000, "còn tiêu được hôm nay");
 assert(st.fromTomorrow === Math.floor((6_000_000 - 550_000) / 20 / 1000) * 1000, "từ mai: " + st.fromTomorrow);
 assert(st.todayCount === 2 && st.spentUnknown === 50_000, "đếm khoản hôm nay, gồm cả chưa rõ");
+{ // kỳ lương: tính tiền từ ngày nhận lương tới hôm trước lần lương sau
+  const p10 = { payday: 10, byPayday: true };
+  const a = planPeriod(p10, new Date(2026, 10, 9, 20)), b = planPeriod(p10, new Date(2026, 10, 10, 8));
+  assert(a.start === "2026-10-10" && a.end === "2026-11-09" && a.daysLeft === 1 && a.key === "2026-10", "kỳ lương: ngày 9/11 là ngày cuối kỳ 10/10–9/11 " + JSON.stringify(a));
+  assert(b.start === "2026-11-10" && b.end === "2026-12-09" && b.daysLeft === 30 && b.days === 30, "kỳ lương: ngày lương mở kỳ mới " + JSON.stringify(b));
+  const feb = planPeriod({ payday: 31, byPayday: true }, new Date(2027, 1, 28, 12));
+  assert(feb.start === "2027-02-28" && feb.end === "2027-03-30", "kỳ lương ngày 31: tháng 2 lấy ngày cuối tháng " + JSON.stringify(feb));
+  const off = planPeriod({ payday: 10, byPayday: false }, new Date(2026, 10, 9, 12));
+  assert(off.start === "2026-11-01" && off.end === "2026-11-30" && off.daysLeft === 22, "chưa bật kỳ lương: vẫn là tháng dương lịch");
+  // cùng giao dịch, tính theo kỳ 10/10–9/11: chi ngày 5/11 và 20/10 đều thuộc kỳ, chi 5/10 thuộc kỳ trước
+  const day = new Date(2026, 10, 5, 20);
+  const pp = { ...plan, payday: 10, byPayday: true };
+  const s = planStatus(pp, [tx("2026-10-05", 700_000, "an_uong"), tx("2026-10-20", 400_000, "an_uong"), tx("2026-11-05T09:00:00", 100_000, "an_uong")], tax, day);
+  assert(s.start === "2026-10-10" && s.daysLeft === 5 && s.spentFlex === 500_000, "kỳ lương: chỉ tính chi trong kỳ, còn 5 ngày tới 9/11 " + JSON.stringify([s.start, s.daysLeft, s.spentFlex]));
+  assert(s.allowanceToday === Math.floor((6_000_000 - 400_000) / 5 / 1000) * 1000, "kỳ lương: mức hôm nay chia cho số ngày tới kỳ lương sau");
+  assert(periodLabel(s) === "Kỳ 10/10 – 9/11" && periodLabel(st) === "Tháng 10/2026", "nhãn kỳ: " + periodLabel(s));
+  assert(incomeToAsk([{ ...tx("2026-10-25", 300_000, "thu_nhap_phu", "credit") }], "thu_nhap_phu", s, "2026-11-05") === 300_000, "hỏi cộng tiền vào: tính theo kỳ, không theo tháng");
+}
+{ // áp gợi ý tổng kết: túi lố nâng lên mức đã tiêu (làm tròn 50k), lấy từ phần chưa chia rồi túi còn dư; không vượt tiền linh hoạt
+  const pl = { ...plan, budgets: { an_uong: 3_000_000, di_chuyen: 1_000_000, giai_tri: 1_000_000 } };   // linh hoạt 6tr, chưa chia 1tr
+  const cats = [{ code: "an_uong", spent: 4_620_000, budget: 3_000_000 }, { code: "di_chuyen", spent: 400_000, budget: 1_000_000 }, { code: "giai_tri", spent: 800_000, budget: 1_000_000 }];
+  const r = applyRecap(pl, cats);
+  const sum = Object.values(r.plan.budgets).reduce((x, y) => x + y, 0);
+  assert(r.plan.budgets.an_uong === 4_650_000 && sum === 6_000_000, "áp gợi ý: ăn uống lên 4,65tr, tổng vừa đúng 6tr " + JSON.stringify(r.plan.budgets));
+  assert(r.plan.budgets.di_chuyen === 510_000 && r.plan.budgets.giai_tri === 840_000, "áp gợi ý: cần thêm 650k, bớt theo tỉ lệ phần dư 600k : 200k " + JSON.stringify(r.plan.budgets));
+  assert(r.plan.budgets.di_chuyen >= 400_000 && r.plan.budgets.giai_tri >= 800_000, "áp gợi ý: không bớt xuống dưới mức đã tiêu");
+  const tight = applyRecap(pl, [{ code: "an_uong", spent: 9_000_000, budget: 3_000_000 }, { code: "di_chuyen", spent: 1_000_000, budget: 1_000_000 }, { code: "giai_tri", spent: 900_000, budget: 1_000_000 }]);
+  assert(tight.plan.budgets.an_uong === 4_100_000 && Object.values(tight.plan.budgets).reduce((x, y) => x + y, 0) === 6_000_000, "áp gợi ý: không đủ chỗ thì nâng được tới đâu hay tới đó " + JSON.stringify(tight.plan.budgets));
+  assert(applyRecap(pl, cats.slice(1)).changes.length === 0, "áp gợi ý: không túi nào lố thì không đổi");
+}
 { // Tiền vào ghi tay: cộng vào tiền tiêu được; hôm nay vào thì dùng được ngay hôm nay; lương ghi tay không cộng lần nữa
   const tax2 = [...tax, { code: "thu_nhap_phu", name: "Thu nhập phụ", group: "tien_vao", essential: null }] as any;
   const m = (time: string, amount: number, category: string, direction = "credit") => ({ ...tx(time, amount, category, direction), source: "MANUAL" });
@@ -489,7 +520,7 @@ import { collectUsage } from "../src/usage";
 {
   const ti = (time: string, amount: number, direction = "credit") => ({ time, amount, direction, source: "MB" }) as any;
   const items = [ti("2026-10-03T08:00:00", 2_000_000), ti("2026-10-25T08:00:00", 500_000), ti("2026-09-20T08:00:00", 1_000_000), ti("2026-10-04T08:00:00", 90_000, "debit")];
-  const st = { monthKey: "2026-10" };
+  const st = { start: "2026-10-01" };
   assert(incomeToAsk(items, "nhan_tu_nguoi_khac", st, "2026-10-20") === 2_000_000, "tiền vào: chỉ tính tháng này, tới hôm nay, bỏ tiền ra");
   assert(incomeToAsk(items, "luong", st, "2026-10-20") === 0 && incomeToAsk(items, "tu_chuyen", st, "2026-10-20") === 0, "tiền vào: lương, tự chuyển không hỏi");
   assert(incomeToAsk(items, "thu_nhap_phu", null, "2026-10-20") === 0, "tiền vào: chưa có kế hoạch thì không hỏi");

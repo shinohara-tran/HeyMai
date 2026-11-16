@@ -8,19 +8,22 @@ import { ChangeChip } from "../components/Recurring";
 import { catName } from "../components/Tx";
 import { PageTop, TopBar } from "../components/TopBar";
 import { BigMoney, MaiSays, SampleBanner, Sheet } from "../components/ui";
-import { dateShort, monthLabel, pct, vnd, vndShort } from "../format";
-import { emptyPlan, suggestPlan } from "../planMath";
+import { dateShort, pct, vnd, vndShort } from "../format";
+import { emptyPlan, periodLabel, suggestPlan } from "../planMath";
 import { recentChanges } from "../recurring";
 import { useStore } from "../store";
 import type { Plan } from "../types";
 
-/** Các ngày trong tháng thành một hàng ô: đã qua, hôm nay (vàng), còn lại. Nhìn là biết tháng đi được bao nhiêu. */
-function MonthDays({ today, daysLeft }: { today: Date; daysLeft: number }) {
-  const d = today.getDate(), total = d + daysLeft - 1, m = today.getMonth() + 1;
+/** Các ngày trong kỳ (tháng, hoặc kỳ lương) thành một hàng ô: đã qua, hôm nay (vàng), còn lại. Nhìn là biết kỳ đi được bao nhiêu. */
+function MonthDays({ today, st }: { today: Date; st: { start: string; end: string; daysLeft: number } }) {
+  const dm = (iso: string) => `${Number(iso.slice(8))}/${Number(iso.slice(5, 7))}`;
+  const [y, mo, da] = st.start.split("-").map(Number);
+  const total = Math.round((new Date(st.end.replace(/-/g, "/")).getTime() - new Date(y, mo - 1, da).getTime()) / 86_400_000) + 1;
+  const now = total - st.daysLeft + 1, todayDm = `${today.getDate()}/${today.getMonth() + 1}`;
   return (
-    <div className="month-days" role="img" aria-label={`Hôm nay ngày ${d}/${m}, còn ${daysLeft - 1} ngày nữa hết tháng`}>
-      <div className="md-cells">{Array.from({ length: total }, (_, i) => <i key={i} className={i + 1 < d ? "past" : i + 1 === d ? "now" : ""} />)}</div>
-      <div className="md-legend" aria-hidden="true"><span>1/{m}</span><span>Hôm nay {d}/{m}</span><span>{total}/{m}</span></div>
+    <div className="month-days" role="img" aria-label={`Hôm nay ngày ${todayDm}, còn ${st.daysLeft - 1} ngày nữa hết kỳ`}>
+      <div className="md-cells">{Array.from({ length: total }, (_, i) => <i key={i} className={i + 1 < now ? "past" : i + 1 === now ? "now" : ""} />)}</div>
+      <div className="md-legend" aria-hidden="true"><span>{dm(st.start)}</span><span>Hôm nay {todayDm}</span><span>{dm(st.end)}</span></div>
     </div>
   );
 }
@@ -76,10 +79,10 @@ export function PlanPage() {
   const fixedTotal = plan.fixed.reduce((a, f) => a + f.amount, 0);
   const extra = st ? plan.extra[st.monthKey] ?? 0 : 0;
   // Khoản cố định gắn với khoản định kỳ: tháng này đã trừ chưa, có vừa đổi giá không.
-  const monthKey = todayKey.slice(0, 7);
+  const since = st?.start ?? `${todayKey.slice(0, 7)}-01`;
   const paidOn = new Map<string, string>();
   for (const t of data.transactions)
-    if (t.recurring_id && t.time.startsWith(monthKey) && t.time.slice(0, 10) <= todayKey) paidOn.set(t.recurring_id, t.time.slice(0, 10));
+    if (t.recurring_id && t.time.slice(0, 10) >= since && t.time.slice(0, 10) <= todayKey) paidOn.set(t.recurring_id, t.time.slice(0, 10));
   const changed = new Map(recentChanges(data.recurring, today).map((x) => [x.s.id, x.c]));
   // ba túi còn ít nhất (theo tỉ lệ), để nửa phải khối đầu trang trên máy tính
   const lowPockets = (st?.categories ?? []).filter((c) => c.budget > 0)
@@ -87,7 +90,7 @@ export function PlanPage() {
 
   return (
     <div className="page tx-page">
-      <PageTop tone={st && st.leftMonth < 0 ? "over" : "tim"} title="Túi tiền" sub={st ? monthLabel(st.monthKey) : undefined}
+      <PageTop tone={st && st.leftMonth < 0 ? "over" : "tim"} title="Túi tiền" sub={st ? periodLabel(st) : undefined}
         side={st && st.flexBudget > 0 && (
           <div className="hs">
             <h2 className="hs-title">Đã tiêu <b className="hs-pct num">{pct(st.spentFlex, st.flexBudget)}</b> tiền linh hoạt</h2>
@@ -105,7 +108,7 @@ export function PlanPage() {
         </div>
         {st && <>
           <div className="hero-key">
-          <div className="hero-label">{st.leftMonth >= 0 ? `Còn để tiêu ${monthLabel(st.monthKey).toLowerCase()}` : "Đã tiêu lố so với kế hoạch"}</div>
+          <div className="hero-label">{st.leftMonth >= 0 ? `Còn để tiêu ${periodLabel(st).toLowerCase()}` : "Đã tiêu lố so với kế hoạch"}</div>
           <BigMoney value={Math.abs(st.leftMonth)} size={64} />
           {st.leftMonth >= 0 && <p className="hero-cap">mỗi ngày khoảng {vnd(st.allowanceToday)}, còn {st.daysLeft} ngày</p>}
           </div>
@@ -114,7 +117,7 @@ export function PlanPage() {
             <li><b className="num">{vndShort(plan.savings)}</b><span>để dành</span></li>
             <li><b className="num">{st.over.length}</b><span>túi lố</span></li>
           </ul>
-          <MonthDays today={today} daysLeft={st.daysLeft} />
+          <MonthDays today={today} st={st} />
         </>}
       </PageTop>
       <SampleBanner />
@@ -134,7 +137,7 @@ export function PlanPage() {
                 <div><span>Khoản cố định</span><span className="num">{fixedTotal > 0 ? "−" : ""}{vnd(fixedTotal)}</span></div>
                 <div><span>Để dành</span><span className="num">{plan.savings > 0 ? "−" : ""}{vnd(plan.savings)}</span></div>
                 <div className="total"><span>Tiêu linh hoạt</span><b className="num">{vnd(st.flexBudget)}</b></div>
-                <div><span>Đã tiêu tới hôm nay ({today.getDate()}/{st.monthKey.slice(5)})</span><span className="num">{vnd(st.spentFlex)}</span></div>
+                <div><span>Đã tiêu tới hôm nay ({today.getDate()}/{today.getMonth() + 1})</span><span className="num">{vnd(st.spentFlex)}</span></div>
               </div>
               <div className="row-actions" style={{ marginTop: 12 }}>
                 <button className="btn btn-secondary btn-sm" onClick={() => setExtraOpen(true)}><Coins size={16} aria-hidden="true" /> Có thêm thu nhập</button>

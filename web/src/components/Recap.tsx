@@ -4,7 +4,7 @@ import { Download, Share2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { UNKNOWN } from "../categories";
 import { pct, pctValue, vnd, vndShort } from "../format";
-import { dayBloom, planStatus } from "../planMath";
+import { applyRecap, dayBloom, planStatus } from "../planMath";
 import { useStore } from "../store";
 import type { MonthSummary, RecurringSeries } from "../types";
 import { catName } from "./Tx";
@@ -20,6 +20,7 @@ interface RecapData {
   flexBudget: number | null;
   flexSpent: number | null;
   overCats: { code: string; spent: number; budget: number }[];
+  cats: { code: string; spent: number; budget: number }[];   // mọi túi của tháng: túi dư nhường tiền cho túi lố khi áp gợi ý
 }
 
 function useRecap(month: string): RecapData | null {
@@ -30,7 +31,7 @@ function useRecap(month: string): RecapData | null {
     const m = months[i];
     const top = Object.entries(m.by_category).slice(0, 3);
     let bloom = 0, over = 0, tracked = 0, flexBudget: number | null = null, flexSpent: number | null = null;
-    let overCats: RecapData["overCats"] = [];
+    let overCats: RecapData["overCats"] = [], cats: RecapData["cats"] = [];
     if (plan) {
       const [y, mo] = month.split("-").map(Number);
       const last = new Date(y, mo, 0, 23, 59);
@@ -46,9 +47,10 @@ function useRecap(month: string): RecapData | null {
       const st = planStatus(plan, data.transactions, data.taxonomy, end);
       flexBudget = st.flexBudget;
       flexSpent = st.spentFlex;
-      overCats = st.categories.filter((c) => c.budget > 0 && c.spent > c.budget).map((c) => ({ code: c.code, spent: c.spent, budget: c.budget }));
+      cats = st.categories.map((c) => ({ code: c.code, spent: c.spent, budget: c.budget }));
+      overCats = cats.filter((c) => c.budget > 0 && c.spent > c.budget);
     }
-    return { month: m, prev: i > 0 ? months[i - 1] : null, top, bloom, over, tracked, flexBudget, flexSpent, overCats };
+    return { month: m, prev: i > 0 ? months[i - 1] : null, top, bloom, over, tracked, flexBudget, flexSpent, overCats, cats };
   }, [data, months, plan, checkinDays, today, month]);
 }
 
@@ -134,7 +136,7 @@ async function drawCard(r: RecapData, names: (c: string) => string, hide: boolea
 /* ------------------------------------------------------------------ nội dung tổng kết */
 
 export function MonthRecap({ month }: { month: string }) {
-  const { data, you, You, name, navigate, me } = useStore();
+  const { data, you, You, name, navigate, me, plan, setPlan, toast } = useStore();
   const r = useRecap(month);
   const [hide, setHide] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -195,7 +197,17 @@ export function MonthRecap({ month }: { month: string }) {
               {names(c.code)}: kế hoạch {vndShort(c.budget)}, thực tế {vndShort(c.spent)}. Nâng túi này lên khoảng {vndShort(Math.ceil(c.spent / 50_000) * 50_000)} hoặc bớt một chút ở túi khác.
             </p>
           ))}
-          <button className="btn btn-secondary btn-sm" onClick={() => navigate("ke-hoach")}>Sửa túi tiền</button>
+          <div className="row-actions">
+            {plan && (
+              <button className="btn btn-primary btn-sm" onClick={() => {
+                const { plan: next, changes } = applyRecap(plan, r.cats);
+                if (!changes.length) { toast({ text: `Không còn túi nào dư để nhường, ${you} sửa tay giúp ${me} nha.` }); return; }
+                setPlan(next);
+                toast({ text: `Đã chỉnh: ${changes.map((c) => `${names(c.code)} ${vndShort(c.from)} → ${vndShort(c.to)}`).join(", ")}.`, mood: "dat-muc-tieu" });
+              }}>Áp gợi ý vào túi tiền</button>
+            )}
+            <button className="btn btn-secondary btn-sm" onClick={() => navigate("ke-hoach")}>Sửa túi tiền</button>
+          </div>
         </div>
       )}
       <label className="settings-row recap-hide">

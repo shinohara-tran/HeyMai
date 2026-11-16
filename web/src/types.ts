@@ -161,6 +161,7 @@ export interface FixedItem { id: string; name: string; amount: number; category:
 export interface Plan {
   income: number;              // thu nhập dự kiến mỗi tháng (thu nhập không đều: lấy mức thấp nhất)
   payday: number | null;       // ngày nhận lương
+  byPayday?: boolean;          // tính tiền tiêu theo kỳ lương (từ ngày nhận lương) thay vì tháng dương lịch
   irregular: boolean;
   fixed: FixedItem[];          // khoản cố định: nhà, điện nước, trả góp…
   savings: number;             // để dành mỗi tháng
