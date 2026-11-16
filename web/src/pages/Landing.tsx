@@ -70,7 +70,7 @@ export function Landing() {
 
         <p className="privacy-note">
           <Lock size={14} aria-hidden="true" />
-          Không cần tài khoản. Hồ sơ, kế hoạch và file sao kê chỉ lưu trong trình duyệt của bạn; máy chủ đọc sao kê xong là bỏ.
+          Không cần tài khoản. Hồ sơ, kế hoạch và file sao kê chỉ lưu trong trình duyệt của bạn; {import.meta.env.VITE_DEMO === "1" ? "sao kê được đọc ngay trên máy bạn, không gửi đi đâu." : "máy chủ đọc sao kê xong là bỏ."}
         </p>
       </div>
     </div>

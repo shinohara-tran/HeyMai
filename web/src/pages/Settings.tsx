@@ -204,7 +204,7 @@ export function SettingsPage() {
         <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: "0 0 4px" }}>
           HeyMai không cần tài khoản. Hồ sơ, kế hoạch, khoản ghi tay, quy tắc và file sao kê đều lưu <b>ngay trong trình duyệt này</b>.
           Mỗi hồ sơ trên máy có sổ riêng, không lẫn vào nhau, nhưng không có mật khẩu: ai mở được máy này là xem được.
-          Mỗi lần phân tích, file được gửi lên máy chủ để đọc rồi bỏ, máy chủ không giữ lại gì.
+          {import.meta.env.VITE_DEMO === "1" ? "Mỗi lần phân tích, file được đọc ngay trong trình duyệt, không gửi đi đâu." : "Mỗi lần phân tích, file được gửi lên máy chủ để đọc rồi bỏ, máy chủ không giữ lại gì."}
           Vì vậy mở bằng máy khác hoặc trình duyệt khác sẽ không thấy dữ liệu, và xoá dữ liệu duyệt web là mất.
         </p>
         {!sample && <div className="settings-row">

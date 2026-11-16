@@ -213,8 +213,8 @@ export function UploadSheet() {
             onSubmit={submit}
           />
           <p className="muted" style={{ margin: 0, fontSize: "var(--fs-meta)" }}>
-            Hiện {me} đọc được <b>MB Bank</b> (file Excel tải từ app MB) và Vietcombank, Techcombank, MoMo (định dạng CSV mẫu của project).
-            File được gửi lên máy chủ để đọc rồi bỏ ngay, chỉ lưu lại trong trình duyệt của {you}.
+            Hiện {me} đọc được file Excel tải từ app <b>MB Bank, BIDV, Techcombank, Vietcombank, MoMo</b>.{" "}
+            {import.meta.env.VITE_DEMO === "1" ? <>File được đọc ngay trên máy {you}, không gửi đi đâu (lần đầu cần tải bộ đọc khoảng 30MB nên hơi lâu).</> : <>File được gửi lên máy chủ để đọc rồi bỏ ngay, chỉ lưu lại trong trình duyệt của {you}.</>}
           </p>
         </>
       )}

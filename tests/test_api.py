@@ -136,11 +136,12 @@ def test_anh_linh_vat_doc_tu_thu_muc_nguon_khong_can_build(tmp_path, monkeypatch
 
 def test_loi_khong_luong_truoc_khong_lo_chi_tiet_ra_trinh_duyet(monkeypatch):
     import vnfin_api.app as api
+    import vnfin_api.core as core
 
     def boom(*a, **k):
         raise RuntimeError("đường dẫn bí mật /home/ai-do/secret.xlsx")
 
-    monkeypatch.setattr(api, "detect_recurring", boom)
+    monkeypatch.setattr(core, "detect_recurring", boom)
     r = TestClient(api.app, raise_server_exceptions=False).post("/api/analyze", data={"sample": "true"})
     assert r.status_code == 500
     assert "secret" not in r.text and "RuntimeError" not in r.text

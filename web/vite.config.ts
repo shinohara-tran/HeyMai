@@ -7,5 +7,6 @@ export default defineConfig(({ mode }) => ({
   base: mode === "demo" ? "./" : "/",
   build: mode === "demo" ? { outDir: "dist-demo" } : {},
   plugins: [react()],
-  server: { proxy: { "/api": "http://127.0.0.1:8000" } },
+  // bản demo đọc mã Python ở ../src (Pyodide): cho máy chủ phát triển đọc thư mục cha
+  server: { proxy: { "/api": "http://127.0.0.1:8000" }, fs: { allow: [".."] } },
 }));

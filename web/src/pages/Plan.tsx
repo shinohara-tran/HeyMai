@@ -127,7 +127,7 @@ export function PlanPage() {
         <div className="stack">
           {st && (
             <section className="card pad-lg" aria-labelledby="pm-h">
-              <h2 id="pm-h" style={{ margin: 0 }}>Tiền linh hoạt tháng này</h2>
+              <h2 id="pm-h" style={{ margin: 0 }}>Tiền linh hoạt {st.start.endsWith("-01") ? "tháng" : "kỳ"} này</h2>
               <div className="progress big-progress" style={{ margin: "12px 0" }} aria-hidden="true">
                 <span style={{ width: pct(Math.min(st.spentFlex, st.flexBudget), st.flexBudget || 1), background: st.leftMonth < 0 ? "var(--danger)" : undefined }} />
               </div>

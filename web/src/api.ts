@@ -60,7 +60,7 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
 
 /** Đọc thử từng file: của ngân hàng nào, bao nhiêu giao dịch, từ ngày nào tới ngày nào. */
 export async function inspect(files: File[]): Promise<FileCheck[]> {
-  if (DEMO) throw new ApiError((await import("./demo")).DEMO_UPLOAD);
+  if (DEMO) return (await import("./pyodide")).pyInspect(files);
   const form = new FormData();
   for (const f of files) form.append("files", f, f.name);
   return post<FileCheck[]>("/api/inspect", form);
