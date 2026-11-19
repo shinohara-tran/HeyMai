@@ -5,17 +5,19 @@
    Có kế hoạch thì lấy thêm từ kế hoạch, không cộng trùng: thu nhập và để dành lấy số lớn hơn (giao dịch / kế hoạch),
    khoản cố định còn lại lấy số lớn hơn (định kỳ còn chờ / phần kế hoạch chưa trả), và khoản thuộc mục cố định
    không tính vào chi linh hoạt. Người chưa có sao kê thì lương, tiền nhà… chỉ nằm trong kế hoạch.
+   Kế hoạch bật "tính theo kỳ lương" thì "tháng" ở đây là kỳ lương (planPeriod): từ ngày nhận lương tới hôm trước kỳ sau.
    Chấm điểm: web/tests/planMath.check.ts dự báo lại 3 tháng cuối của dữ liệu mẫu, so với số thật và với cách
    "chia đều theo tốc độ đầu tháng". */
 import { daysInMonth, isoDay, monthKeyOf } from "./format";
-import { fixedSeriesIds, isFixedTx, wideFixedCategories } from "./planMath";
+import { fixedSeriesIds, isFixedTx, planPeriod, wideFixedCategories } from "./planMath";
 import { lastPaidMap, nextAfter } from "./recurring";
 import type { Category, Plan, RecurringSeries, Source, Transaction } from "./types";
 
 export interface ForecastEvent { date: string; name: string; amount: number; direction: "debit" | "credit"; category: string }
 
 export interface Forecast {
-  monthKey: string;
+  monthKey: string;          // khoá của kỳ (tháng của ngày đầu kỳ)
+  end: string;               // ngày cuối kỳ "2026-11-30" (hoặc hôm trước kỳ lương sau)
   daysLeft: number;          // số ngày còn lại sau hôm nay
   dailyRate: number;         // chi linh hoạt mỗi ngày còn lại (= variableLeft / daysLeft), dùng cho đường số dư
   spent: number;             // đã chi tới hết hôm nay (nhóm chi tiêu)
@@ -41,16 +43,16 @@ const DAY = 86_400_000;
 const median = (xs: number[]) => { const s = [...xs].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : Math.round((s[h - 1] + s[h]) / 2); };
 
 /** Các lần đến hạn còn lại trong tháng (sau hôm nay) của khoản định kỳ còn hoạt động. Khoản quá hạn chưa thấy thì bỏ qua lần đó. */
-function remainingEvents(recurring: RecurringSeries[], tx: Transaction[], todayKey: string, monthKey: string): ForecastEvent[] {
+function remainingEvents(recurring: RecurringSeries[], tx: Transaction[], todayKey: string, end: string): ForecastEvent[] {
   const paid = lastPaidMap(tx, todayKey);
   const out: ForecastEvent[] = [];
   for (const s of recurring) {
     const last = paid.get(s.id);
     if (!s.active || !last) continue;
     let d = nextAfter(s, last);
-    for (let guard = 0; guard < 40 && monthKeyOf(d) <= monthKey; guard++) {
+    for (let guard = 0; guard < 40 && isoDay(d) <= end; guard++) {
       const k = isoDay(d);
-      if (k > todayKey && k.startsWith(monthKey)) {
+      if (k > todayKey) {
         out.push({ date: k, name: s.name, amount: s.amount, direction: s.direction, category: s.category });
       }
       d = nextAfter(s, k);
@@ -61,8 +63,10 @@ function remainingEvents(recurring: RecurringSeries[], tx: Transaction[], todayK
 
 export function forecastMonth(transactions: Transaction[], recurring: RecurringSeries[] | undefined, tax: Category[], today: Date, plan?: Plan | null): Forecast {
   const group = new Map(tax.map((c) => [c.code, c.group]));
-  const monthKey = monthKeyOf(today);
+  const period = planPeriod(plan ?? { payday: null }, today);
+  const monthKey = period.key;
   const todayKey = isoDay(today);
+  const inPeriod = (t: Transaction) => t.time.slice(0, 10) >= period.start;
   const tx = transactions.filter((t) => t.time.slice(0, 10) <= todayKey);   // dữ liệu mẫu có cả ngày "sau hôm nay"
   const isSpend = (t: Transaction) => t.direction === "debit" && group.get(t.category) === "chi_tieu";
 
@@ -75,22 +79,22 @@ export function forecastMonth(transactions: Transaction[], recurring: RecurringS
   const months = [...prev].filter((m) => seen.has(m));
   const wide = plan ? wideFixedCategories(plan) : new Set<string>(), series = plan ? fixedSeriesIds(plan) : new Set<string>();
   const isVar = (t: Transaction) => isSpend(t) && !t.recurring_id && !isFixedTx(t, wide, series);
-  const day = today.getDate();
-  const daysLeft = daysInMonth(today) - day;
+  const day = period.days - period.daysLeft + 1;      // số ngày đã qua của kỳ, tính cả hôm nay
+  const daysLeft = period.daysLeft - 1;
   const rateOf = (m: string) => tx.reduce((a, t) => a + (isVar(t) && t.time.startsWith(m) ? t.amount : 0), 0) / daysInMonth(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1));
   // Chưa có tháng trước: theo tốc độ tháng này, bỏ khoản lớn nhất nếu đã có từ 3 khoản (món lớn một lần như tủ lạnh
   // không lặp lại mỗi tuần; để vào thì vài ngày đầu đoán cả tháng gấp mấy lần).
-  const nowVar = tx.filter((t) => isVar(t) && t.time.startsWith(monthKey)).map((t) => t.amount);
+  const nowVar = tx.filter((t) => isVar(t) && inPeriod(t)).map((t) => t.amount);
   const nowSum = nowVar.reduce((a, x) => a + x, 0) - (nowVar.length >= 3 ? Math.max(...nowVar) : 0);
   const variableLeft = months.length
     ? Math.round(median(months.map(rateOf)) * daysLeft)
     : Math.round(nowSum / day * daysLeft);
   const dailyRate = daysLeft ? Math.round(variableLeft / daysLeft) : 0;
 
-  const inMonth = tx.filter((t) => t.time.startsWith(monthKey));
+  const inMonth = tx.filter(inPeriod);
   const spent = inMonth.reduce((a, t) => a + (isSpend(t) ? t.amount : 0), 0);
   const income = inMonth.reduce((a, t) => a + (t.direction === "credit" && group.get(t.category) === "tien_vao" ? t.amount : 0), 0);
-  const events = remainingEvents(recurring ?? [], tx, todayKey, monthKey);
+  const events = remainingEvents(recurring ?? [], tx, todayKey, period.end);
   const fixedPaid = inMonth.reduce((a, t) => a + (isSpend(t) && isFixedTx(t, wide, series) ? t.amount : 0), 0);
   const fixedPlanLeft = plan ? Math.max(0, plan.fixed.reduce((a, f) => a + f.amount, 0) - fixedPaid) : 0;
   const fixedLeft = Math.max(fixedPlanLeft, events.reduce((a, e) => a + (e.direction === "debit" && group.get(e.category) === "chi_tieu" ? e.amount : 0), 0));
@@ -128,7 +132,7 @@ export function forecastMonth(transactions: Transaction[], recurring: RecurringS
     balance = { now, end: b, low, negative };
   }
 
-  return { monthKey, daysLeft, dailyRate, spent, fixedLeft, variableLeft, spendEnd, income, incomeLeft,
+  return { monthKey, end: period.end, daysLeft, dailyRate, spent, fixedLeft, variableLeft, spendEnd, income, incomeLeft,
     saved, net: income + incomeLeft - spendEnd - saved, events, balance, missingBalance, history: months.length };
 }
 

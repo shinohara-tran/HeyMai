@@ -494,7 +494,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Mục đang được dùng thì không xoá: khoản ghi tay, luật đã dạy, túi trong kế hoạch sẽ mất chỗ về.
       const used = cur.entries.filter((e) => e.category === code).length + cur.sampleEntries.filter((e) => e.category === code).length;
       const taught = Object.values(cur.rules).filter((c) => c === code).length;
-      const inPlan = !!plan && (code in plan.budgets || plan.fixed.some((f) => f.category === code));
+      const inPlan = !!plan && ((plan.budgets[code] ?? 0) > 0 || plan.fixed.some((f) => f.category === code));
       if (used || taught || inPlan) {
         return `Mục này đang dùng ở ${[used && `${used} khoản ghi tay`, taught && `${taught} quy tắc đã dạy`, inPlan && "kế hoạch"].filter(Boolean).join(", ")}. Chuyển những chỗ đó sang mục khác rồi xoá nha.`;
       }
@@ -504,8 +504,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!(await runOk({ customCategories: next }))) return "Chưa lưu được, thử lại nha.";
     setCustom(next);
     writeJson(KEYS.customCategories, next);
+    if (name === null && plan && code in plan.budgets) {    // túi 0đ của mục vừa xoá: bỏ khỏi kế hoạch luôn
+      const budgets = { ...plan.budgets }; delete budgets[code];
+      setPlan({ ...plan, budgets });
+    }
     return null;
-  }, [runOk, plan]);
+  }, [runOk, plan, setPlan]);
 
   const decideTransfer = useCallback(async (key: string | string[], choice: "confirm" | "reject") => {
     const keys = Array.isArray(key) ? key : [key];

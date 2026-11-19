@@ -572,6 +572,11 @@ import { forecastMonth } from "../src/forecast";
   const f = forecastMonth(txF, series, taxF, new Date(2026, 9, 10, 20));
   assert(f.fixedLeft === 2_600_000 && f.events[0]?.date === "2026-10-26", "dự báo: trả góp ngày 26 còn chờ trong tháng " + JSON.stringify(f.events));
   assert(f.balance !== null && f.balance.now === 2_500_000 && f.balance.negative !== null && f.balance.negative <= "2026-10-26", "dự báo: số dư âm chậm nhất ngày trả góp " + JSON.stringify(f.balance));
+  // kỳ lương 10/10–9/11, đứng ở 5/11: còn 4 ngày, trả góp 26/10 đã qua (không chờ), chi 5/10 thuộc kỳ trước
+  const cyc = forecastMonth([...txF, tf("2026-10-26T09:00:00", 2_600_000, "tra_no", { recurring_id: "g" })], series, taxF, new Date(2026, 10, 5, 20),
+    { income: 10_000_000, payday: 10, byPayday: true, extra: {}, savings: 0, fixed: [], budgets: {} } as any);
+  assert(cyc.end === "2026-11-09" && cyc.daysLeft === 4 && cyc.monthKey === "2026-10" && cyc.fixedLeft === 0 && cyc.spent === 2_600_000,
+    "dự báo theo kỳ lương: hết kỳ 9/11, còn 4 ngày, chỉ đếm chi trong kỳ " + JSON.stringify([cyc.end, cyc.daysLeft, cyc.fixedLeft, cyc.spent]));
   const f2 = forecastMonth([...txF, { ...tf("2026-10-06T09:00:00", 50_000, "an_uong"), source: "MOMO" }], series, taxF, new Date(2026, 9, 10, 20));
   assert(f2.balance === null && f2.missingBalance.join() === "MOMO", "dự báo: ví thiếu số dư thì không đoán số dư, nói rõ ví nào");
 }

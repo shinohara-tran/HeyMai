@@ -11,20 +11,22 @@ export function ForecastCard({ style }: { style?: CSSProperties }) {
   const f = useMemo(() => (data ? forecastMonth(data.transactions, data.recurring, data.taxonomy, today, plan) : null), [data, today, plan]);
   if (!f || f.daysLeft === 0) return null;
   const debits = f.events.filter((e) => e.direction === "debit");
+  const [y, m, d] = f.end.split("-").map(Number);
+  const k = new Date(y, m, 0).getDate() === d ? "tháng" : "kỳ";   // tính theo kỳ lương thì kỳ không kết thúc ở ngày cuối tháng
   const cause = f.balance?.negative ? f.events.find((e) => e.direction === "debit" && e.date <= f.balance!.negative!) : undefined;
 
   return (
     <section className="card pad-lg forecast" aria-labelledby="fc-h" style={style}>
-      <h2 id="fc-h" style={{ margin: 0 }}>Dự báo cuối tháng</h2>
-      <p className="fc-big">Cả tháng chi khoảng <b className="num">{vndShort(f.spendEnd)}</b></p>
+      <h2 id="fc-h" style={{ margin: 0 }}>Dự báo cuối {k}</h2>
+      <p className="fc-big">Cả {k} chi khoảng <b className="num">{vndShort(f.spendEnd)}</b></p>
       <div className="breakdown">
-        <div><span>Thu cả tháng{f.incomeLeft > 0 ? " (kể cả khoản chưa nhận)" : ""}</span><span className="num">{vnd(f.income + f.incomeLeft)}</span></div>
+        <div><span>Thu cả {k}{f.incomeLeft > 0 ? " (kể cả khoản chưa nhận)" : ""}</span><span className="num">{vnd(f.income + f.incomeLeft)}</span></div>
         <div><span>Đã chi tới hôm nay</span><span className="num">−{vnd(f.spent)}</span></div>
         <div><span>Khoản cố định còn lại{debits.length ? ` (${debits.length})` : ""}</span><span className="num">−{vnd(f.fixedLeft)}</span></div>
         <div><span>Chi linh hoạt {f.daysLeft} ngày tới (~{vndShort(f.dailyRate)}/ngày)</span><span className="num">−{vnd(f.variableLeft)}</span></div>
         {f.saved > 0 && <div><span>Để dành</span><span className="num">−{vnd(f.saved)}</span></div>}
-        <div className="total"><span>Cuối tháng {f.net < 0 ? "thiếu" : "còn dư"}</span><b className={`num${f.net < 0 ? " fc-neg" : ""}`}>{vnd(Math.abs(f.net))}</b></div>
-        {f.balance && <div><span>Số dư các ví cuối tháng</span><span className={`num${f.balance.end < 0 ? " fc-neg" : ""}`}>{vnd(f.balance.end)}</span></div>}
+        <div className="total"><span>Cuối {k} {f.net < 0 ? "thiếu" : "còn dư"}</span><b className={`num${f.net < 0 ? " fc-neg" : ""}`}>{vnd(Math.abs(f.net))}</b></div>
+        {f.balance && <div><span>Số dư các ví cuối {k}</span><span className={`num${f.balance.end < 0 ? " fc-neg" : ""}`}>{vnd(f.balance.end)}</span></div>}
       </div>
       {f.balance?.negative && (
         <p className="fc-warn" role="note">
@@ -33,12 +35,12 @@ export function ForecastCard({ style }: { style?: CSSProperties }) {
         </p>
       )}
       {debits.length > 0 && (
-        <ul className="fc-events" aria-label="Khoản định kỳ còn lại trong tháng">
+        <ul className="fc-events" aria-label={`Khoản định kỳ còn lại trong ${k}`}>
           {debits.slice(0, 4).map((e) => <li key={e.date + e.name}><span>{dateShort(e.date)} · {e.name}</span><span className="num">{vndShort(e.amount)}</span></li>)}
         </ul>
       )}
       <p className="muted fc-note">
-        {f.history ? `Đoán theo mức chi ${f.history} tháng trước và các khoản định kỳ.` : "Chưa có tháng trước nên đoán theo tốc độ chi tháng này (không tính món lớn nhất), sẽ chuẩn dần."}
+        {f.history ? `Đoán theo mức chi ${f.history} tháng trước và các khoản định kỳ.` : `Chưa có tháng trước nên đoán theo tốc độ chi ${k} này (không tính món lớn nhất), sẽ chuẩn dần.`}
         {f.missingBalance.length > 0 && <> Chưa dự báo số dư: sao kê {f.missingBalance.map((s) => SOURCE_NAME[s]).join(", ")} không có cột số dư.</>}
       </p>
     </section>

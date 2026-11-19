@@ -1942,3 +1942,9 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
 }
 /* Điện thoại: hàng ô màu bị lẻ thì dồn giữa, không lệch hết sang trái */
 @media (max-width: 559px) { .swatches { justify-content: center; } }
+/* Máy tính bảng (768–1023px): cụm cành + Mai gọn lại, cột chữ khối Dạy Mai / Chuyển ví rộng thêm */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .page-hero .ph-main { padding-right: 236px; }
+  .page-hero::before { width: 252px; background-position: left 8px top, right 8px bottom 6px, left 96px bottom 26px, right 150px top 38px, right 22px top 22px; background-size: 84px auto, 200px auto, 56px auto, 20px auto, 16px auto; }
+  .ph-mai { right: 56px; }
+}
