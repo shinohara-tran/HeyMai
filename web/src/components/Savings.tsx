@@ -1,6 +1,6 @@
 /* Ví tiết kiệm: chậu mai ở thanh trên. Cây lớn dần theo số tiền để dành, trổ bông khi đạt mục tiêu,
    rũ khi tháng này tiêu lố lấn vào phần để dành, héo khi rút tiền để dành ra. Không trách, chỉ nhắc. */
-import { ArrowDownToLine, ArrowUpFromLine, Pencil } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Pencil, X } from "lucide-react";
 import { useState } from "react";
 import { dateShort, isoDay, monthKeyOf, monthName, vnd, vndShort } from "../format";
 import { newMove, type PotState, type SavingsGoal } from "../savings";
@@ -117,6 +117,12 @@ function SavingsPanel() {
               <li key={f.id}>
                 <span>{f.note || (f.amount > 0 ? "Bỏ vào" : "Rút ra")}<small>{dateShort(f.date)} · {f.from === "statement" ? "từ sao kê" : "tự ghi"}</small></span>
                 <b className={`num ${f.amount > 0 ? "pos" : "neg"}`}>{f.amount > 0 ? "+" : "−"}{vndShort(Math.abs(f.amount))}</b>
+                {f.from !== "statement" && (
+                  <button className="icon-btn" aria-label={`Xoá lần ${f.amount > 0 ? "bỏ vào" : "rút ra"} ngày ${dateShort(f.date)}`} onClick={() => {
+                    setSavings({ ...savings, moves: savings.moves.filter((m) => m.id !== f.id) });
+                    toast({ text: "Đã xoá lần ghi này." });
+                  }}><X size={16} aria-hidden="true" /></button>
+                )}
               </li>
             ))}
           </ul>

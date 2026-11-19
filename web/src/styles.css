@@ -653,7 +653,6 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 .empty { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s3); padding: var(--s5) var(--s4); }
 .empty-art { position: relative; width: 240px; max-width: 100%; height: 184px; }
 .empty-art .branch-art { position: absolute; top: 0; left: 0; width: 100%; height: auto; opacity: 0.9; }
-.garden-banner { float: right; width: 72px; height: auto; margin: -8px 0 0 8px; }
 .empty-art .mascot { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 150px !important; height: 150px !important; }
 .empty .t { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-display); line-height: 1.1; }
 .empty .d { color: var(--text-2); font-size: var(--fs-body); max-width: 340px; }
@@ -978,7 +977,7 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 
 .garden { display: flex; flex-direction: column; gap: var(--s3); }
 .garden-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
-.garden-stats > div { display: flex; flex-direction: column; align-items: flex-start; padding: var(--s3); border-radius: var(--r-lg); background: var(--surface); }
+.garden-stats > div { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--s3) var(--s2); border-radius: var(--r-lg); background: var(--surface); }
 .garden-stats > div.hot { background: var(--yellow); color: var(--ink); }
 .garden-stats > div.hot span { color: var(--ink); }
 .garden-stats b { font-family: var(--font-display); font-size: var(--fs-display); font-weight: 800; line-height: 1.05; }
@@ -1754,14 +1753,21 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
 /* Hồ sơ và ví: mỗi ví một thẻ, hai cột (mockup) */
 .wallet-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); padding: 0; border: none; background: none; overflow: visible; }
 .wallet-pick .wp-row {
-  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "tile . radio" "main main main" "amt amt amt";
-  align-items: center; gap: 8px; min-height: 0; padding: 14px; border: none; border-radius: var(--r-lg); background: var(--surface);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tile main radio" "amt amt amt";
+  align-items: center; gap: 10px 12px; min-height: 0; padding: 14px; border: none; border-radius: var(--r-lg); background: var(--surface);
 }
 .wallet-pick .wp-row + .wp-row { border-top: none; }
 .wallet-pick .wp-tile { grid-area: tile; }
 .wallet-pick .radio { grid-area: radio; }
 .wallet-pick .main-col { grid-area: main; }
-.wallet-pick .wp-amt { grid-area: amt; justify-self: end; font-family: var(--font-display); font-size: var(--fs-head); font-weight: 800; }
+/* Số tiền mỗi ví: khối riêng to rõ ngay dưới tên ví (trước nằm nhỏ ở góc dưới phải, dễ lạc) */
+.wallet-pick .wp-amt {
+  grid-area: amt; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--r-md);
+  background: var(--surface-2); font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1.05; text-align: left;
+}
+.wallet-pick .wp-amt::before { content: "đã chi trong tháng"; font-family: var(--font-body, inherit); font-size: var(--fs-meta); font-weight: 700; color: var(--text-3); }
+.wallet-pick .wp-row[aria-checked="true"] .wp-amt { background: rgb(255 255 255 / 0.7); }
+@media (max-width: 559px) { .wallet-pick .wp-amt { font-size: 24px; } }
 .wallet-pick .wp-row[aria-checked="true"] { background: var(--yellow-soft); box-shadow: inset 0 0 0 2px var(--text); }
 
 /* Vườn mai: lịch tháng, mỗi ngày một bông */
@@ -1894,3 +1900,45 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
 .forecast .fc-events { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-meta); color: var(--text-2); }
 .forecast .fc-events li { display: flex; justify-content: space-between; gap: var(--s3); }
 .forecast .fc-note { margin: 12px 0 0; font-size: var(--fs-meta); }
+
+/* ---------- Cài đặt: tiêu đề từng phần to, có icon riêng, căn giữa, kẻ đứt bên dưới ---------- */
+.sec-title {
+  display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 var(--s4); padding-bottom: var(--s3);
+  border-bottom: 1.5px dashed var(--line); font-family: var(--font-display); font-size: var(--fs-head); font-weight: 800; line-height: 1.2;
+  color: var(--text); text-align: center; text-wrap: balance;
+}
+.sec-ic { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-text); }
+.settings-page section > h2.sec-title::before { content: none; }
+@media (max-width: 559px) { .sec-title { flex-direction: column; gap: 8px; } }
+
+/* Vườn mai: cảnh mở đầu thay cho một cành đứng lẻ. Ảnh Mai trong vườn ở giữa, cành rủ hai góc trên, lá và cánh rơi. */
+.garden-scene {
+  position: relative; display: grid; place-items: end center; min-height: 170px; padding: var(--s5) var(--s3) 0; overflow: hidden;
+  border-radius: var(--r-lg); background: linear-gradient(180deg, #FFF1F6 0%, #FFF7E7 100%);
+}
+.garden-scene::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    url("./assets/decor/canh-ru-3.webp") left 6px top -4px / 84px auto no-repeat,
+    url("./assets/decor/canh-goc-roi.webp") right -6px top -6px / 128px auto no-repeat,
+    url("./assets/decor/canh-roi-3.webp") left 34% top 22px / 18px auto no-repeat,
+    url("./assets/decor/canh-roi-5.webp") right 30% top 40px / 16px auto no-repeat,
+    url("./assets/decor/la-cum.webp") left 18px bottom 10px / 56px auto no-repeat;
+}
+.garden-scene img { position: relative; width: min(100%, 440px); height: auto; }
+[data-theme="dark"] .garden-scene { background: linear-gradient(180deg, #3A2C4F 0%, #2A2038 100%); }
+
+/* Khối vàng trang chủ (máy tính): cành rủ giữa hai nửa, cánh hoa bay quanh số tiền, cụm lá dưới góc */
+@media (min-width: 1280px) {
+  .home-b .field-body::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      url("./assets/decor/canh-ru-3.webp") left 46% top -10px / 104px auto no-repeat,
+      url("./assets/decor/canh-roi-3.webp") left 41% top 128px / 18px auto no-repeat,
+      url("./assets/decor/canh-roi-5.webp") left 44% bottom 26px / 15px auto no-repeat,
+      url("./assets/decor/la-cum.webp") left 36% bottom 4px / 52px auto no-repeat;
+  }
+  .home-b .field-body > * { position: relative; }
+}
+/* Điện thoại: hàng ô màu bị lẻ thì dồn giữa, không lệch hết sang trái */
+@media (max-width: 559px) { .swatches { justify-content: center; } }

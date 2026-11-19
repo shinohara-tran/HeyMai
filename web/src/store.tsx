@@ -125,11 +125,14 @@ interface Store {
   removeEntry: (id: string) => Promise<void>;
   customCategories: CustomCategory[];
   addCustomCategory: (name: string, group: CustomCategory["group"]) => Promise<string | null>;
+  /** Đổi tên (name) hoặc xoá (null) mục riêng. Trả câu báo lỗi nếu không làm được (mục đang được dùng). */
+  editCustomCategory: (code: string, name: string | null) => Promise<string | null>;
   decisions: Decisions;
   decideTransfer: (key: string | string[], choice: "confirm" | "reject") => Promise<void>;
   clearDecisions: () => Promise<void>;
   lastCheckin: string | null;
   markCheckin: () => void;
+  unmarkCheckin: () => void;
   bloom: ReturnType<typeof weekBlooms> | null;
   checkinDays: string[];
   /** Chuỗi chốt sổ: chỉ có khi đã có kế hoạch */
@@ -485,6 +488,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return code;
   }, [runOk, data]);
 
+  const editCustomCategory = useCallback(async (code: string, name: string | null) => {
+    const cur = latest.current;
+    if (name === null) {
+      // Mục đang được dùng thì không xoá: khoản ghi tay, luật đã dạy, túi trong kế hoạch sẽ mất chỗ về.
+      const used = cur.entries.filter((e) => e.category === code).length + cur.sampleEntries.filter((e) => e.category === code).length;
+      const taught = Object.values(cur.rules).filter((c) => c === code).length;
+      const inPlan = !!plan && (code in plan.budgets || plan.fixed.some((f) => f.category === code));
+      if (used || taught || inPlan) {
+        return `Mục này đang dùng ở ${[used && `${used} khoản ghi tay`, taught && `${taught} quy tắc đã dạy`, inPlan && "kế hoạch"].filter(Boolean).join(", ")}. Chuyển những chỗ đó sang mục khác rồi xoá nha.`;
+      }
+    } else if (!name.trim()) return "Tên mục không được để trống.";
+    const next = name === null ? cur.customCategories.filter((c) => c.code !== code)
+      : cur.customCategories.map((c) => (c.code === code ? { ...c, name: name.trim().slice(0, 40) } : c));
+    if (!(await runOk({ customCategories: next }))) return "Chưa lưu được, thử lại nha.";
+    setCustom(next);
+    writeJson(KEYS.customCategories, next);
+    return null;
+  }, [runOk, plan]);
+
   const decideTransfer = useCallback(async (key: string | string[], choice: "confirm" | "reject") => {
     const keys = Array.isArray(key) ? key : [key];
     const cur = latest.current.decisions;
@@ -550,6 +572,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, [todayKey, isSample, markActive]);
 
+  /** Lỡ bấm chốt sổ: bỏ chốt hôm nay (chỉ hôm nay, ngày cũ giữ nguyên để chuỗi không bị sửa ngược). */
+  const unmarkCheckin = useCallback(() => {
+    // Hôm nay chưa ghi khoản nào thì ngày giữ chuỗi chỉ đến từ lần chốt này: bỏ luôn (hạt mai vừa thưởng cũng tính lại).
+    const own = isSample ? latest.current.sampleEntries : latest.current.entries;
+    if (!own.some((e) => e.date.startsWith(todayKey))) updateStreak((l) => ({ ...l, days: l.days.filter((d) => d !== todayKey) }));
+    if (isSample) { setSampleCheckins((d) => d.filter((x) => x !== todayKey)); return; }
+    setRealCheckins((d) => {
+      const next = d.filter((x) => x !== todayKey);
+      writeJson(KEYS.checkin, { last: next[next.length - 1] ?? null, days: next });
+      return next;
+    });
+  }, [todayKey, isSample, updateStreak]);
+
   const status = useMemo(
     () => (plan && data ? planStatus(plan, data.transactions, data.taxonomy, today) : null),
     [plan, data, today]);
@@ -610,8 +645,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     data, loading, error, files, needsReupload, retry, reanalyze,
     startStatement, startPlanMode, useSample, exitSample, resetAll, profileId: PROFILE_ID,
     rules, teach, removeRule, clearRules,
-    plan, setPlan, status, entries, saveEntry, removeEntry, customCategories, addCustomCategory,
-    decisions, decideTransfer, clearDecisions, lastCheckin, markCheckin, bloom, checkinDays,
+    plan, setPlan, status, entries, saveEntry, removeEntry, customCategories, addCustomCategory, editCustomCategory,
+    decisions, decideTransfer, clearDecisions, lastCheckin, markCheckin, unmarkCheckin, bloom, checkinDays,
     streak, markActive, repairStreak, savings, setSavings, savingsInfo,
     today, todayKey,
     month, setMonth: setMonthState, current, previous, view, setView, viewTx, months,

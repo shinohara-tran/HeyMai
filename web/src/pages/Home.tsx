@@ -40,7 +40,7 @@ function OverCard({ style }: { style?: CSSProperties }) {
 
 /** Chốt sổ ngay trong khối Hôm nay: Mai hỏi một câu, một nút. Lố thì ba cách bù hiện ở thẻ bên dưới. */
 function HeroCheckin({ onOver }: { onOver: () => void }) {
-  const { status: st, lastCheckin, todayKey, today, you } = useStore();
+  const { status: st, lastCheckin, todayKey, today, you, unmarkCheckin, toast } = useStore();
   const finish = useFinishCheckin();
   if (!st) return null;
   const done = lastCheckin === todayKey;
@@ -53,6 +53,11 @@ function HeroCheckin({ onOver }: { onOver: () => void }) {
       <Mascot mood={done ? "an-mung" : st.remainingToday < 0 ? "nhac-nho" : "chao-don"} size={56} decorative className="hc-face" />
       <p>{text}</p>
       {!done && <button className="btn btn-yellow" onClick={() => { if (!finish()) onOver(); }}>Chốt sổ</button>}
+      {done && (
+        <button className="btn btn-secondary btn-sm" onClick={() => { unmarkCheckin(); toast({ text: "Đã bỏ chốt sổ hôm nay. Ghi thêm rồi chốt lại nha." }); }}>
+          Bỏ chốt
+        </button>
+      )}
     </div>
   );
 }

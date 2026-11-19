@@ -1,4 +1,5 @@
-import { Check, Download, FileSpreadsheet, RotateCcw, Trash2, Upload } from "lucide-react";
+import { BarChart3, BellRing, Check, ClipboardList, Download, FileSpreadsheet, GraduationCap, HardDriveDownload, Palette, RotateCcw, ShieldCheck, Smile, Trash2, Upload, Wallet } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { CategoryIcon } from "../categories";
 import { AccentPicker, PronounPicker, ThemePicker } from "../components/Appearance";
@@ -10,6 +11,44 @@ import { catName, isPartyRule, partyRuleText } from "../components/Tx";
 import { Sheet } from "../components/ui";
 import { SOURCE_NAME, vnd, WALLETS } from "../format";
 import { useStore } from "../store";
+
+/** Một mục riêng: đổi tên hoặc xoá (mục đang dùng thì báo dùng ở đâu, không xoá). */
+function CustomCatRow({ code, name }: { code: string; name: string }) {
+  const { editCustomCategory, toast } = useStore();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async (next: string | null) => {
+    setBusy(true);
+    const err = await editCustomCategory(code, next);
+    setBusy(false);
+    if (err) { toast({ text: err, kind: "error" }); return; }
+    setDraft(null);
+    toast({ text: next === null ? `Đã xoá mục “${name}”.` : `Đã đổi tên thành “${next.trim()}”.` });
+  };
+  return (
+    <div className="settings-row">
+      <CategoryIcon code={code} />
+      {draft === null ? (
+        <div style={{ flex: 1 }}><div className="t">{name}</div><div className="d">Mục riêng</div></div>
+      ) : (
+        <input aria-label="Tên mục mới" value={draft} maxLength={40} autoFocus style={{ flex: 1 }}
+          onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void run(draft); if (e.key === "Escape") setDraft(null); }} />
+      )}
+      {draft === null ? <>
+        <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setDraft(name)}>Đổi tên</button>
+        <button className="icon-btn" disabled={busy} aria-label={`Xoá mục ${name}`} onClick={() => void run(null)}><Trash2 size={18} aria-hidden="true" /></button>
+      </> : <>
+        <button className="btn btn-primary btn-sm" disabled={busy || !draft.trim()} onClick={() => void run(draft)}>Lưu</button>
+        <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setDraft(null)}>Huỷ</button>
+      </>}
+    </div>
+  );
+}
+
+/** Tiêu đề từng phần Cài đặt: to, có icon riêng, nhìn là biết phần này để làm gì. */
+function SecTitle({ id, icon: Icon, children }: { id: string; icon: LucideIcon; children: React.ReactNode }) {
+  return <h2 id={id} className="sec-title"><span className="sec-ic" aria-hidden="true"><Icon size={22} /></span>{children}</h2>;
+}
 
 export function SettingsPage() {
   const {
@@ -42,11 +81,11 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="page narrow">
+    <div className="page narrow settings-page">
       <div className="page-head"><h1>Cài đặt</h1></div>
 
       <section className="card pad-lg" aria-labelledby="look-h">
-        <h2 id="look-h" className="card-title">Giao diện</h2>
+        <SecTitle id="look-h" icon={Palette}>Giao diện</SecTitle>
         <div className="settings-row">
           <div><div className="t" id="mode-l">Chế độ</div><div className="d">“Theo máy” tự đổi sáng tối theo điện thoại, máy tính của {you}.</div></div>
           <ThemePicker labelledBy="mode-l" />
@@ -62,12 +101,12 @@ export function SettingsPage() {
       </section>
 
       <section className="card pad-lg" id="nhac" aria-labelledby="remind-h">
-        <h2 id="remind-h" className="card-title">Nhắc chốt sổ mỗi tối</h2>
+        <SecTitle id="remind-h" icon={BellRing}>Nhắc chốt sổ mỗi tối</SecTitle>
         <ReminderSetup />
       </section>
 
       <section className="card pad-lg" aria-labelledby="me-h">
-        <h2 id="me-h" className="card-title">{Me} gọi {you} là gì?</h2>
+        <SecTitle id="me-h" icon={Smile}>{Me} gọi {you} là gì?</SecTitle>
         <div className="settings-row">
           <div className="t" id="pron-l">Xưng hô</div>
           <PronounPicker labelledBy="pron-l" />
@@ -82,7 +121,7 @@ export function SettingsPage() {
       </section>
 
       <section className="card pad-lg" aria-labelledby="wallet-h">
-        <h2 id="wallet-h" className="card-title">Ví và sao kê</h2>
+        <SecTitle id="wallet-h" icon={Wallet}>Ví và sao kê</SecTitle>
         <div className="settings-row" style={{ display: "block" }}>
           <div className="t" id="wallets-l" style={{ marginBottom: 8 }}>Ví {you} đang dùng</div>
           <div className="preset-chips" role="group" aria-labelledby="wallets-l">
@@ -128,20 +167,21 @@ export function SettingsPage() {
       </section>
 
       <section className="card pad-lg" aria-labelledby="mine-h">
-        <h2 id="mine-h" className="card-title">Kế hoạch và khoản ghi tay</h2>
+        <SecTitle id="mine-h" icon={ClipboardList}>Kế hoạch và khoản ghi tay</SecTitle>
         <div className="settings-row">
           <div><div className="t">Kế hoạch tháng</div><div className="d">{plan ? `Thu nhập ${vnd(plan.income)} · để dành ${vnd(plan.savings)}` : "Chưa có kế hoạch."}</div></div>
           <button className="btn btn-secondary btn-sm" onClick={() => navigate("ke-hoach")}>{plan ? "Xem" : "Lập kế hoạch"}</button>
         </div>
         <div className="settings-row">
-          <div><div className="t">Khoản ghi tay</div><div className="d">{entries.length} khoản{customCategories.length ? ` · ${customCategories.length} mục riêng: ${customCategories.map((c) => c.name).join(", ")}` : ""}</div></div>
+          <div><div className="t">Khoản ghi tay</div><div className="d">{entries.length} khoản</div></div>
           <button className="btn btn-secondary btn-sm" onClick={() => { setView("MANUAL"); navigate("giao-dich"); }}>Xem</button>
         </div>
+        {customCategories.map((c) => <CustomCatRow key={c.code} code={c.code} name={c.name} />)}
       </section>
 
       <section className="card pad-lg" aria-labelledby="rules-h">
-        <div className="section-head" style={{ marginTop: 0 }}>
-          <h2 id="rules-h">Quy tắc {you} đã dạy ({ruleList.length})</h2>
+        <SecTitle id="rules-h" icon={GraduationCap}>Quy tắc {you} đã dạy ({ruleList.length})</SecTitle>
+        <div className="section-head" style={{ marginTop: 0, justifyContent: "flex-end" }}>
           {ruleList.length > 0 && (
             <div style={{ display: "flex", gap: 4 }}>
               <button className="btn btn-ghost btn-sm" onClick={exportRules}><Download size={16} aria-hidden="true" /> Tải về</button>
@@ -171,7 +211,7 @@ export function SettingsPage() {
       </section>
 
       <section className="card pad-lg" id="sao-luu" aria-labelledby="backup-h">
-        <h2 id="backup-h" className="card-title">Sao lưu và chuyển máy</h2>
+        <SecTitle id="backup-h" icon={HardDriveDownload}>Sao lưu và chuyển máy</SecTitle>
         {sample ? <p className="text-2" style={{ margin: 0 }}>Đang xem dữ liệu mẫu nên chưa có gì để sao lưu.</p> : <BackupCreate />}
         <div className="settings-row">
           <div><div className="t">Có file sao lưu rồi?</div><div className="d">Mở trên máy mới để có lại kế hoạch, khoản ghi tay, quy tắc dạy {me}…</div></div>
@@ -181,7 +221,7 @@ export function SettingsPage() {
       </section>
 
       <section className="card pad-lg" aria-labelledby="usage-h">
-        <h2 id="usage-h" className="card-title">Giúp HeyMai tốt hơn</h2>
+        <SecTitle id="usage-h" icon={BarChart3}>Giúp HeyMai tốt hơn</SecTitle>
         <p className="text-2" style={{ margin: 0 }}>
           Đang dùng thử? Gửi cho nhóm làm HeyMai một file số liệu dùng: chỉ có <b>ngày mở app, ngày chốt sổ, số khoản ghi tay mỗi ngày</b>.
           Không có số tiền, ghi chú, danh mục, tên hay ngân hàng. File không tự gửi đi, {you} xem trước rồi tự gửi.
@@ -200,7 +240,7 @@ export function SettingsPage() {
       </section>
 
       <section className="card pad-lg" aria-labelledby="data-h">
-        <h2 id="data-h" className="card-title">Dữ liệu và quyền riêng tư</h2>
+        <SecTitle id="data-h" icon={ShieldCheck}>Dữ liệu và quyền riêng tư</SecTitle>
         <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: "0 0 4px" }}>
           HeyMai không cần tài khoản. Hồ sơ, kế hoạch, khoản ghi tay, quy tắc và file sao kê đều lưu <b>ngay trong trình duyệt này</b>.
           Mỗi hồ sơ trên máy có sổ riêng, không lẫn vào nhau, nhưng không có mật khẩu: ai mở được máy này là xem được.

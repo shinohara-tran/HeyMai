@@ -133,7 +133,18 @@ export function PlanPage() {
               </div>
               <div className="breakdown">
                 <div><span>Thu nhập{plan.irregular ? " (tháng thấp nhất)" : ""}</span><span className="num">{vnd(plan.income)}</span></div>
-                {extra > 0 && <div><span>Thu nhập thêm tháng này</span><span className="num">+{vnd(extra)}</span></div>}
+                {extra > 0 && st && (
+                  <div>
+                    <span>Thu nhập thêm {st.start.endsWith("-01") ? "tháng" : "kỳ"} này{" "}
+                      <button className="link-inline" aria-label="Bỏ khoản thu nhập thêm" onClick={() => {
+                        const rest = { ...plan.extra }; delete rest[st.monthKey];
+                        setPlan({ ...plan, extra: rest });
+                        toast({ text: `Đã bỏ ${vnd(extra)} thu nhập thêm. Mỗi ngày còn lại tính lại theo kế hoạch.` });
+                      }}>Bỏ</button>
+                    </span>
+                    <span className="num">+{vnd(extra)}</span>
+                  </div>
+                )}
                 <div><span>Khoản cố định</span><span className="num">{fixedTotal > 0 ? "−" : ""}{vnd(fixedTotal)}</span></div>
                 <div><span>Để dành</span><span className="num">{plan.savings > 0 ? "−" : ""}{vnd(plan.savings)}</span></div>
                 <div className="total"><span>Tiêu linh hoạt</span><b className="num">{vnd(st.flexBudget)}</b></div>
