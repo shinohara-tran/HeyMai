@@ -1105,8 +1105,8 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 /* Điện thoại hẹp (360–379px): Mai nhỏ lại, số co 10% để không chạm Mai */
 @media (max-width: 379px) {
   .hero-mai { width: 96px; }
-  .field-body:has(> .hero-mai) > :is(.hero-label, .big-money, .hero-cap, .field-row, .delta) { margin-right: 84px; }
-  .field-body:has(> .hero-mai) .big-money { --bm-k: 0.76; }
+  .field-body:has(> .hero-mai) > :is(.hero-label, .big-money, .hero-cap, .field-row, .delta) { margin-right: 100px; }
+  .field-body:has(> .hero-mai) .big-money { --bm-k: 0.72; }
 }
 .field-body .hero-label { margin-top: var(--s3); font-size: var(--fs-body); font-weight: 700; color: var(--field-sub); line-height: 1.4; }
 .field-body .big-money { margin-top: 6px; color: var(--field-num); }
@@ -1114,28 +1114,60 @@ dialog.sheet[open] { animation: sheet-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 .hero-cap .link-inline { margin-top: 4px; }
 /* Ô số chính sáng hơn nền khối: con số quan trọng nhất màn hình nổi lên, không chìm vào màu khối */
 .hero-key {
-  margin-top: var(--s3); padding: var(--s4) var(--s5); border-radius: var(--r-lg); background: #FFFFFF; align-self: start; width: fit-content; min-width: min(100%, 320px);
+  margin-top: var(--s3); padding: var(--s4) var(--s5); border-radius: var(--r-lg); background: #FFFFFF; align-self: stretch;
   --field-num: var(--ink); --field-sub: #5A4F75; --hero-tail: var(--accent-text-l);
 }
 .hero-key .hero-label { margin-top: 0; }
 /* Hàng số nhanh dưới ô số chính: ô nhỏ nền nhạt của khối */
-.hero-stats { list-style: none; margin: var(--s3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
-.hero-stats li { display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; border-radius: var(--r-md); background: var(--field-chip, rgb(255 255 255 / 0.55)); color: var(--field-ink, var(--text)); min-width: 92px; }
-.hero-stats b { font-family: var(--font-display); font-size: var(--fs-head); font-weight: 800; line-height: 1.1; }
-.hero-stats span { font-size: var(--fs-meta); font-weight: 600; opacity: 0.85; }
+/* Ô số phụ (hàng dưới số chính): chia đều hết hàng, không ô nào lẻ ra hay chừa khoảng trống; số to, căn giữa.
+   Vẫn nhỏ hơn số chính: mỗi màn chỉ một con số to nhất. */
+.hero-stats, .hero-chips { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s2); }
+.hero-stats li, .hero-chips span {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 80px;
+  padding: 12px 10px; border-radius: var(--r-md); text-align: center; background: var(--field-chip, rgb(255 255 255 / 0.55)); color: var(--field-ink, var(--text));
+}
+.hero-stats b, .hero-chips b { font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1.05; color: var(--field-ink, var(--text)); }
+.hero-stats span, .hero-chips span { font-size: 15px; font-weight: 700; line-height: 1.3; }
+.hero-stats span { opacity: 0.88; }
+@media (max-width: 559px) { .hero-stats b, .hero-chips b { font-size: 24px; } .hero-stats span, .hero-chips span { font-size: 14px; } }
 .page-hero .hero-stats li { background: rgb(255 255 255 / 0.6); color: inherit; }
 [data-theme="dark"] .page-hero .hero-stats li { background: rgb(0 0 0 / 0.25); }
 /* Cành mai Alice vẽ (bộ Vườn mai): gắn ở góc thẻ, nằm sau chữ, không bắt chuột */
-.hero-key { position: relative; padding-right: calc(var(--s5) + 40px); }
-.hero-key::after { content: ""; position: absolute; top: -20px; right: -22px; width: 92px; aspect-ratio: 320 / 311; background: url("./assets/canh-goc-phai.webp") center / contain no-repeat; pointer-events: none; }
+.hero-key { position: relative; padding-right: calc(var(--s5) + 64px); }
+.hero-key::after {
+  content: ""; position: absolute; top: -18px; right: -14px; width: 168px; height: calc(100% + 18px); pointer-events: none;
+  background:
+    url("./assets/decor/canh-goc-roi.webp") right top / 150px auto no-repeat,
+    url("./assets/decor/canh-roi-3.webp") right 34px bottom 30px / 20px auto no-repeat,
+    url("./assets/decor/canh-roi-5.webp") right 76px bottom 14px / 16px auto no-repeat;
+}
+@media (max-width: 559px) { .hero-key::after { width: 128px; background-size: 112px auto, 18px auto, 14px auto; } }
 .page-hero { position: relative; }
-.page-hero::before { content: ""; position: absolute; top: 0; right: 168px; width: 64px; aspect-ratio: 225 / 320; background: url("./assets/canh-ru.webp") top / contain no-repeat; pointer-events: none; }
+.page-hero::before {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 360px; pointer-events: none;
+  background:
+    url("./assets/decor/canh-ru-3.webp") left 24px top / 92px auto no-repeat,
+    url("./assets/decor/canh-ngang-6.webp") right 8px bottom 6px / 230px auto no-repeat,
+    url("./assets/decor/la-cum.webp") left 128px bottom 26px / 64px auto no-repeat,
+    url("./assets/decor/canh-roi-3.webp") right 196px top 38px / 22px auto no-repeat,
+    url("./assets/decor/canh-roi-5.webp") right 22px top 22px / 18px auto no-repeat;
+}
+.page-hero .ph-main { position: relative; z-index: 1; }
 :is(section[aria-labelledby="pm-h"], section[aria-labelledby="sum-h"]) { position: relative; overflow: hidden; }
-:is(section[aria-labelledby="pm-h"], section[aria-labelledby="sum-h"])::after { content: ""; position: absolute; right: -8px; top: -10px; width: 96px; aspect-ratio: 320 / 311; background: url("./assets/canh-goc-phai.webp") center / contain no-repeat; pointer-events: none; }
+:is(section[aria-labelledby="pm-h"], section[aria-labelledby="sum-h"])::after { content: ""; position: absolute; right: -6px; top: -8px; width: 132px; height: 100px; pointer-events: none;
+  background: url("./assets/decor/canh-goc-roi.webp") right top / 124px auto no-repeat; }
 :is(section[aria-labelledby="pm-h"], section[aria-labelledby="sum-h"]) > * { position: relative; z-index: 1; }
-:is(#pm-h, #sum-h) { padding-right: 72px; }   /* tiêu đề xuống dòng trước cành góc phải, không chữ nào nằm dưới cành */
-@media (max-width: 559px) { .page-hero::before { display: none; } }   /* màn hẹp: cành rủ đè lên tiêu đề */
-@media (min-width: 560px) { .ph-title > :not(h1) { margin-right: 76px; } }   /* nút chọn tháng nằm trái cành rủ, không dính vào cành */
+:is(#pm-h, #sum-h) { padding-right: 104px; }
+@media (max-width: 559px) {
+  :is(section[aria-labelledby="pm-h"], section[aria-labelledby="sum-h"])::after { width: 100px; height: 76px; background-size: 94px auto; }
+  :is(#pm-h, #sum-h) { padding-right: 76px; }
+}   /* tiêu đề xuống dòng trước cành góc phải, không chữ nào nằm dưới cành */
+/* màn hẹp: không có Mai, chỉ một cành góc nhỏ trên phải; tiêu đề chừa chỗ để không chữ nào nằm dưới cành */
+@media (max-width: 767px) {
+  .page-hero::before { width: 96px; background: url("./assets/decor/canh-goc-roi.webp") right -6px top -6px / 92px auto no-repeat; }
+  .page-hero .ph-title h1 { padding-right: 48px; font-size: 30px; }
+}
+@media (min-width: 768px) { .page-hero .ph-main { padding-right: 300px; } }   /* chữ, nút chọn tháng không nằm dưới cụm cành và Mai */
 .plan-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
 @media (min-width: 1024px) { .plan-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); } }
 [data-theme="dark"] .hero-key { background: #FFF7E7; }
@@ -1376,9 +1408,6 @@ button.ms-tile:hover { transform: translateY(-1px); }
 .hs-title { margin: 0; font-size: var(--fs-body); font-weight: 700; color: var(--field-sub); }
 .hs-pct { display: inline-block; margin: 0 4px; padding: 2px 10px; border-radius: var(--r-md); background: var(--yellow); color: var(--ink); font-family: var(--font-display); font-size: 1.75em; font-weight: 800; line-height: 1.15; vertical-align: -0.12em; }
 /* Trang Giao dịch: ba ô số to hơn cho kín chỗ; biểu đồ chi theo ngày nằm trong ô nền sáng, cột và vạch mức đậm hơn để không chìm vào nền */
-.tx-list-page .hero-stats li { flex: 1 1 120px; padding: 12px 18px; }
-.tx-list-page .hero-stats b { font-size: 28px; }
-.tx-list-page .hero-stats span { font-size: var(--fs-body); }
 .tx-list-page .field-side .hs { padding: var(--s4); border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 1px 0 var(--line), 0 6px 18px rgb(0 0 0 / 0.08);
   --viz-bar: color-mix(in oklab, var(--accent) 38%, var(--surface)); --grid: var(--border-strong); }
 .tx-list-page .field-side .hs .hs-title { color: var(--text); }
@@ -1667,9 +1696,7 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
 /* ==========================================================================
    Đợt 1 giao diện mới (mockup "new UI"): khối Hôm nay có chip + chốt sổ, phong bì hôm nay, vườn mai gọn
    ========================================================================== */
-.hero-chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: 10px; }
-.hero-chips span { display: flex; flex-direction: column; gap: 2px; min-width: 128px; padding: 10px 16px; border-radius: var(--r-md); background: var(--field-chip); color: var(--field-sub); font-size: var(--fs-meta); font-weight: 700; }
-.hero-chips b { color: var(--field-ink); font-family: var(--font-display); font-size: var(--fs-head); font-weight: 800; line-height: 1.1; }
+.hero-chips span { color: var(--field-sub); }
 .hero-checkin {
   display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); padding: var(--s3) var(--s3) var(--s3) var(--s4);
   border-radius: var(--r-lg); background: var(--surface); color: var(--text);
@@ -1754,13 +1781,13 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
 .page-hero.ph-mint { background: color-mix(in oklab, var(--success) 14%, var(--surface)); color: var(--text); }
 .ph-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
 .ph-title { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
-.ph-title h1 { margin: 0; font-family: var(--font-display); font-size: var(--fs-display); font-weight: 800; line-height: 1.05; color: var(--text); }
+.ph-title h1 { margin: 0; font-family: var(--font-display); font-size: var(--fs-display); font-weight: 800; line-height: 1.05; color: var(--text); text-wrap: balance; }
 .ph-stat { margin: 0; display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
-.ph-stat b { font-family: var(--font-display); font-size: 56px; font-weight: 800; line-height: 1; color: var(--text); }
+.ph-stat b { font-family: var(--font-display); font-size: 64px; font-weight: 800; line-height: 1; color: var(--text); }
 .ph-stat span { font-weight: 700; color: inherit; }
 .ph-text { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
-.ph-mai { flex: none; }
-@media (max-width: 559px) { .ph-mai { display: none; } }
+.ph-mai { flex: none; position: absolute; right: 76px; top: 50%; translate: 0 -54%; z-index: 1; }
+@media (max-width: 767px) { .ph-mai { display: none; } }
 
 /* Ghi khoản chi: bàn phím số (điện thoại) và phong bì còn bao nhiêu */
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }

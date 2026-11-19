@@ -405,7 +405,7 @@ export function PageHero({ title, stat, statLabel, tone = "lilac", mood = "huong
         {children && <p className="ph-text">{children}</p>}
         {stats && <ul className="hero-stats">{stats}</ul>}
       </div>
-      <MaiFrame shape="tron" size={128} className="ph-mai"><Mascot mood={mood} size={84} decorative /></MaiFrame>
+      <MaiFrame shape="tron" size={150} className="ph-mai"><Mascot mood={mood} size={100} decorative /></MaiFrame>
     </header>
   );
 }
