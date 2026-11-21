@@ -1,7 +1,8 @@
 import { ChevronRight } from "lucide-react";
 import { useMemo, useState, type CSSProperties } from "react";
 import { dateShort, dayHeading } from "../format";
-import { dayBloom, pastWeeks, type BloomDay } from "../planMath";
+import { dayBloom, monthTrees, pastWeeks, type BloomDay } from "../planMath";
+import { MonthTreeArt, treeLine } from "./MonthTree";
 import { useStore } from "../store";
 import { addDays, MILESTONES, REPAIR_DAYS, SEED_MAX } from "../streak";
 import { Bloom } from "./Flower";
@@ -100,6 +101,7 @@ export function Garden() {
     const y = today.getFullYear(), m = today.getMonth(), n = new Date(y, m + 1, 0).getDate();
     return Array.from({ length: n }, (_, i) => dayBloom(plan, data.transactions, data.taxonomy, new Date(y, m, i + 1, 12), today, checkins, active, plan.createdAt ?? null));
   }, [plan, data, today, checkinDays]);
+  const trees = useMemo(() => (plan && data ? monthTrees(plan, data.transactions, data.taxonomy, today, checkinDays) : []), [plan, data, today, checkinDays]);
   if (!s) return null;
   const full = weeks.filter((w) => w.blooms === 7).length;
   const count = (st: string) => month.filter((d) => d.state === st).length;
@@ -115,6 +117,18 @@ export function Garden() {
         <div><b className="num">{count("bloom")}</b><span>bông nở tháng này</span></div>
         <div><b className="num">{s.seeds}/{SEED_MAX}</b><span>hạt mai giữ chuỗi</span></div>
       </div>
+      {trees[0] && (
+        <section className="card tree-now" aria-labelledby="tree-h">
+          <MonthTreeArt tree={trees[0]} />
+          <div className="tree-text">
+            <h3 id="tree-h">Cây mai tháng {Number(trees[0].month.slice(5))}</h3>
+            <p>{treeLine(trees[0], true)}</p>
+            <span className="tree-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (trees[0].blooms / trees[0].goal) * 100)}%` }} /></span>
+            <small>Mỗi ngày tiêu trong mức là một bông. Sang tháng mới {you} có cây mới, cây cũ vẫn ở trong vườn.</small>
+          </div>
+        </section>
+      )}
+
       {month.length > 0 && (
         <div className="card garden-cal">
           <div className="gc-grid" role="list" aria-label={`Tháng ${today.getMonth() + 1}: ${count("bloom")} ngày nở, ${count("over")} ngày rơi cánh, ${count("empty")} ngày chưa ghi`}>
@@ -130,6 +144,19 @@ export function Garden() {
           <p className="gc-legend">Nở: trong mức · Rơi cánh: lỡ vượt, vẫn giữ chuỗi ({count("over")}) · Nụ: chưa ghi ({count("empty")})</p>
         </div>
       )}
+
+      {trees.length > 1 && <>
+        <h3 className="mini-h">Vườn cây các tháng · {trees.slice(1).filter((t) => t.stage === "ro").length} cây nở rộ</h3>
+        <div className="tree-grid">
+          {trees.slice(1).map((t) => (
+            <div key={t.month} className="tree-cell">
+              <MonthTreeArt tree={t} width={120} />
+              <b>Tháng {Number(t.month.slice(5))}/{t.month.slice(2, 4)}</b>
+              <small>{treeLine(t, false)}</small>
+            </div>
+          ))}
+        </div>
+      </>}
 
       <h3 className="mini-h">Huy hiệu</h3>
       <div className="award-grid">

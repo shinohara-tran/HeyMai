@@ -1,5 +1,5 @@
 /* Kiểm tra nhanh phần tính kế hoạch và ô nhập tiền. Chạy: npm test */
-import { applyRecap, planPeriod, periodLabel } from "../src/planMath";
+import { applyRecap, monthTrees, planPeriod, periodLabel, TREE_GOAL } from "../src/planMath";
 import { defaultBudgets, incomeToAsk, planStatus, suggestPlan, emptyPlan, weekBlooms, fixedFromSeries, isFixedTx, wideFixedCategories, fixedSeriesIds } from "../src/planMath";
 import { upcomingCharges, recentChanges, nextAfter } from "../src/recurring";
 import { addDays, computeStreak, googleCalendarUrl, logDay, reminderIcs, sampleLog } from "../src/streak";
@@ -162,6 +162,19 @@ assert(states === "empty,bloom,over,bloom,bloom,bloom,today", "05→11/10: trư�
 assert(wb.streak === 3 && wb.blooms === 4, `chuỗi 3 ngày (08–10), 4 bông (${wb.streak}, ${wb.blooms})`);
 const wb2 = weekBlooms(p2, bTx, tax, today, ["2026-10-08", "2026-10-11"]);
 assert(wb2.days[6].state === "bloom" && wb2.streak === 4, "chốt sổ hôm nay mà còn trong mức thì nở luôn, chuỗi thành 4");
+
+// ---- mỗi tháng một cây mai ----
+{
+  const t1 = monthTrees(p2, bTx, tax, today, ["2026-10-08"]);
+  assert(t1.length === 1 && t1[0].month === "2026-10" && t1[0].blooms === 4 && t1[0].overs === 1 && t1[0].goal === TREE_GOAL && t1[0].stage === "chom",
+    "cây tháng 10: 4 bông, 1 ngày rơi cánh, mục tiêu 20, mới chớm nở; tháng trước ngày lập kế hoạch không có cây " + JSON.stringify(t1));
+  const p3 = { ...plan, createdAt: "2026-10-25" };
+  const days = ["2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31"];
+  const t2 = monthTrees(p3, [], tax, new Date(2026, 9, 31, 20), days);
+  assert(t2[0].goal === 7 && t2[0].blooms === 7 && t2[0].stage === "ro", "tháng đầu dùng giữa chừng: mục tiêu là số ngày còn lại (7), đủ 7 bông thì nở rộ " + JSON.stringify(t2[0]));
+  const t3 = monthTrees(p3, [], tax, new Date(2026, 10, 2, 20), days);
+  assert(t3.length === 2 && t3[0].month === "2026-11" && t3[0].blooms === 0 && t3[1].stage === "ro", "sang tháng mới: cây mới bắt đầu, cây tháng trước vẫn nở rộ trong vườn");
+}
 
 // ---- khoản định kỳ: cố định theo đúng khoản, không theo cả danh mục ----
 {

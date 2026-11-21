@@ -1948,3 +1948,20 @@ dialog.sheet[open]::backdrop { animation: fade-in 0.28s var(--ease-std); }
   .page-hero::before { width: 252px; background-position: left 8px top, right 8px bottom 6px, left 96px bottom 26px, right 150px top 38px, right 22px top 22px; background-size: 84px auto, 200px auto, 56px auto, 20px auto, 16px auto; }
   .ph-mai { right: 56px; }
 }
+
+/* Mỗi tháng một cây mai (Vườn mai) */
+.tree-now { display: flex; align-items: center; gap: var(--s4); padding: var(--s4); }
+.tree-now .month-tree { flex: none; max-width: 46%; height: auto; }
+.tree-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tree-text h3 { margin: 0; font-family: var(--font-display); font-size: var(--fs-head); font-weight: 800; }
+.tree-text p { margin: 0; font-weight: 700; text-wrap: balance; }
+.tree-text small { color: var(--text-3); font-size: var(--fs-meta); line-height: 1.4; }
+.tree-bar { display: block; height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.tree-bar i { display: block; height: 100%; border-radius: inherit; background: #FF8FB3; }
+.tree-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--s2); }
+.tree-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--s2); border-radius: var(--r-lg); background: var(--surface); text-align: center; }
+.tree-cell b { font-size: var(--fs-body); }
+.tree-cell small { color: var(--text-3); font-size: var(--fs-meta); }
+.month-tree.mt-ro { filter: drop-shadow(0 4px 10px rgb(255 143 179 / 0.35)); }
+[data-theme="dark"] .month-tree { --tree-wood: #C9A3B8; --tree-ground: #3A2C4F; }
+@media (max-width: 559px) { .tree-now { flex-direction: column; text-align: center; } .tree-now .month-tree { max-width: 100%; } }

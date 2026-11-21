@@ -398,6 +398,43 @@ export function pastWeeks(plan: Plan, transactions: Transaction[], tax: Category
   return out;
 }
 
+/* ------------------------------------------------------------------ mỗi tháng một cây mai */
+
+/** Một tháng gom đủ ngần này bông nở (ngày tiêu trong mức) thì cây "nở rộ". Tháng bắt đầu dùng giữa chừng thì
+ *  mục tiêu là số ngày còn lại của tháng từ ngày lập kế hoạch, để tháng đầu vẫn có thể nở rộ. */
+export const TREE_GOAL = 20;
+export type TreeStage = "nu" | "chom" | "no" | "ro";
+export interface MonthTree { month: string; blooms: number; overs: number; goal: number; stage: TreeStage }
+
+/** Cây mai từng tháng, tháng này trước, lùi tối đa ``count`` tháng nhưng không trước tháng lập kế hoạch.
+ *  Sang tháng mới là cây mới (cây cũ vẫn giữ trong vườn): không ai mất gì, chỉ có một khởi đầu mới. */
+export function monthTrees(plan: Plan, transactions: Transaction[], tax: Category[], today: Date, checkinDays: string[], count = 12): MonthTree[] {
+  const checkins = new Set(checkinDays);
+  const activeDays = new Set(transactions.map((t) => t.time.slice(0, 10)));
+  const since = plan.createdAt ?? null;
+  const out: MonthTree[] = [];
+  for (let k = 0; k < count; k++) {
+    const y = today.getFullYear(), m = today.getMonth() - k;
+    const n = new Date(y, m + 1, 0).getDate();
+    const month = monthKeyOf(new Date(y, m, 1, 12));
+    if (since && `${month}-${String(n).padStart(2, "0")}` < since) break;
+    let blooms = 0, overs = 0, possible = 0;
+    for (let d = 1; d <= n; d++) {
+      const day = new Date(y, m, d, 12), key = isoDay(day);
+      if (since && key < since) continue;
+      possible++;
+      if (key > isoDay(today)) continue;
+      const st = dayBloom(plan, transactions, tax, day, today, checkins, activeDays, since).state;
+      if (st === "bloom") blooms++;
+      if (st === "over") overs++;
+    }
+    const goal = Math.max(1, Math.min(TREE_GOAL, possible));
+    const stage: TreeStage = blooms >= goal ? "ro" : blooms * 2 >= goal ? "no" : blooms > 0 ? "chom" : "nu";
+    out.push({ month, blooms, overs, goal, stage });
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ thử trước khi mua */
 
 export interface WhatIf {
