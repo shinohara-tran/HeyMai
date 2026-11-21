@@ -158,12 +158,45 @@ function parseSms(raw: string, plain: string, history: ManualEntry[]): QuickGues
   return { ...got, note, category: guessCategory(note, got.direction, history), date, fromSms: true };
 }
 
+/* ------------------------------------------------------------------ thông báo đẩy của MoMo */
+
+/** Thông báo của app MoMo (chép từ ảnh chụp thật 11/2026): chuyển đi, nhận tiền, nạp / rút ngân hàng, Quỹ tiền thưởng.
+ *  Số tiền lấy đúng sau "số tiền", không lấy số tài khoản đứng sau. Không khớp kiểu nào thì trả null. */
+function parseMomo(raw: string, plain: string, history: ManualEntry[]): QuickGuess | null {
+  const amt = plain.match(/\bSO TIEN:? ([\d.]+) ?D\b/);
+  if (!amt) return null;
+  const amount = Number(amt[1].replace(/\./g, ""));
+  if (!amount) return null;
+  const at = (m: RegExpMatchArray, g = 1) => {           // đoạn gốc (giữ dấu, hoa / thường) ứng với nhóm g của plain
+    if (raw.length !== plain.length) return m[g];
+    const i = m.index! + m[0].indexOf(m[g]);
+    return raw.slice(i, i + m[g].length).trim();
+  };
+  const base = { amount, date: null, fromSms: true } as const;
+  // Nạp tiền từ ngân hàng vào ví, rút tiền ví về ngân hàng: chỉ đổi ví, không phải chi hay thu.
+  let m = plain.match(/\bNAP THANH CONG SO TIEN [\d.]+ ?D TU NGAN HANG (\S+) VAO VI MOMO/);
+  if (m) return { ...base, direction: "credit", note: `Nạp từ ${at(m)} vào MoMo`, category: null, transfer: true };
+  m = plain.match(/\bRUT THANH CONG SO TIEN [\d.]+ ?D VE TAI KHOAN NGAN HANG (?:LIEN KET )?(\S+)/);
+  if (m) return { ...base, direction: "debit", note: `Rút từ MoMo về ${at(m).replace(/\.$/, "")}`, category: null, transfer: true };
+  // "Bạn đã chuyển / giao dịch thành công số tiền 27.000 đ đến TRAN VAN A/8894131319 (BIDV), tài khoản …"
+  m = plain.match(/\bBAN DA (?:CHUYEN|GIAO DICH) THANH CONG SO TIEN [\d.]+ ?D DEN (.+?)(?:\/\S+)? \(/);
+  if (m) { const note = at(m); return { ...base, direction: "debit", note, category: guessCategory(note, "debit", history) }; }
+  // "Nhận tiền chuyển khoản từ TÊN … kèm lời nhắn: "…"", "Nhận tiền từ Tên Có Dấu … về ví MoMo"
+  m = plain.match(/\bNHAN TIEN (?:CHUYEN KHOAN )?TU (.+?) SO TIEN\b/);
+  if (m) { const note = `Nhận từ ${at(m)}`; return { ...base, direction: "credit", note, category: guessCategory(note, "credit", history) }; }
+  // "Bạn vừa nhận số tiền 9 đ vào Quỹ tiền thưởng"
+  if (/\bVAO QUY TIEN THUONG\b/.test(plain)) return { ...base, direction: "credit", note: "Quỹ tiền thưởng MoMo", category: "hoan_tien" };
+  return null;
+}
+
 /** Đọc một dòng gõ nhanh hoặc một tin nhắn ngân hàng. Không hiểu (hoặc không chắc) thì trả null. */
 export function parseQuick(text: string, history: ManualEntry[] = []): QuickGuess | null {
   // Gọn khoảng trắng, dựng sẵn dấu (NFC) để chuỗi bỏ dấu dài đúng bằng chuỗi gốc: cắt ghi chú cùng vị trí.
   const raw = text.normalize("NFC").replace(/\s+/g, " ").trim();
   if (!raw) return null;
   const plain = normalize(raw);
+  const momo = parseMomo(raw, plain, history);
+  if (momo) return momo;
   if (SMS.test(plain)) return parseSms(raw, plain, history);
 
   const tok = moneyToken(raw);

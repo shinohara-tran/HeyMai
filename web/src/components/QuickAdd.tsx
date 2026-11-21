@@ -137,7 +137,7 @@ function QuickAddForm({ preset }: { preset: QuickPreset }) {
     setQuick(text);
     const g = parseQuick(text, entries);
     if (!g) { setHeard(text.trim() ? `${Me} chưa thấy số tiền, gõ kiểu “phở 45k” nha.` : null); return; }
-    if (g.transfer) { setHeard(`Đây là ${vnd(g.amount)} chuyển sang ví điện tử của ${you}: tiền chỉ đổi ví nên không cần ghi là khoản chi nha.`); return; }
+    if (g.transfer) { setHeard(`Đây là ${vnd(g.amount)} chuyển giữa các ví của ${you} (${g.note.toLowerCase()}): tiền chỉ đổi ví nên không cần ghi là khoản chi hay thu nha.`); return; }
     // Chữ gõ tay chỉ đổi sang "Tiền vào" khi có dấu hiệu (+, lương, thưởng…); không có dấu hiệu thì giữ tab đang chọn.
     // Tin nhắn ngân hàng thì có dấu +/− thật nên theo tin nhắn.
     const dir: Direction = g.fromSms || g.direction === "credit" ? g.direction : direction;
