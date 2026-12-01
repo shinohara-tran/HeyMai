@@ -441,7 +441,7 @@ import { parseQuick } from "../src/quickParse";
 {
   const q = (s: string) => parseQuick(s)!;
   const out = q("Chuyển tiền thành công\nBạn đã chuyển thành công số tiền 50.000 đ đến LE VAN AN (MBBank), số tài khoản 0912345678.");
-  assert(out.amount === 50_000 && out.direction === "debit" && out.note === "LE VAN AN", "MoMo chuyển đi: số tiền sau “số tiền”, không lấy số tài khoản " + JSON.stringify(out));
+  assert(out.amount === 50_000 && out.direction === "debit" && out.note === "LE VAN AN" && out.category === "chuyen_nguoi_khac", "MoMo chuyển đi: số tiền sau “số tiền”, không lấy số tài khoản " + JSON.stringify(out));
   const qr = q("Chuyển tiền/thanh toán thành công\nBạn đã giao dịch thành công số tiền 27.000 đ đến TRAN VAN BINH/8894131319 (BIDV), tài khoản KOV1399896V1.");
   assert(qr.amount === 27_000 && qr.note === "TRAN VAN BINH", "MoMo thanh toán QR: bỏ “/số tài khoản” sau tên " + JSON.stringify(qr));
   const in1 = q("Nhận tiền chuyển khoản từ LE VAN AN\nSố tiền 50.000 đ, kèm lời nhắn: \"LE VAN AN chuyen tien\".");

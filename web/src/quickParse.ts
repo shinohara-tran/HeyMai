@@ -180,10 +180,10 @@ function parseMomo(raw: string, plain: string, history: ManualEntry[]): QuickGue
   if (m) return { ...base, direction: "debit", note: `Rút từ MoMo về ${at(m).replace(/\.$/, "")}`, category: null, transfer: true };
   // "Bạn đã chuyển / giao dịch thành công số tiền 27.000 đ đến TRAN VAN A/8894131319 (BIDV), tài khoản …"
   m = plain.match(/\bBAN DA (?:CHUYEN|GIAO DICH) THANH CONG SO TIEN [\d.]+ ?D DEN (.+?)(?:\/\S+)? \(/);
-  if (m) { const note = at(m); return { ...base, direction: "debit", note, category: guessCategory(note, "debit", history) }; }
+  if (m) { const note = at(m); return { ...base, direction: "debit", note, category: guessCategory(note, "debit", history) ?? "chuyen_nguoi_khac" }; }
   // "Nhận tiền chuyển khoản từ TÊN … kèm lời nhắn: "…"", "Nhận tiền từ Tên Có Dấu … về ví MoMo"
   m = plain.match(/\bNHAN TIEN (?:CHUYEN KHOAN )?TU (.+?) SO TIEN\b/);
-  if (m) { const note = `Nhận từ ${at(m)}`; return { ...base, direction: "credit", note, category: guessCategory(note, "credit", history) }; }
+  if (m) { const note = `Nhận từ ${at(m)}`; return { ...base, direction: "credit", note, category: guessCategory(note, "credit", history) ?? "nhan_tu_nguoi_khac" }; }
   // "Bạn vừa nhận số tiền 9 đ vào Quỹ tiền thưởng"
   if (/\bVAO QUY TIEN THUONG\b/.test(plain)) return { ...base, direction: "credit", note: "Quỹ tiền thưởng MoMo", category: "hoan_tien" };
   return null;
