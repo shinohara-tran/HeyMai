@@ -151,3 +151,12 @@ THANH TOAN DU NO VI TRA SAU,tra_no,2,MoMo thật — trả dư nợ Ví Trả Sa
 CTDL,hoa_don,2,MoMo thật — tiền điện (Công ty Điện lực)
 DIEN LUC,hoa_don,2,từ khoá chung — tiền điện
 TIEN HOAN,hoan_tien,2,MoMo thật — nhận tiền hoàn
+CASHOUT,tu_chuyen,2,sao kê thật — rút tiền từ ví điện tử (ZaloPay-CASHOUT) về tài khoản của mình
+YOUTUBEPREMIUM,giai_tri,1,sao kê thật — thẻ Mastercard ghi liền "Google YouTubePremium"
+DISCORD,giai_tri,1,sao kê thật — Discord Nitro trả bằng thẻ
+PATREON,giai_tri,1,sao kê thật — Patreon trả bằng thẻ
+CLASH OF CLANS,giai_tri,1,sao kê thật — mua trong game qua Google Play
+OPENAI,hoc_tap,1,sao kê thật — ChatGPT (sinh viên dùng để học)
+CHATGPT,hoc_tap,1,sao kê thật — ChatGPT qua Google Play / App Store
+AEON,nhu_yeu_pham,1,sao kê thật — AEON / Aeon Mall (siêu thị)
+STEAMGAMES,giai_tri,1,sao kê thật — thẻ ghi liền "STEAMGAMES.COM" (mua game trên Steam)

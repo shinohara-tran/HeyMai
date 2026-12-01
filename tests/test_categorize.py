@@ -245,3 +245,24 @@ def test_tu_khoa_trung_chi_duoc_khi_tach_chieu_tien():
     bad = io.StringIO("tu_khoa,danh_muc,uu_tien\nABC,an_uong,2\nABC,tiet_kiem,2\n")
     with pytest.raises(CategoryError, match="trùng"):
         load_rules(bad, load_taxonomy())
+
+
+def test_tien_vao_ten_nguoi_chuyen_khong_bi_doc_thanh_tu_khoa():
+    """Tên người chuyển "LUU LUONG MANH DUNG" không phải lương; tiền vào có tên người mà không luật nào khớp
+    thì đoán "nhận từ người khác" (nguồn "type" để Mai hỏi lại), không để "chưa rõ"."""
+    base = dict(source="MB", transfer_status=pd.NA, has_time=True, row_no=0, balance_after=pd.NA, counterparty_bank="MB")
+    tx = pd.DataFrame([
+        dict(base, txn_id="MB:1", description="LUU LUONG MANH DUNG QR chuyen tien", counterparty="LUU LUONG MANH DUNG",
+             direction="credit", amount=500_000, signed_amount=500_000),
+        dict(base, txn_id="MB:2", description="mozamoza. TU: PHAN VAN BINH", counterparty="PHAN VAN BINH",
+             direction="credit", amount=200_000, signed_amount=200_000),
+        dict(base, txn_id="MB:3", description="LUONG THANG 11 CTY ABC", counterparty="CONG TY ABC",
+             direction="credit", amount=9_000_000, signed_amount=9_000_000),
+        dict(base, txn_id="MB:4", description="ZaloPay-CASHOUT-O5CO7KFDQ9J2-B2C", counterparty=pd.NA,
+             direction="credit", amount=100_000, signed_amount=100_000),
+    ])
+    out = categorize(tx).set_index("txn_id")
+    assert out.loc["MB:1", "category"] == "nhan_tu_nguoi_khac" and out.loc["MB:1", "category_source"] == "type"
+    assert out.loc["MB:2", "category"] == "nhan_tu_nguoi_khac"
+    assert out.loc["MB:3", "category"] == "luong", "lương ghi trong nội dung vẫn nhận ra"
+    assert out.loc["MB:4", "category"] == "tu_chuyen", "rút từ ví điện tử về tài khoản mình là tự chuyển"

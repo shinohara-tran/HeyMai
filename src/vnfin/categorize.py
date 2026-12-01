@@ -40,6 +40,7 @@ SOURCE_UNKNOWN = "unknown"
 SOURCE_USER = "user_rule"
 SOURCE_OWNER = "owner"
 PRIORITY_SOURCE = {1: "merchant", 2: "keyword", 3: "type"}
+GIFT_IN = "nhan_tu_nguoi_khac"
 PARTY_PREFIX = "@"      # luật riêng chỉ so với cột người nhận / người chuyển
 COMPACT_MIN_LEN = 6
 
@@ -215,10 +216,15 @@ def categorize(
         party_norm = normalize_text(party)
         norm = normalize_text(f"{desc} | {party}") if party else normalize_text(desc)
         party_compact = party_norm.replace(" ", "")
+        # Tiền vào: tên người chuyển không nói tiền này là gì ("LUU LUONG MANH DUNG" không phải lương), nên luật có sẵn
+        # so trên nội dung đã bỏ tên đó. Tiền ra thì giữ: tên cửa hàng nhận tiền ("TAP HOA CO THANH") là manh mối thật.
+        text = re.sub(rf"\b{re.escape(party_norm)}\b", " ", norm) if direction == CREDIT and party_norm else norm
         found = ((party_norm and (user_party[direction].first_party(party_compact, direction)
                                   or user_party[None].first_party(party_compact, direction)))
                  or user.first(norm, direction) or _owner(party_norm, norm, direction, owners)
-                 or builtin.first(norm, direction) or builtin.first_compact(norm, direction))
+                 or builtin.first(text, direction) or builtin.first_compact(text, direction)
+                 # tiền vào có tên người / công ty chuyển mà không luật nào khớp: đoán "nhận từ người khác", để Mai hỏi lại
+                 or (direction == CREDIT and party_norm and (GIFT_IN, PRIORITY_SOURCE[3], None)))
         if found:
             cats.append(found[0]), srcs.append(found[1]), hits.append(found[2])
         else:
