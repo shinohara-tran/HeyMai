@@ -370,6 +370,9 @@ import { parseQuick } from "../src/quickParse";
   assert(g3.amount === 1_200_000 && g3.category === "di_chuyen", "“1tr2” = 1.200.000đ, grab → di chuyển");
   const g4 = parseQuick("cafe 2 ly 70.000")!;
   assert(g4.amount === 70_000 && g4.note === "cafe 2 ly", "số trơn dưới 1.000 không phải tiền: " + JSON.stringify(g4));
+  const gy = parseQuick("cà phê 25k hôm qua")!, gy2 = parseQuick("hom qua grab 30k")!;
+  assert(gy.yesterday === true && gy.note === "cà phê" && gy.category === "an_uong" && gy2.yesterday === true && gy2.note === "grab"
+    && !parseQuick("phở 45k")!.yesterday, "“hôm qua” → ghi ngày hôm qua, bỏ khỏi ghi chú: " + JSON.stringify([gy, gy2]));
   const g5 = parseQuick("mèo ăn 120k", [{ id: "x", date: "2026-10-01", amount: 120_000, direction: "debit", category: "rieng_meo", note: "Mèo ăn" }])!;
   assert(g5.category === "rieng_meo", "ghi chú từng ghi: lấy lại danh mục người dùng chọn");
   const sms1 = parseQuick("TK 0123456789|GD: -45,000VND 17/10/26 12:10 |SD: 1,234,567VND|ND: PHO BAT DAN")!;

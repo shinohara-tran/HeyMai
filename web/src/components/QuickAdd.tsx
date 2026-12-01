@@ -148,8 +148,9 @@ function QuickAddForm({ preset }: { preset: QuickPreset }) {
     setAmountRaw(money);
     setCategory(cat);
     setNote(g.note.slice(0, 80));
-    if (g.date && g.date <= todayKey) setDate(g.date);
-    setHeard(`${Me} hiểu: ${dir === "credit" ? "tiền vào" : "khoản chi"} ${vnd(money)}${cat ? ` · ${catName(data!.taxonomy, cat)}` : ""}${g.date ? ` · ngày ${dateShort(g.date)}` : ""}. ${you.charAt(0).toUpperCase() + you.slice(1)} xem lại rồi lưu nha.`);
+    const day = g.yesterday ? yesterday : g.date;
+    if (day && day <= todayKey) setDate(day);
+    setHeard(`${Me} hiểu: ${dir === "credit" ? "tiền vào" : "khoản chi"} ${vnd(money)}${cat ? ` · ${catName(data!.taxonomy, cat)}` : ""}${g.yesterday ? " · hôm qua" : g.date ? ` · ngày ${dateShort(g.date)}` : ""}. ${you.charAt(0).toUpperCase() + you.slice(1)} xem lại rồi lưu nha.`);
   };
   const valid = amount > 0 && !!category && date <= todayKey;
   // phong bì của danh mục đang chọn còn bao nhiêu hôm nay (chỉ khoản chi hôm nay, có kế hoạch)

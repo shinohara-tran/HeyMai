@@ -11,6 +11,7 @@ export interface QuickGuess {
   date: string | null;      // "2026-10-17" khi tin nhắn có ngày
   fromSms: boolean;
   transfer?: boolean;       // tin nhắn nạp tiền vào ví điện tử: tiền chỉ đổi ví, không phải khoản chi
+  yesterday?: boolean;      // gõ tay có chữ "hôm qua": ghi vào ngày hôm qua
 }
 
 /** Từ khoá → danh mục, viết CÓ DẤU. Người dùng gõ có dấu thì so có dấu ("phố" ≠ "phở", "Trung" ≠ "trứng");
@@ -214,6 +215,9 @@ export function parseQuick(text: string, history: ManualEntry[] = []): QuickGues
   const received = /^NHAN\b|\bNHAN TIEN\b|\bNHAN \d/.test(plain);
   const direction: Direction = raw.startsWith("+") || received || INCOME_HINTS.some(([w]) => hits(raw, w)) ? "credit" : "debit";
   const cut = (s: string) => (s.slice(0, tok.index) + " " + s.slice(tok.index + tok.length)).replace(/^\s*[+-]/, "").replace(/\s+/g, " ").trim();
-  const note = plain.length === raw.length ? cut(raw) : cut(plain).toLowerCase();
-  return { amount: tok.value, direction, note, category: guessCategory(note, direction, history), date: null, fromSms: false };
+  const full = plain.length === raw.length ? cut(raw) : cut(plain).toLowerCase();
+  const YESTERDAY = /(^|\s)h[oô]m qua(?=\s|$)/i;
+  const note = full.replace(YESTERDAY, " ").replace(/\s+/g, " ").trim();
+  return { amount: tok.value, direction, note, category: guessCategory(note, direction, history), date: null, fromSms: false,
+    ...(YESTERDAY.test(full) && { yesterday: true }) };
 }
