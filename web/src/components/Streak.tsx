@@ -146,7 +146,7 @@ export function Garden() {
       )}
 
       {trees.length > 1 && <>
-        <h3 className="mini-h">Vườn cây các tháng · {trees.slice(1).filter((t) => t.stage === "ro").length} cây nở rộ</h3>
+        <h3 className="mini-h">Vườn cây các tháng · {trees.slice(1).filter((t) => t.stage === 5).length} cây nở rộ</h3>
         <div className="tree-grid">
           {trees.slice(1).map((t) => (
             <div key={t.month} className="tree-cell">

@@ -403,7 +403,8 @@ export function pastWeeks(plan: Plan, transactions: Transaction[], tax: Category
 /** Một tháng gom đủ ngần này bông nở (ngày tiêu trong mức) thì cây "nở rộ". Tháng bắt đầu dùng giữa chừng thì
  *  mục tiêu là số ngày còn lại của tháng từ ngày lập kế hoạch, để tháng đầu vẫn có thể nở rộ. */
 export const TREE_GOAL = 20;
-export type TreeStage = "nu" | "chom" | "no" | "ro";
+/** Mốc của cây (Alice vẽ 6 ảnh): 0 chưa bông nào · 1 bông đầu · 2 từ 25% · 3 từ 50% · 4 từ 75% · 5 đủ mục tiêu (nở rộ). */
+export type TreeStage = 0 | 1 | 2 | 3 | 4 | 5;
 export interface MonthTree { month: string; blooms: number; overs: number; goal: number; stage: TreeStage }
 
 /** Cây mai từng tháng, tháng này trước, lùi tối đa ``count`` tháng nhưng không trước tháng lập kế hoạch.
@@ -429,7 +430,7 @@ export function monthTrees(plan: Plan, transactions: Transaction[], tax: Categor
       if (st === "over") overs++;
     }
     const goal = Math.max(1, Math.min(TREE_GOAL, possible));
-    const stage: TreeStage = blooms >= goal ? "ro" : blooms * 2 >= goal ? "no" : blooms > 0 ? "chom" : "nu";
+    const stage: TreeStage = blooms >= goal ? 5 : blooms * 4 >= goal * 3 ? 4 : blooms * 2 >= goal ? 3 : blooms * 4 >= goal ? 2 : blooms > 0 ? 1 : 0;
     out.push({ month, blooms, overs, goal, stage });
   }
   return out;
