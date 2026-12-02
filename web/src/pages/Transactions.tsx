@@ -8,6 +8,7 @@ import { BigMoney, Empty, MaiSays, MonthPicker, SourceBadge } from "../component
 import { AskParty } from "../components/AskParty";
 import { dateShort, dayHeading, dayKey, SOURCE_NAME, vnd, vndShort, weekdayName } from "../format";
 import { parseMoneyLoose } from "../components/Money";
+import { Select } from "../components/Pickers";
 import { useStore } from "../store";
 import type { Transaction } from "../types";
 import { normalize } from "../text";
@@ -33,10 +34,11 @@ export function Transactions() {
   const { data, viewTx, view, current, routeParams, you, You, openQuickAdd, setUploadOpen, me, Me } = useStore();
   const [filter, setFilter] = useState<Filter>((routeParams.filter as Filter) || "all");
   const [q, setQ] = useState(routeParams.q ?? "");
+  const [cat, setCat] = useState(routeParams.cat ?? "");
   const [open, setOpen] = useState<Transaction | null>(null);
 
-  useEffect(() => { setFilter((routeParams.filter as Filter) || "all"); setQ(routeParams.q ?? ""); }, [routeParams.filter, routeParams.q]);
-  useEffect(() => { keepInUrl({ filter, q }); }, [filter, q]);
+  useEffect(() => { setFilter((routeParams.filter as Filter) || "all"); setQ(routeParams.q ?? ""); setCat(routeParams.cat ?? ""); }, [routeParams.filter, routeParams.q, routeParams.cat]);
+  useEffect(() => { keepInUrl({ filter, q, cat }); }, [filter, q, cat]);
 
   const groups = useMemo(() => new Map(data?.taxonomy.map((c) => [c.code, c.group]) ?? []), [data]);
   const inMonth = useMemo(() => (current ? viewTx.filter((t) => t.time.startsWith(current.month)) : []), [viewTx, current]);
@@ -59,6 +61,14 @@ export function Transactions() {
     return [...m].sort((a, b) => b[1] - a[1]);
   }, [inMonth, groups]);
 
+  // Danh mục có giao dịch trong tháng, nhiều tiền nhất lên đầu: chọn một mục để xem nó gồm những khoản nào
+  const catOptions = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of inMonth) m.set(t.category, (m.get(t.category) ?? 0) + t.amount);
+    return [{ value: "", label: "Mọi danh mục" },
+      ...[...m].sort((a, b) => b[1] - a[1]).map(([code]) => ({ value: code, label: catName(data!.taxonomy, code) }))];
+  }, [inMonth, data]);
+
   const shown = useMemo(() => {
     const nq = normalize(q);
     // gõ số tiền kiểu "74k", "1tr5", "74.000" thì tìm đúng số tiền đó, như ô Ghi nhanh
@@ -69,6 +79,7 @@ export function Transactions() {
       if (filter === "in" && g !== "tien_vao") return false;
       if (filter === "internal" && t.category !== "tu_chuyen") return false;
       if (filter === "unknown" && !UNKNOWN.has(t.category)) return false;
+      if (cat && t.category !== cat) return false;
       if (money) return t.amount === money;
       if (nq) {
         const hay = normalize(`${t.description} ${t.merchant} ${catName(data!.taxonomy, t.category)} ${t.amount}`);
@@ -76,7 +87,7 @@ export function Transactions() {
       }
       return true;
     }).reverse();
-  }, [inMonth, filter, q, groups, data]);
+  }, [inMonth, filter, q, cat, groups, data]);
 
   const days = useMemo(() => {
     const m = new Map<string, Transaction[]>();
@@ -150,6 +161,12 @@ export function Transactions() {
             </button>
           ))}
         </div>
+        <Select value={cat} onChange={setCat} options={catOptions} ariaLabel="Lọc theo danh mục" />
+        {cat && (
+          <p className="hint-line" style={{ margin: 0 }} aria-live="polite">
+            {shown.length} giao dịch · tổng {vnd(shown.reduce((a, t) => a + t.amount, 0))}
+          </p>
+        )}
       </div>
 
       <div className="desktop-only tx-aside-more">
@@ -171,7 +188,7 @@ export function Transactions() {
       <div className="tx-days">
         {days.length === 0 ? (
           <Empty mood="dang-phan-tich" title="Không thấy giao dịch nào">
-            {q ? `${Me} tìm không ra “${q}” trong tháng này. ${You} thử từ khác nha.` : `Tháng này chưa có giao dịch khớp bộ lọc của ${you}.`}
+            {cat && !shown.length ? `Tháng này không có khoản nào ở mục ${catName(data.taxonomy, cat)}.` : q ? `${Me} tìm không ra “${q}” trong tháng này. ${You} thử từ khác nha.` : `Tháng này chưa có giao dịch khớp bộ lọc của ${you}.`}
           </Empty>
         ) : days.map(([day, list]) => {
           const out = list.filter((t) => groupOf(t, groups) === "chi_tieu").reduce((a, t) => a + t.amount, 0);

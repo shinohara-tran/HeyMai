@@ -11,7 +11,7 @@ import { dateShort, monthLabel, monthName, pct, pctValue, vnd } from "../format"
 import { useStore } from "../store";
 
 export function Reports() {
-  const { data, months, current: cur, previous: prev, setMonth, you, routeParams, me, settings, status } = useStore();
+  const { data, months, current: cur, previous: prev, setMonth, you, routeParams, me, settings, status, navigate } = useStore();
   const [recap, setRecap] = useState<string | null>(null);
   useEffect(() => {
     if (routeParams.recap && months.some((m) => m.month === routeParams.recap)) { setMonth(routeParams.recap); setRecap(routeParams.recap); }
@@ -140,7 +140,8 @@ export function Reports() {
               const before = prev?.by_category[code] ?? 0;
               const diff = v - before;
               return (
-                <div key={code} className={`cat-row${UNKNOWN.has(code) ? " unknown" : ""}`}>
+                <button key={code} className={`cat-row${UNKNOWN.has(code) ? " unknown" : ""}`} onClick={() => navigate("giao-dich", { cat: code })}
+                  aria-label={`${catName(data.taxonomy, code)} ${vnd(v)}: xem các giao dịch`}>
                   <CategoryIcon code={code} />
                   <span className="name">{catName(data.taxonomy, code)}</span>
                   <span className="val num">{vnd(v)}</span>
@@ -152,15 +153,14 @@ export function Reports() {
                           <span className="sr-only">{diff > 0 ? "tăng" : "giảm"}</span>{vnd(Math.abs(diff))}</>
                     ) : pct(v, cur.spending)}
                   </span>
-                </div>
+                </button>
               );
             })}
           </div>
-          {comparable && (
-            <p className="muted" style={{ fontSize: "var(--fs-meta)", marginBottom: 0 }}>
-              Mũi tên lên là {you} chi nhiều hơn tháng trước, mũi tên xuống là chi ít hơn.
-            </p>
-          )}
+          <p className="muted" style={{ fontSize: "var(--fs-meta)", marginBottom: 0 }}>
+            {comparable && <>Mũi tên lên là {you} chi nhiều hơn tháng trước, mũi tên xuống là chi ít hơn. </>}
+            Bấm vào một mục để xem từng giao dịch trong mục đó.
+          </p>
         </section>
 
         <RecurringSection />

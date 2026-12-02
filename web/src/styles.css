@@ -505,6 +505,8 @@ button.row { padding-left: var(--s2); padding-right: var(--s2); margin: 0 calc(-
 
 .cat-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 4px var(--s3); align-items: center; padding: var(--s3) 0; }
 .cat-row + .cat-row { border-top: 1.5px solid var(--line); }
+button.cat-row { width: 100%; background: none; border: 0; border-radius: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.cat-row:hover .name { text-decoration: underline; }
 /* Màn rộng: danh mục và khoản định kỳ chia hai cột, đỡ dài và thưa */
 @media (min-width: 1024px) {
   .cat-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s6); }
