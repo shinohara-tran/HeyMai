@@ -640,3 +640,18 @@ import { forecastMonth } from "../src/forecast";
   const g = forecastMonth([tq("1", 50_000), tq("5", 1_000_000, "mua_sam")], [], taxQ, new Date(2026, 10, 7, 20));
   assert(g.dailyRate === Math.round(1_050_000 / 7), "dự báo: chưa đủ 3 khoản thì không bỏ khoản nào");
 }
+
+import { debtSummary } from "../src/planMath";
+{
+  const s = (id: string, cat: string, extra = {}) => ({ id, key: id, name: id, direction: "debit", category: cat, kind: "bill", pattern: "fixed", period: "monthly",
+    period_days: 30, count: 3, first_date: "", last_date: "", typical_day: 26, amount: 1_650_000, amount_min: 0, amount_max: 0, monthly_amount: 1_650_000,
+    next_date: null, seen_until: "", active: true, overdue: false, changes: [], ...extra }) as any;
+  const plan = { fixed: [{ id: "f1", name: "Trả góp xe", amount: 2_000_000, category: "tra_no", day: 5, recurring: "r1" },
+    { id: "f2", name: "Nhà", amount: 3_500_000, category: "nha_o", day: 3 }] } as any;
+  const tx = (category: string, direction: string, amount: number) => ({ category, direction, amount }) as any;
+  const d = debtSummary(plan, [s("r1", "tra_no"), s("r2", "tra_no"), s("r3", "tra_no", { active: false }), s("r4", "nha_o")],
+    [tx("cho_vay", "debit", 500_000), tx("cho_vay", "credit", 200_000), tx("an_uong", "debit", 50_000)]);
+  assert(d.lines.map((l) => l.id).join() === "f1,r2" && d.monthly === 3_650_000, "nợ: khoản kế hoạch + định kỳ chưa gắn, bỏ khoản đã ngừng / khác mục: " + JSON.stringify(d.lines));
+  assert(d.lent === 500_000 && d.back === 200_000, "cho vay 500k, nhận lại 200k");
+  assert(debtSummary(null, undefined, []).lines.length === 0, "không có gì thì rỗng");
+}

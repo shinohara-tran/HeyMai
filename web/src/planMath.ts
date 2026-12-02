@@ -465,3 +465,19 @@ export function whatIf(st: PlanStatus, amount: number): WhatIf {
     saveDays: Math.ceil(amount / savePerDay),
   };
 }
+
+export interface DebtLine { id: string; name: string; amount: number; day: number | null; recurring: string | null }
+/** Box "Nợ & trả góp": các khoản trả góp mỗi tháng (kế hoạch + khoản định kỳ Mai tìm thấy, không đếm trùng)
+ *  và tiền cho người khác vay / đã nhận lại. Chỉ từ dữ liệu sẵn có: sao kê không cho biết còn nợ bao nhiêu. */
+export function debtSummary(plan: Plan | null, recurring: RecurringSeries[] | undefined, txs: Transaction[]) {
+  const fixed = (plan?.fixed ?? []).filter((f) => f.category === "tra_no");
+  const linked = new Set(fixed.map((f) => f.recurring).filter(Boolean));
+  const lines: DebtLine[] = [
+    ...fixed.map((f) => ({ id: f.id, name: f.name, amount: f.amount, day: f.day, recurring: f.recurring ?? null })),
+    ...(recurring ?? []).filter((s) => s.active && s.direction === "debit" && s.category === "tra_no" && !linked.has(s.id))
+      .map((s) => ({ id: s.id, name: s.name, amount: s.monthly_amount, day: s.typical_day, recurring: s.id })),
+  ];
+  let lent = 0, back = 0;
+  for (const t of txs) if (t.category === "cho_vay") { if (t.direction === "debit") lent += t.amount; else back += t.amount; }
+  return { lines, monthly: lines.reduce((a, l) => a + l.amount, 0), lent, back };
+}

@@ -9,7 +9,7 @@ import { catName } from "../components/Tx";
 import { PageTop, TopBar } from "../components/TopBar";
 import { BigMoney, MaiSays, SampleBanner, Sheet } from "../components/ui";
 import { dateShort, pct, vnd, vndShort } from "../format";
-import { emptyPlan, periodLabel, suggestPlan } from "../planMath";
+import { debtSummary, emptyPlan, periodLabel, suggestPlan } from "../planMath";
 import { recentChanges } from "../recurring";
 import { useStore } from "../store";
 import type { Plan } from "../types";
@@ -84,6 +84,7 @@ export function PlanPage() {
   for (const t of data.transactions)
     if (t.recurring_id && t.time.slice(0, 10) >= since && t.time.slice(0, 10) <= todayKey) paidOn.set(t.recurring_id, t.time.slice(0, 10));
   const changed = new Map(recentChanges(data.recurring, today).map((x) => [x.s.id, x.c]));
+  const debt = debtSummary(plan, data.recurring, data.transactions);
   // ba túi còn ít nhất (theo tỉ lệ), để nửa phải khối đầu trang trên máy tính
   const lowPockets = (st?.categories ?? []).filter((c) => c.budget > 0)
     .sort((a, b) => (a.budget - a.spent) / a.budget - (b.budget - b.spent) / b.budget).slice(0, 3);
@@ -187,6 +188,44 @@ export function PlanPage() {
             )}
             {st && st.spentFixed > 0 && <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: "8px 0 0" }}>Tháng này đã trả {vnd(st.spentFixed)} trong các mục cố định.</p>}
           </section>
+
+          {(debt.lines.length > 0 || debt.lent > 0) && (
+            <section className="card" aria-labelledby="pd-h">
+              <div className="section-head" style={{ marginTop: 0 }}>
+                <h2 id="pd-h">Nợ & trả góp</h2>
+                {debt.monthly > 0 && <span className="num" style={{ fontWeight: 700 }}>{vnd(debt.monthly)}/tháng</span>}
+              </div>
+              {debt.lines.length > 0 && <>
+                <div className="list">
+                  {debt.lines.map((l) => (
+                    <div key={l.id} className="row">
+                      <CategoryIcon code="tra_no" />
+                      <span className="main-col">
+                        <span className="title">{l.name}</span>
+                        {l.day ? <span className="sub"><span>ngày {l.day} hằng tháng</span></span> : null}
+                      </span>
+                      <span className="right-col">
+                        <span className="amount num">{vnd(l.amount)}</span>
+                        {l.recurring && paidOn.get(l.recurring) && <span className="chip success">Đã trừ {dateShort(paidOn.get(l.recurring)!)}</span>}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: "12px 0 0" }}>
+                  Mỗi tháng trả nợ {vnd(debt.monthly)}{plan.income > 0 && <>, bằng <b>{pct(debt.monthly, plan.income)}</b> thu nhập</>}.
+                </p>
+              </>}
+              {debt.lent > 0 && (
+                <p className="text-2" style={{ fontSize: "var(--fs-body)", margin: "8px 0 0" }}>
+                  {You} đã cho người khác vay {vnd(debt.lent)}{debt.back > 0 ? `, nhận lại ${vnd(debt.back)}` : ""}
+                  {debt.lent > debt.back ? <>, còn ngoài <b>{vnd(debt.lent - debt.back)}</b></> : ", đã nhận lại đủ"}.
+                </p>
+              )}
+              <p className="muted" style={{ fontSize: "var(--fs-meta)", margin: "8px 0 0" }}>
+                {Me} chỉ thấy các lần trả trong sao kê, chưa biết tổng còn nợ bao nhiêu.
+              </p>
+            </section>
+          )}
         </div>
         <div className="stack">
           <section aria-labelledby="pc-h">
