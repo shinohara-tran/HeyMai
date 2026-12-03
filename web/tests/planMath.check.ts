@@ -661,7 +661,9 @@ import { resumeStep } from "../src/pages/Onboarding";
   // statement: chao, giao-dien, vi, tai-file(3), ket-qua(4), ke-hoach, xong · plan: chao, giao-dien(1), ke-hoach(2), xong(3)
   assert(resumeStep("plan", null, null) === 0 && resumeStep("plan", { path: "statement", step: 2 }, null) === 0, "làm quen: không có / khác lối → bước đầu");
   assert(resumeStep("plan", { path: "plan", step: 1 }, null) === 1 && resumeStep("plan", { path: "plan", step: 3 }, null) === 1, "lối kế hoạch chưa bật chế độ → tối đa bước giao diện");
-  assert(resumeStep("plan", { path: "plan", step: 2 }, "plan") === 2 && resumeStep("plan", { path: "plan", step: 9 }, "plan") === 3, "lối kế hoạch đã bật → về đúng bước, không quá bước cuối");
+  assert(resumeStep("plan", { path: "plan", step: 2 }, "plan") === 2 && resumeStep("plan", { path: "plan", step: 9 }, "plan", true) === 3 && resumeStep("plan", { path: "plan", step: 3 }, "plan") === 2, "lối kế hoạch đã bật → về đúng bước, không quá bước cuối");
   assert(resumeStep("statement", { path: "statement", step: 5 }, null) === 3 && resumeStep("statement", { path: "statement", step: 6 }, "statement") === 4,
     "lối sao kê: chưa đọc file → bước tải file; đã đọc → tối đa bước kết quả");
+  assert(resumeStep("statement", null, "statement") === 4 && resumeStep("plan", null, "plan") === 2 && resumeStep("plan", null, "plan", true) === 3 && resumeStep("plan", null, "statement") === 0,
+    "người dùng bản cũ (không có dấu bước) đã có dữ liệu → về bước xa nhất của lối đó");
 }

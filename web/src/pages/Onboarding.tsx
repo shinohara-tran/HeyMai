@@ -24,12 +24,13 @@ const FLOW: Record<Path, Step[]> = {
 export type OnboardingProgress = { path: Path; step: number };
 /** Mở lại app khi đang làm quen dở: về đúng bước cũ. Bước tạo dữ liệu (đọc sao kê / bật chế độ kế hoạch) chưa xong
  *  thì làm lại từ bước đó; lối sao kê quay về "Kết quả" vì bước lập kế hoạch cần gợi ý tính từ kết quả. */
-export function resumeStep(path: Path, saved: OnboardingProgress | null, mode: string | null): number {
-  if (!saved || saved.path !== path) return 0;
+export function resumeStep(path: Path, saved: OnboardingProgress | null, mode: string | null, hasPlan = false): number {
   const steps = FLOW[path];
+  // chưa có dấu bước (người dùng từ bản cũ) nhưng đã có dữ liệu của lối này: về bước xa nhất mở lại được
+  const step = saved?.path === path ? saved.step : mode === path ? steps.length : 0;
   const max = mode !== path ? steps.indexOf(path === "plan" ? "giao-dien" : "tai-file")
-    : path === "statement" ? steps.indexOf("ket-qua") : steps.length - 1;
-  return Math.max(0, Math.min(saved.step, max));
+    : path === "statement" ? steps.indexOf("ket-qua") : hasPlan ? steps.length - 1 : steps.indexOf("ke-hoach");
+  return Math.max(0, Math.min(step, max));
 }
 
 /** "Nguyễn Minh An" → ["NGUYEN MINH AN", "NGUYEN AN", "MINH AN NGUYEN"]: các cách sao kê hay in tên */
@@ -49,11 +50,11 @@ const WALLET_NOTE: Record<string, string> = {
 };
 
 export function Onboarding() {
-  const { routeParams, settings, updateSettings, navigate, data, startPlanMode, startStatement, setPlan, status, toast, you, You, files, error, me, Me } = useStore();
+  const { routeParams, settings, updateSettings, navigate, data, plan, startPlanMode, startStatement, setPlan, status, toast, you, You, files, error, me, Me } = useStore();
   const pathParam = routeParams.path === "statement" || routeParams.path === "plan" ? routeParams.path : null;
   const [saved] = useState(() => readJson<OnboardingProgress | null>(KEYS.onboarding, null));
   const path: Path | null = pathParam ?? saved?.path ?? (settings.mode === "statement" || settings.mode === "plan" ? settings.mode : null);
-  const [i, setI] = useState(() => (path ? resumeStep(path, saved, settings.mode) : 0));
+  const [i, setI] = useState(() => (path ? resumeStep(path, saved, settings.mode, !!plan) : 0));
   useEffect(() => { if (path) writeJson(KEYS.onboarding, { path, step: i }); }, [path, i]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
