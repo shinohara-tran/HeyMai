@@ -228,7 +228,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(settings.mode !== null);
   const [error, setError] = useState<string | null>(null);
   const [month, setMonthState] = useState<string | null>(null);
-  const home: Route = settings.onboarded || settings.mode === "sample" ? "tong-quan" : "chao";
+  const home: Route = settings.onboarded || settings.mode === "sample" ? "tong-quan" : readJson(KEYS.onboarding, null) ? "lam-quen" : "chao";
   const [route, setRoute] = useState<Route>(() => routeFromHash(home));
   const routeRef = useRef(route);       // trang đang tới (đặt ngay, trước khi chuyển cảnh xong)
   const [routeParams, setRouteParams] = useState<Record<string, string>>(paramsFromHash);

@@ -43,6 +43,7 @@ const BASE_KEYS = {
   greeted: "heymai.greeted",
   savings: "heymai.savings",        // ví tiết kiệm: mục tiêu + khoản tự bỏ vào / rút ra
   tour: "heymai.tour",              // đã xem hướng dẫn những trang nào
+  onboarding: "heymai.onboarding",  // đang làm quen dở: lối nào, bước mấy (đóng tab rồi mở lại thì làm tiếp)
 } as const;
 
 /** Khoá của một hồ sơ: hồ sơ chính dùng tên cũ, hồ sơ khác thêm tiền tố. index.html dùng đúng quy tắc này. */

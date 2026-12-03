@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, CircleHelp, Plus, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CategoryIcon, UNKNOWN } from "../categories";
 import { AccentPicker, PronounPicker, ThemePicker } from "../components/Appearance";
 import { PlanWizard } from "../components/PlanWizard";
@@ -9,6 +9,7 @@ import { catName } from "../components/Tx";
 import { MaiSays, Mascot, StepDots } from "../components/ui";
 import { dateFull, monthName, vnd, WALLETS } from "../format";
 import { emptyPlan, suggestPlan } from "../planMath";
+import { KEYS, readJson, writeJson } from "../persist";
 import { usePending, useStore } from "../store";
 import { normalize } from "../text";
 import { Landing } from "./Landing";
@@ -19,6 +20,17 @@ const FLOW: Record<Path, Step[]> = {
   statement: ["chao", "giao-dien", "vi", "tai-file", "ket-qua", "ke-hoach", "xong"],
   plan: ["chao", "giao-dien", "ke-hoach", "xong"],
 };
+
+export type OnboardingProgress = { path: Path; step: number };
+/** Mở lại app khi đang làm quen dở: về đúng bước cũ. Bước tạo dữ liệu (đọc sao kê / bật chế độ kế hoạch) chưa xong
+ *  thì làm lại từ bước đó; lối sao kê quay về "Kết quả" vì bước lập kế hoạch cần gợi ý tính từ kết quả. */
+export function resumeStep(path: Path, saved: OnboardingProgress | null, mode: string | null): number {
+  if (!saved || saved.path !== path) return 0;
+  const steps = FLOW[path];
+  const max = mode !== path ? steps.indexOf(path === "plan" ? "giao-dien" : "tai-file")
+    : path === "statement" ? steps.indexOf("ket-qua") : steps.length - 1;
+  return Math.max(0, Math.min(saved.step, max));
+}
 
 /** "Nguyễn Minh An" → ["NGUYEN MINH AN", "NGUYEN AN", "MINH AN NGUYEN"]: các cách sao kê hay in tên */
 export function ownerSuggestions(full: string): string[] {
@@ -39,8 +51,10 @@ const WALLET_NOTE: Record<string, string> = {
 export function Onboarding() {
   const { routeParams, settings, updateSettings, navigate, data, startPlanMode, startStatement, setPlan, status, toast, you, You, files, error, me, Me } = useStore();
   const pathParam = routeParams.path === "statement" || routeParams.path === "plan" ? routeParams.path : null;
-  const path: Path | null = pathParam ?? (settings.mode === "statement" || settings.mode === "plan" ? settings.mode : null);
-  const [i, setI] = useState(0);
+  const [saved] = useState(() => readJson<OnboardingProgress | null>(KEYS.onboarding, null));
+  const path: Path | null = pathParam ?? saved?.path ?? (settings.mode === "statement" || settings.mode === "plan" ? settings.mode : null);
+  const [i, setI] = useState(() => (path ? resumeStep(path, saved, settings.mode) : 0));
+  useEffect(() => { if (path) writeJson(KEYS.onboarding, { path, step: i }); }, [path, i]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [full, setFull] = useState("");
@@ -55,10 +69,12 @@ export function Onboarding() {
   const steps = FLOW[path];
   const step = steps[i];
   const go = (s: Step) => setI(steps.indexOf(s));
-  const back = () => (i === 0 ? navigate("chao") : setI(i - 1));
+  const back = () => { if (i > 0) return setI(i - 1); writeJson(KEYS.onboarding, null); navigate("chao"); };
 
   const finish = (to: "tong-quan" | "day-em" = "tong-quan") => {
     updateSettings({ onboarded: true });
+    writeJson(KEYS.onboarding, null);
+    void navigator.storage?.persist?.().catch(() => {});   // xin trình duyệt đừng tự dọn dữ liệu khi máy đầy / lâu không mở
     resetTour();   // dấu "đã xem" có thể còn từ lúc xem dữ liệu mẫu: người dùng thật xem lại từ đầu
     navigate(to);
     toast({ text: `Chào mừng ${you} đến với HeyMai! Có gì cứ bấm nút + để ghi nhanh nha.`, mood: "an-mung" });
